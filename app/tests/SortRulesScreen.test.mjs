@@ -15,6 +15,7 @@ import { answerQuestions } from "./answers.mjs";
 
 const { default: SortRulesScreen } = await import("../src/lib/SortRulesScreen.svelte");
 const { texts } = await import("../src/texts.ts");
+const { startTexts } = await import("../src/startTexts.ts");
 const { access } = await import("../src/lib/readOnly.svelte.ts");
 const { mayClose } = await import("../src/lib/leaving.ts");
 
@@ -88,6 +89,7 @@ test("opens on the open batch's rule, its groups in order with the count each ta
   assert.ok(screen.getByText(words.inBatchHead(3)));
   assert.equal(screen.getByRole("tab", { selected: true }).textContent.includes("Evening"), true);
   assert.equal(button(words.save).disabled, true);
+  assert.equal(button(words.save).title, texts.parseRules.nothingChanged);
 });
 
 test("before the rules are loaded nothing is unsaved, so closing asks nothing", async () => {
@@ -177,7 +179,7 @@ test("a group is deleted only when its question is answered yes", async () => {
   await waitFor(() => assert.deepEqual(codes(), ["SN", "R"]));
   await fireEvent.click(screen.getAllByTitle(words.delete)[0]);
   await waitFor(() => assert.equal(asked.length, 1));
-  assert.deepEqual(asked[0], words.askDelete("SN"));
+  assert.deepEqual(asked[0], words.askDelete("SN", "Same day"));
   assert.deepEqual(codes(), ["SN", "R"]);
   yes = true;
   await fireEvent.click(screen.getAllByTitle(words.delete)[0]);
@@ -205,6 +207,31 @@ test("Add group puts a new group above the rest, an unsaved change", async () =>
   assert.ok(screen.getByText(words.unsaved));
 });
 
+test("what is greyed says why: a group beside the rest, Boxes over a mistake, the only rule's switch", async () => {
+  backend({
+    rules_list: () => ({ rules: [{ name: "Evening", enabled: true }], text: "", couriers: [], draft_rule: null }),
+    rules_check: ({ card }) => ({
+      errors: card.groups.map((group) => (group.filter === "name" ? "line 1, column 5: a mistake" : null)),
+      general: null,
+      counts: null,
+    }),
+  });
+  draw();
+  await waitFor(() => assert.deepEqual(codes(), ["SN", "R"]));
+  assert.equal(screen.getByRole("switch").title, words.keptLast);
+  assert.equal(screen.getAllByRole("button", { name: words.deleteRule })[0].title, words.keptLast);
+  const tools = (name) => screen.getAllByRole("button", { name }).slice(-2);
+  assert.deepEqual(tools(words.moveUp).map((tool) => tool.title), [words.moveUp, words.restStaysLast]);
+  assert.deepEqual(tools(words.moveDown).map((tool) => tool.title), [words.restStaysLast, words.moveDown]);
+  assert.ok([...tools(words.moveUp), ...tools(words.moveDown)].every((tool) => tool.disabled));
+
+  await fireEvent.click(button(words.textMode));
+  await fireEvent.input(document.querySelector(".filter-text"), { target: { value: "name" } });
+  await waitFor(() => assert.equal(button(words.boxes).disabled, true));
+  assert.equal(button(words.boxes).title, words.fixMistake);
+  assert.equal(button(words.save).title, words.fixMistake);
+});
+
 test("Edit file as text shows the file, and a text the check refuses keeps Save off", async () => {
   backend({
     rules_check_text: () => {
@@ -219,6 +246,7 @@ test("Edit file as text shows the file, and a text the check refuses keeps Save 
   await fireEvent.input(text, { target: { value: "colour = 1" } });
   await waitFor(() => assert.ok(screen.getByText(/unknown key colour/)));
   assert.equal(button(words.save).disabled, true);
+  assert.equal(button(words.save).title, words.fixMistake);
   answerQuestions(() => "other");
   await fireEvent.click(button(words.cancel));
   await waitFor(() => assert.deepEqual(codes(), ["SN", "R"]));
@@ -292,6 +320,7 @@ test("read-only: no Save, no Add group and no Edit file as text; Cancel closes",
   assert.equal(screen.queryByRole("button", { name: words.save }), null);
   assert.equal(screen.queryByRole("button", { name: words.addGroup }), null);
   assert.equal(screen.queryByRole("button", { name: words.editFile }), null);
+  assert.equal(screen.getByRole("switch").title, startTexts.dayLine);
   await fireEvent.click(button(words.cancel));
   assert.deepEqual(pressed, ["close"]);
 });

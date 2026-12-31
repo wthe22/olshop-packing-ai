@@ -1,5 +1,5 @@
-// The *No groups yet* line: a sort rule whose only group has no filter sends every order into
-// one PDF. The Sort rules screen shows the line for the groups it is editing; the Plan screen's
+// The *All orders go into one PDF* line: a sort rule whose only group has no filter sends every order
+// into one PDF. The Sort rules screen shows the line for the groups it is editing; the Plan screen's
 // `no_groups` comes from the back end, which applies the same rule to the plan.
 
 // One group as the rule needs it: its filter text, `null` when it has none.

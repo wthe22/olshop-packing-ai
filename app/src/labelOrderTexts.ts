@@ -7,7 +7,6 @@ import type { FieldType } from "./fields";
 export const labelOrderTexts = {
   // The rule's own line, over its groups.
   head: "Label order",
-  hint: "The label order in each group PDF, unless the group has its own order.",
   // The first key's words and each next one's: "Sort by Total quantity", "Then by Product name".
   sortBy: "Sort by",
   thenBy: "Then by",
@@ -26,7 +25,7 @@ export const labelOrderTexts = {
   read: "Read order",
   // A group's line: its own order, or the rule's.
   ownOrder: "Own label order",
-  asRule: (order: string) => `Labels as the rule: ${order}`,
+  asRule: (order: string) => `Same as the rule: ${order}`,
   // The words of a direction, by the field's type.
   directions: {
     number: { ascending: "Low to high", descending: "High to low" },

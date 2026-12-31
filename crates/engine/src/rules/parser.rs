@@ -6,8 +6,6 @@ use super::condition::{Condition, FieldType, IS_EMPTY, NumberOp, TextOp, field_t
 use super::error::FilterError;
 use super::tokenizer::{Token, TokenKind, tokenize};
 
-const DATE_ERROR: &str = "expected a date \"YYYY-MM-DD\"";
-
 /// Whether `text` is a day of the calendar, written `YYYY-MM-DD` and no other way.
 pub(super) fn is_date(text: &str) -> bool {
     text.parse::<Date>()
@@ -87,7 +85,11 @@ impl Parser {
             let expr = self.parse_or()?;
             let closing = self.peek();
             if closing.kind != TokenKind::RParen {
-                return Err(FilterError::at(closing.line, closing.col, "expected ')'"));
+                return Err(FilterError::at(
+                    closing.line,
+                    closing.col,
+                    "A ) is missing.",
+                ));
             }
             self.advance();
             return Ok(expr);
@@ -99,11 +101,17 @@ impl Parser {
         let token = self.peek().clone();
         let field = token.text.to_lowercase();
         let Some(kind) = field_type(&field) else {
-            return Err(FilterError::at(
-                token.line,
-                token.col,
-                format!("unknown field \"{}\"", token.text),
-            ));
+            let message = match token.kind {
+                // A text that holds nothing stops before this, so a word or a `(` stands before the end.
+                TokenKind::Eof => {
+                    format!(
+                        "Type a condition after \"{}\".",
+                        self.tokens[self.pos - 1].text
+                    )
+                }
+                _ => format!("There is no field \"{}\".", token.text),
+            };
+            return Err(FilterError::at(token.line, token.col, message));
         };
         self.advance();
 
@@ -130,7 +138,7 @@ impl Parser {
                 op_token.line,
                 op_token.col,
                 format!(
-                    "expected a text operator (contains, equals, starts_with, is_empty) after \"{field}\""
+                    "After {field}, type one of these: contains, equals, starts_with, is_empty."
                 ),
             ));
         };
@@ -140,7 +148,7 @@ impl Parser {
             return Err(FilterError::at(
                 value_token.line,
                 value_token.col,
-                format!("expected a string after \"{field} {}\"", op.as_str()),
+                format!("Type the text in quotes after {field} {}.", op.as_str()),
             ));
         }
         self.advance();
@@ -160,7 +168,7 @@ impl Parser {
             return Err(FilterError::at(
                 op_token.line,
                 op_token.col,
-                format!("expected a number operator (=, !=, <, <=, >, >=) after \"{field}\""),
+                format!("After {field}, type one of these: =, !=, <, <=, >, >=."),
             ));
         };
         self.advance();
@@ -169,7 +177,10 @@ impl Parser {
             return Err(FilterError::at(
                 value_token.line,
                 value_token.col,
-                DATE_ERROR,
+                format!(
+                    "Type a date in quotes after {field} {}, for example \"2026-12-31\".",
+                    op.as_str()
+                ),
             ));
         }
         self.advance();
@@ -189,7 +200,7 @@ impl Parser {
             return Err(FilterError::at(
                 op_token.line,
                 op_token.col,
-                format!("expected a number operator (=, !=, <, <=, >, >=) after \"{field}\""),
+                format!("After {field}, type one of these: =, !=, <, <=, >, >=."),
             ));
         };
         self.advance();
@@ -201,14 +212,14 @@ impl Parser {
             return Err(FilterError::at(
                 value_token.line,
                 value_token.col,
-                format!("expected an integer after \"{field} {}\"", op.as_str()),
+                format!("Type a whole number after {field} {}.", op.as_str()),
             ));
         }
         let parsed = value_token.text.parse::<i64>().map_err(|_| {
             FilterError::at(
                 value_token.line,
                 value_token.col,
-                format!("expected an integer after \"{field} {}\"", op.as_str()),
+                format!("Type a whole number after {field} {}.", op.as_str()),
             )
         })?;
         self.advance();
@@ -221,11 +232,11 @@ impl Parser {
 }
 
 /// Parse a filter of a sort rule or of a search (conditions.md); on a bad text the error
-/// says what was expected, and where.
+/// says what to type, and where.
 pub fn parse_filter(text: &str) -> Result<Condition, FilterError> {
     let tokens = tokenize(text)?;
     if tokens.first().map(|t| t.kind) == Some(TokenKind::Eof) {
-        return Err(FilterError::at(1, 1, "expected a condition"));
+        return Err(FilterError::at(1, 1, "Type a condition."));
     }
     let mut parser = Parser { tokens, pos: 0 };
     let node = parser.parse_or()?;
@@ -234,7 +245,8 @@ pub fn parse_filter(text: &str) -> Result<Condition, FilterError> {
         return Err(FilterError::at(
             trailing.line,
             trailing.col,
-            "unexpected text after the condition",
+            "There is extra text after a condition. To add another condition, type \"and\" or \"or\" \
+             first.",
         ));
     }
     Ok(node)

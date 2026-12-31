@@ -30,19 +30,11 @@ export function ruleNameProblem(name: string, rules: string[]): RuleNameProblem 
 }
 
 // Why a rule must stay as it is, or `null` when it can be switched off or deleted: the last rule
-// cannot be deleted, and the only rule that is on stays on, since a new batch needs one.
+// stays, and so does the only rule that is on, since a new batch needs one.
 export type RuleKept = "last" | "only-on";
 
-export function switchOffProblem(rules: RuleSummary[], name: string): RuleKept | null {
-  return onlyOneOn(rules, name) ? "only-on" : null;
-}
-
-export function deleteProblem(rules: RuleSummary[], name: string): RuleKept | null {
+export function ruleKept(rules: RuleSummary[], name: string): RuleKept | null {
   if (rules.length < 2) return "last";
-  return onlyOneOn(rules, name) ? "only-on" : null;
-}
-
-function onlyOneOn(rules: RuleSummary[], name: string): boolean {
   const on = rules.filter((rule) => rule.enabled);
-  return on.length === 1 && on[0].name === name;
+  return on.length === 1 && on[0].name === name ? "only-on" : null;
 }

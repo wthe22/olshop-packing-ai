@@ -9,7 +9,7 @@
   more group, code `?`, name *Uncategorised*.
 - A group that takes no order gets no file.
 - A sort rule whose only group has no filter puts every order into one group PDF; the Sort rules and Sort
-  screens then say *No groups yet: all orders go into one PDF* ([D-UI-4](../decisions/ui.md)).
+  screens then say *All orders go into one PDF* ([D-UI-4](../decisions/ui.md)).
 
 ## A group PDF
 

@@ -47,8 +47,8 @@ pub use self::couriers::{
     rule_picking,
 };
 pub use self::edit::{
-    EditError, GroupEdit, NewRule, RuleEdit, add_rule, delete_rule, rename_rule, set_rule_enabled,
-    write_rule,
+    EditError, GroupEdit, NewRule, RuleEdit, add_rule, delete_rule, rename_rule, rule_gone,
+    set_rule_enabled, write_rule,
 };
 pub use self::item_names::{SeparatorsError, write_separators};
 pub use self::lists::{IdRuleEdit, ListEdit, ListError, ShipByEdit, write_list};
@@ -249,7 +249,7 @@ impl IdForm {
 #[derive(Clone, Debug)]
 pub struct SortRule {
     pub name: String,
-    /// Offered on New batch. A rule that is off is kept, and an amend still reads with it.
+    /// In the Sort screen's list of rules. A rule that is off is kept, and an amend still reads with it.
     pub enabled: bool,
     /// The order of the labels of a group without one of its own.
     pub label_order: LabelOrder,

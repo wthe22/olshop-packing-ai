@@ -623,6 +623,11 @@ fn a_saved_sort_rule_keeps_the_files_comments_and_the_open_plan_follows_it() {
         refused["errors"][0].is_string() && refused["counts"].is_null(),
         "{refused}"
     );
+    assert_eq!(
+        refused["general"],
+        "Group A: After name, type one of these: contains, equals, starts_with, is_empty.",
+        "without a place in the file"
+    );
 
     save_card(&state, "default", &spion).unwrap();
     let file = fs::read_to_string(program.path().join("data").join(CONFIG_FILE)).unwrap();

@@ -109,8 +109,8 @@ name = "Lainnya"
   language](conditions.md#fields), `content_orders`, the orders of the group with the same content, and
   `order_content`, the content as text. A group's `order_by` replaces the rule's for that group. An
   empty list is the **read order**: the labels print as read ([D-RULES-10](../decisions/rules.md)). Every
-  rule has its `order_by`, `[]` included: a rule without it is an error at its place (*sort rule "harian"
-  has no order_by*). An unknown field, a word other than `asc` or `desc` or a field twice is an error at
+  rule has its `order_by`, `[]` included: a rule without it is an error at its place (*The sort rule harian
+  has no order_by line.*). An unknown field, a word other than `asc` or `desc` or a field twice is an error at
   its place in the file.
 - The bundled copy holds no rule. A config with none stands in with the built-in rule `default`: one group
   `Z Lainnya`, no filter, for every order. It is written into the file when the owner first edits the rules.

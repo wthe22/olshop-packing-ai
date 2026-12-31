@@ -1,7 +1,7 @@
 <script lang="ts">
   // Sort rules: edit the sort rules of `config.toml` without typing the filter
-  // language. A tab per rule; the rule shown is one card, its head the rule's switch (offered on
-  // New batch or not), **Rename** and **Delete**, then its label order, its rows the label groups —
+  // language. A tab per rule; the rule shown is one card, its head the rule's switch (in the Sort
+  // screen's list or not), **Rename** and **Delete**, then its label order, its rows the label groups —
   // a code, a name and a filter built from boxes (or typed as text), with the count it takes in the
   // open batch, and a label order of its own or the rule's. *Save* writes the file, keeping its
   // comments and every filter that was not changed; the open batch's plan then follows the file.
@@ -18,7 +18,7 @@
   import RulesFileText from "./RulesFileText.svelte";
   import RuleBar from "./RuleBar.svelte";
   import RuleHead from "./RuleHead.svelte";
-  import { boxesToFilter, type GroupEntry } from "./groupEntry";
+  import { boxesToFilter, moveOff, type GroupEntry } from "./groupEntry";
   import { fromRustTree, newTree } from "./conditions";
   import { unconfigured } from "./unconfigured";
   import { access } from "./readOnly.svelte";
@@ -66,6 +66,13 @@
   const canSave = $derived(
     entries.length > 0 && generalError === null && entries.every((entry) => entry.error === ""),
   );
+
+  // Why **Save** cannot be pressed: nothing to save, or a mistake, in red over the groups, in one or under the text.
+  const saveOff = $derived.by(() => {
+    if (!dirty) return texts.parseRules.nothingChanged;
+    const mistake = fileMode ? !!fileError : entries.length > 0 && !canSave;
+    return mistake ? texts.sortRules.fixMistake : undefined;
+  });
 
   onMount(() => load(null));
   onMount(() => askBefore(mayLeave));
@@ -235,7 +242,7 @@
   }
 
   async function removeGroup(index: number) {
-    if (!(await confirmBox.ask(texts.sortRules.askDelete(entries[index].code)))) return;
+    if (!(await confirmBox.ask(texts.sortRules.askDelete(entries[index].code, entries[index].name)))) return;
     entries.splice(index, 1);
     refresh();
   }
@@ -246,18 +253,6 @@
     const [entry] = entries.splice(index, 1);
     entries.splice(to, 0, entry);
     refresh();
-  }
-
-  // The last group with no filter must stay last.
-  function canMoveUp(index: number): boolean {
-    if (index === 0) return false;
-    return !(index === entries.length - 1 && entries[index].filter === null);
-  }
-
-  function canMoveDown(index: number): boolean {
-    if (index >= entries.length - 1) return false;
-    const last = entries[entries.length - 1];
-    return !(index === entries.length - 2 && last.filter === null);
   }
 
   // Whether the groups were written.
@@ -350,7 +345,6 @@
       <div class="label-order" inert={access.readOnly}>
         <div class="columns">
           <span class="column">{texts.labelOrder.head}</span>
-          <span class="hint">{texts.labelOrder.hint}</span>
         </div>
         <LabelOrderEditor keys={ruleOrder} onChange={(keys) => (ruleOrder = keys)} />
       </div>
@@ -378,8 +372,8 @@
             {draftBatch}
             {couriers}
             {ruleOrder}
-            canUp={canMoveUp(index)}
-            canDown={canMoveDown(index)}
+            upOff={moveOff(entries, index, -1)}
+            downOff={moveOff(entries, index, 1)}
             last={index === entries.length - 1}
             onChange={onRow}
             onMove={(delta) => move(index, delta)}
@@ -406,7 +400,7 @@
         <span class="unsaved">{texts.sortRules.unsaved}</span>
       {/if}
       <button onclick={closeFile}>{texts.sortRules.cancel}</button>
-      <button class="primary" disabled={!!fileError || !dirty || busy} onclick={saveFile}
+      <button class="primary" title={saveOff} disabled={!!fileError || !dirty || busy} onclick={saveFile}
         >{texts.sortRules.save}</button
       >
     {:else}
@@ -421,7 +415,7 @@
       {/if}
       <button onclick={onClose}>{texts.sortRules.cancel}</button>
       {#if !access.readOnly}
-        <button class="primary" disabled={!canSave || !dirty || busy} onclick={save}
+        <button class="primary" title={saveOff} disabled={!canSave || !dirty || busy} onclick={save}
           >{texts.sortRules.save}</button
         >
       {/if}

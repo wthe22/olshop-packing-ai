@@ -15,7 +15,7 @@ export interface SortRules {
 
 export const sortRules = (): Promise<SortRules> => invoke("sort_rules");
 
-// A sort rule of the file and whether New batch offers it.
+// A sort rule of the file and whether a new batch can pick it.
 export interface RuleSummary {
   name: string;
   enabled: boolean;
@@ -117,7 +117,7 @@ export const ruleNew = (name: string, copyFrom: string | null): Promise<void> =>
 export const ruleRename = (rule: string, name: string): Promise<void> =>
   invoke("rule_rename", { rule, name });
 
-// The rule's switch: offered on New batch or not. The only rule that is on stays on.
+// The rule's switch: in the Sort screen's list of rules or not. The only rule that is on stays on.
 export const ruleEnable = (rule: string, enabled: boolean): Promise<void> =>
   invoke("rule_enable", { rule, enabled });
 

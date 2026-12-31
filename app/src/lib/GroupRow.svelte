@@ -12,7 +12,7 @@
   import { describe } from "./labelOrder";
   import type { SortKey } from "./api/rules";
   import type { Courier } from "./api/couriers";
-  import { boxesToFilter, textToTree, type GroupEntry } from "./groupEntry";
+  import { boxesToFilter, textToTree, type GroupEntry, type MoveOff } from "./groupEntry";
   import { newTree } from "./conditions";
 
   let {
@@ -20,8 +20,8 @@
     draftBatch,
     couriers,
     ruleOrder,
-    canUp,
-    canDown,
+    upOff,
+    downOff,
     last,
     onChange,
     onMove,
@@ -34,8 +34,9 @@
     couriers: Courier[];
     // The rule's label order: said while the group has none of its own, and where its own starts.
     ruleOrder: SortKey[];
-    canUp: boolean;
-    canDown: boolean;
+    // Why it cannot move that way, if it cannot.
+    upOff: MoveOff;
+    downOff: MoveOff;
     // The last entry of the list: the one that can take the rest.
     last: boolean;
     // A change landed: recount and re-check every entry (the screen does that).
@@ -46,6 +47,7 @@
 
   // The filter language's examples, under a typed filter.
   let showHelp = $state(false);
+  const boxesOff = $derived(entry.mode === "text" && entry.error !== "");
 
   async function onBoxes() {
     if (await boxesToFilter(entry)) await onChange();
@@ -110,7 +112,8 @@
         <div class="mode" role="group">
           <button
             class:chosen={entry.mode === "boxes"}
-            disabled={entry.mode === "text" && entry.error !== ""}
+            title={boxesOff ? texts.sortRules.fixMistake : undefined}
+            disabled={boxesOff}
             onclick={toBoxes}>{texts.sortRules.boxes}</button
           >
           <button class:chosen={entry.mode === "text"} onclick={toText}
@@ -122,16 +125,16 @@
     <span class="tools">
       <button
         class="icon"
-        title={texts.sortRules.moveUp}
+        title={upOff === "rest" ? texts.sortRules.restStaysLast : texts.sortRules.moveUp}
         aria-label={texts.sortRules.moveUp}
-        disabled={!canUp}
+        disabled={upOff !== null}
         onclick={() => onMove(-1)}><Icon name="up" size={16} /></button
       >
       <button
         class="icon"
-        title={texts.sortRules.moveDown}
+        title={downOff === "rest" ? texts.sortRules.restStaysLast : texts.sortRules.moveDown}
         aria-label={texts.sortRules.moveDown}
-        disabled={!canDown}
+        disabled={downOff !== null}
         onclick={() => onMove(1)}><Icon name="down" size={16} /></button
       >
       <button

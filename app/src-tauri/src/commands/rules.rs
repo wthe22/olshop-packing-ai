@@ -9,8 +9,8 @@ use packing_engine::label_order::{LabelOrder, SortKey};
 use packing_engine::rules::{self, Tree, parse_filter};
 use packing_engine::sorting::{plan_of, sort_batch};
 use packing_engine::workflows::{
-    GroupEdit, NewRule, RuleEdit, SortRule, Workflows, add_rule, delete_rule, load_workflows,
-    rename_rule, set_rule_enabled, write_rule,
+    EditError, GroupEdit, NewRule, RuleEdit, SortRule, Workflows, add_rule, delete_rule,
+    load_workflows, rename_rule, rule_gone, set_rule_enabled, write_rule,
 };
 use serde::{Deserialize, Serialize};
 use tauri::State;
@@ -29,7 +29,7 @@ pub struct RulesView {
     draft_rule: Option<String>,
 }
 
-/// A sort rule of the file and whether New batch offers it.
+/// A sort rule of the file and whether a new batch can pick it.
 #[derive(Serialize)]
 pub struct RuleView {
     name: String,
@@ -129,9 +129,7 @@ pub(crate) fn rules_view(state: &AppState) -> Result<RulesView, String> {
 
 pub(crate) fn rule_card(state: &AppState, rule: &str) -> Result<RuleCardView, String> {
     let (_, workflows) = settings::workflows(state.program())?;
-    let rule = workflows
-        .sort_rule(rule)
-        .ok_or_else(|| format!("There is no sort rule \"{rule}\"."))?;
+    let rule = workflows.sort_rule(rule).ok_or_else(|| rule_gone(rule))?;
     let groups = rule
         .groups
         .iter()
@@ -164,7 +162,11 @@ pub(crate) fn check(state: &AppState, rule: &str, card: &RuleCardInput) -> Check
         .collect();
     let written = settings::parser_text(state.program()).and_then(|parser| {
         let (text, _) = settings::workflows(state.program())?;
-        write_rule(&parser, &text, rule, &edits(card)?).map_err(|e| e.to_string())
+        write_rule(&parser, &text, rule, &edits(card)?).map_err(|error| match error {
+            // The groups on the screen show no file, so its line and column are left out.
+            EditError::Check(fault) => fault.message,
+            other => other.to_string(),
+        })
     });
     let (general, counts) = match written {
         Ok((_, workflows)) => (
@@ -369,7 +371,7 @@ pub(crate) fn renamed(state: &AppState, rule: &str, name: &str) -> Result<(), St
     )
 }
 
-/// The rule's switch: offered on New batch or not; the only rule that is on stays on. Nothing a
+/// The rule's switch: in the Sort screen's list or not; the only rule that is on stays on. Nothing a
 /// batch is sorted by changes, so the open draft's plan is left as the owner arranged it.
 #[tauri::command(async)]
 pub fn rule_enable(state: State<'_, AppState>, rule: String, enabled: bool) -> Result<(), String> {

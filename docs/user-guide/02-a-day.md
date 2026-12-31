@@ -199,7 +199,7 @@ check the counts and press **Save batch**.
 - The header: "Batch 3 · Sort rule: default · 257 pages · 256 orders", and "· 12 already saved on this date,
   left out" when an earlier batch of the date saved some more of the orders read. The
   **Sort rule** is the rule you used last; another one from the list builds the plan again (a tick made
-  here goes). Only the rules that are on are listed. **Edit** beside it opens that rule on **Sort rules**,
+  here goes). Only the enabled rules are listed. **Edit** beside it opens that rule on **Sort rules**,
   where its groups, filters and label order are changed; saving there rebuilds this plan at once.
 - Under it, the shops of the batch: "3 shops: Toko Alfa · Toko Beta · Toko Gamma". A shop missing means
   its download is not in the batch: **Back**, add it and read again. **4 input PDFs ▸** lists each input
@@ -213,7 +213,7 @@ check the counts and press **Save batch**.
   starts again from the rule you used last.
 - Under the groups: *Problems ignored* (what the read could not fix and you went on with) and *Warnings*,
   each row opening its table, then the dates before.
-- When the sort rule has no groups yet: **No groups yet: all orders go into one PDF**.
+- When the sort rule has only the group with no filter: **All orders go into one PDF**.
 - **Back** returns to the file list with the files still there; only **Cancel** there throws the batch
   away.
 

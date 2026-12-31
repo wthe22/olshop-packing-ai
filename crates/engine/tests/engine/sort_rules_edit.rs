@@ -182,7 +182,7 @@ fn a_rule_is_added_renamed_and_deleted_and_the_last_one_stays() {
         "Custom without a dash is a name"
     );
     match add_rule(BUNDLED_PARSER, &text, "harian", NewRule::Empty).unwrap_err() {
-        EditError::Check(error) => assert!(error.message.contains("a name of its own"), "{error}"),
+        EditError::Check(error) => assert_eq!(error.message, "Two sort rules are named harian."),
         other => panic!("{other:?}"),
     }
 }
@@ -241,7 +241,9 @@ fn an_edit_that_fails_a_check_names_its_place_and_returns_nothing() {
     match write_groups(&text, "harian", &rest_not_last).unwrap_err() {
         EditError::Check(error) => {
             assert!(
-                error.message.contains("no filter but is not the last"),
+                error
+                    .message
+                    .contains("has no filter, but only the last group"),
                 "{error}"
             );
             assert!(error.line > 0, "{error}");

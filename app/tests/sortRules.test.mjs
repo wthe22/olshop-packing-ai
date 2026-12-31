@@ -10,11 +10,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 import {
-  deleteProblem,
   openingRule,
   preselectRule,
+  ruleKept,
   ruleNameProblem,
-  switchOffProblem,
 } from "../src/lib/sortRules.ts";
 import { texts } from "../src/texts.ts";
 
@@ -69,13 +68,11 @@ test("a rule's name is refused when blank, taken or starting with Custom and a d
 test("the only rule that is on stays on, and the last rule stays", () => {
   const summary = (name, enabled) => ({ name, enabled });
   const twoOn = [summary("default", true), summary("harian", true), summary("promo", false)];
-  assert.equal(switchOffProblem(twoOn, "default"), null);
-  assert.equal(deleteProblem(twoOn, "default"), null);
-  assert.equal(deleteProblem(twoOn, "promo"), null, "a rule that is off can go");
+  assert.equal(ruleKept(twoOn, "default"), null);
+  assert.equal(ruleKept(twoOn, "promo"), null, "a rule that is off can go");
 
   const oneOn = [summary("default", true), summary("promo", false)];
-  assert.equal(switchOffProblem(oneOn, "default"), "only-on");
-  assert.equal(deleteProblem(oneOn, "default"), "only-on");
-  assert.equal(switchOffProblem(oneOn, "promo"), null);
-  assert.equal(deleteProblem([summary("default", true)], "default"), "last");
+  assert.equal(ruleKept(oneOn, "default"), "only-on");
+  assert.equal(ruleKept(oneOn, "promo"), null);
+  assert.equal(ruleKept([summary("default", true)], "default"), "last");
 });

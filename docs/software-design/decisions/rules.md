@@ -57,7 +57,7 @@ ever missing, and a renamed rule amends with the groups the batch had.
 Courier and Tracking ID, *is empty* for the other text fields, and takes no value. `courier equals` still takes a
 courier's code only.
 
-**Why.** An unnamed courier is stored empty, and an empty `equals` value is refused as "names no courier"; a
+**Why.** An unnamed courier is stored empty, and an empty `equals` value is refused as the ID of no courier; a
 word of its own reads plainly in the file and on screen.
 
 **Applies to.** [Filter language](../rules-file/conditions.md), [Sort rules](../ui/sort-rules.md).

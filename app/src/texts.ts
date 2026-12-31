@@ -40,7 +40,7 @@ export const texts = {
 
   // The line the Sort rules screen and the Plan screen show while the rule's only group has no
   // filter, so every order goes into one PDF. The Day screen has no line.
-  noGroups: "No groups yet: all orders go into one PDF",
+  noGroups: "All orders go into one PDF",
 
   nav: {
     search: "Search",

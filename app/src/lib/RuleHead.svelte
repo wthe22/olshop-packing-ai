@@ -1,11 +1,12 @@
 <script lang="ts">
-  // The head of the shown rule's card: its switch (offered on New batch or not), **Rename**
-  // (the name edited in place) and **Delete**. The only rule that is on keeps its switch on
-  // and cannot be deleted; the last rule cannot be deleted either. The screen does the writing
+  // The head of the shown rule's card: its switch (in the Sort screen's list of rules or not),
+  // **Rename** (the name edited in place) and **Delete**. The only rule that is on keeps its switch
+  // on and cannot be deleted; the last rule cannot be deleted either. The screen does the writing
   // and the asking; a refusal of its call is shown in the head.
   import { tick } from "svelte";
   import type { RuleSummary } from "./api/rules";
-  import { deleteProblem, ruleNameProblem, switchOffProblem, type RuleKept } from "./sortRules";
+  import { ruleKept, ruleNameProblem } from "./sortRules";
+  import { startTexts } from "../startTexts";
   import { texts } from "../texts";
   import { access } from "./readOnly.svelte";
   import { takeEscape } from "./escape";
@@ -28,16 +29,16 @@
   } = $props();
 
   const on = $derived(rules.find((rule) => rule.name === current)?.enabled ?? true);
-  const switchKept = $derived(on ? switchOffProblem(rules, current) : null);
-  const deleteKept = $derived(deleteProblem(rules, current));
+  // Why the rule can be neither switched off nor deleted.
+  const kept = $derived(ruleKept(rules, current));
+  const keptWhy = $derived(
+    kept === "only-on" ? texts.sortRules.keptOnlyOn : kept === "last" ? texts.sortRules.keptLast : undefined,
+  );
 
   let renaming = $state(false);
   let name = $state("");
   let error = $state<string | null>(null);
   let nameInput = $state<HTMLInputElement>();
-
-  const keptText = (kept: RuleKept | null) =>
-    kept === "only-on" ? texts.sortRules.keptOnlyOn : kept === "last" ? texts.sortRules.keptLast : "";
 
   async function startRename() {
     renaming = true;
@@ -87,21 +88,21 @@
   {:else}
     <Switch
       {on}
-      label={texts.sortRules.offer}
-      title={keptText(switchKept)}
-      disabled={busy || switchKept !== null || access.readOnly}
+      label={texts.sortRules.enabled}
+      title={access.readOnly ? startTexts.dayLine : on ? keptWhy : undefined}
+      disabled={busy || (on && kept !== null) || access.readOnly}
       onToggle={() => run(() => onSwitch(!on))}
     />
     <span class="state">
-      <strong>{on ? texts.sortRules.on : texts.sortRules.offWord}</strong>
+      <strong>{on ? texts.sortRules.enabled : texts.sortRules.disabled}</strong>
       {on ? texts.sortRules.offered : texts.sortRules.notOffered}
     </span>
     <span class="grow"></span>
     {#if !access.readOnly}
       <button disabled={busy} onclick={startRename}>{texts.sortRules.rename}</button>
       <button
-        disabled={busy || deleteKept !== null}
-        title={keptText(deleteKept)}
+        disabled={busy || kept !== null}
+        title={keptWhy}
         onclick={() => run(onDelete)}>{texts.sortRules.deleteRule}</button
       >
     {/if}

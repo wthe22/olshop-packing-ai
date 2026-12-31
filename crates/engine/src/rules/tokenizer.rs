@@ -68,7 +68,7 @@ fn scan_string(chars: &[char], cursor: &mut Cursor) -> Result<Token, FilterError
                     return Err(FilterError::at(
                         esc_line,
                         esc_col,
-                        format!("bad escape sequence \"\\{e}\""),
+                        "Inside quotes, type \\\\ for a \\ and \\\" for a \".",
                     ));
                 }
                 cursor.advance(chars, 1);
@@ -82,7 +82,7 @@ fn scan_string(chars: &[char], cursor: &mut Cursor) -> Result<Token, FilterError
         return Err(FilterError::at(
             start_line,
             start_col,
-            "unterminated string",
+            "A closing \" is missing.",
         ));
     }
     Ok(Token {

@@ -359,14 +359,14 @@ fn every_check_names_its_line_and_column() {
             In::Config,
             with_rule(&format!("enabled = false\n{rest}")),
             (3, 8),
-            "every sort rule is off",
+            "Every sort rule is disabled",
         ),
         (
             "a group without a filter before the last",
             In::Config,
             with_rule(&format!("{}{rest}", group("A", "Sepatu", ""))),
             (6, 8),
-            "not the last",
+            "Group A has no filter, but only the last group can have none.",
         ),
         (
             "a group code twice",
@@ -377,14 +377,55 @@ fn every_check_names_its_line_and_column() {
                 group("z", "Two", "")
             )),
             (10, 8),
-            "twice",
+            "Two groups have the code z.",
+        ),
+        (
+            "a group with no code",
+            In::Config,
+            with_rule(&group("", "Sepatu", "")),
+            (6, 8),
+            "Group Sepatu has no code. Type 1 to 3 letters or digits.",
+        ),
+        (
+            "a group with no name",
+            In::Config,
+            with_rule(&format!("{}{rest}", group("A", " ", ""))),
+            (7, 8),
+            "Group A has no name.",
+        ),
+        (
+            "a group name twice",
+            In::Config,
+            with_rule(&format!(
+                "{}{}",
+                group("A", "Lainnya", "filter = 'name contains \"a\"'\n"),
+                group("Z", "lainnya", "")
+            )),
+            (11, 8),
+            "Two groups are named lainnya.",
+        ),
+        (
+            "a sort rule name twice",
+            In::Config,
+            with_rule(&format!(
+                "{rest}[[sort_rules]]\nname = \"r\"\norder_by = []\n{rest}"
+            )),
+            (9, 8),
+            "Two sort rules are named r.",
+        ),
+        (
+            "an empty filter",
+            In::Config,
+            with_rule(&format!("{}{rest}", group("A", "Sepatu", "filter = ''\n"))),
+            (8, 11),
+            "Group A has no condition.",
         ),
         (
             "a bad group code",
             In::Config,
             with_rule(&group("ABCD", "Long", "")),
             (6, 8),
-            "1 to 3",
+            "The group code \"ABCD\" must be 1 to 3 letters or digits.",
         ),
         (
             "a filter error, one line",
@@ -394,7 +435,7 @@ fn every_check_names_its_line_and_column() {
                 group("A", "Sepatu", "filter = 'name has \"x\"'\n")
             )),
             (8, 16),
-            "expected a text operator",
+            "Group A: After name, type one of these: contains,",
         ),
         (
             "a filter error, on its second line",
@@ -408,7 +449,7 @@ fn every_check_names_its_line_and_column() {
                 )
             )),
             (10, 15),
-            "expected a date",
+            "Group A: Type a date in quotes after ship_by <,",
         ),
         (
             "a CSV field in a filter",
@@ -418,7 +459,7 @@ fn every_check_names_its_line_and_column() {
                 group("A", "Sepatu", "filter = 'sku_id equals \"1\"'\n")
             )),
             (8, 11),
-            "unknown field",
+            "Group A: There is no field \"sku_id\".",
         ),
         (
             "a courier filter naming no courier",
@@ -428,7 +469,7 @@ fn every_check_names_its_line_and_column() {
                 group("A", "Sepatu", "filter = 'courier equals \"J&T Express\"'\n")
             )),
             (8, 11),
-            "names no courier",
+            "Group A: No courier has the ID \"J&T Express\".",
         ),
     ];
     for (what, which, text, (line, col), fragment) in cases {

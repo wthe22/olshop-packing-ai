@@ -31,10 +31,10 @@ keeps a search of months of data small.
 
 **Applies to.** [Search](../ui/search.md), [search](../app/search.md#search).
 
-## D-UI-4 — "No groups yet" on the Sort rules and Sort screens
+## D-UI-4 — "All orders go into one PDF" on the Sort rules and Sort screens
 
-**Decision.** When a sort rule is one group with no filter, the Sort rules screen and the Sort screen say **No
-groups yet: all orders go into one PDF**; the Day screen does not (Q-UI-4).
+**Decision.** When a sort rule is one group with no filter, the Sort rules screen and the Sort screen say **All
+orders go into one PDF**; the Day screen does not (Q-UI-4).
 
 **Why.** The line belongs where the groups are set and where the batch is saved.
 

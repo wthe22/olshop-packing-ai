@@ -1,6 +1,6 @@
 <script lang="ts">
   // The rule row of the Sort rules screen: one tab per sort rule — the one the newest batch was
-  // sorted by marked *last used*, one that is switched off marked *off* — and **+ New rule** with
+  // sorted by marked *last used*, one that is switched off marked *disabled* — and **+ New rule** with
   // its name form (empty, or a copy of the rule shown). The screen does the writing and the
   // asking; a refusal of its call is shown under the row.
   import { tick } from "svelte";
@@ -95,7 +95,7 @@
     />
     <label>
       <input type="checkbox" bind:checked={copy} />
-      {texts.sortRules.copyOf(current)}
+      {texts.sortRules.copyRule}
     </label>
     <button class="primary" disabled={busy} onclick={submit}>{texts.sortRules.create}</button>
     <button onclick={() => (creating = false)}>{texts.sortRules.cancel}</button>

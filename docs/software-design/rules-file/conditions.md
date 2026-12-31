@@ -54,9 +54,10 @@ date       = '"' digit digit digit digit "-" digit digit "-" digit digit '"'
   ([accounts](../app/accounts.md#the-account-of-an-order));
   `shop is_empty` takes the orders whose label printed no sender ([D-RULES-6](../decisions/rules.md)).
 - A date is written year-month-day ([D-APP-21](../decisions/app-features.md)).
-- Errors give line and column and say what is expected, e.g.
-  `line 2, column 18: expected a text operator (contains, equals, starts_with, is_empty) after "name"`. Inside
-  `config.toml` the line and column are those of the file, not of the filter text.
+- Errors give line and column and say what to type, e.g.
+  `line 2, column 18: After name, type one of these: contains, equals, starts_with, is_empty.` Inside
+  `config.toml` the line and column are those of the file, not of the filter text, and the group is named:
+  `config.toml, line 24, column 25: Group A: Type the text in quotes after name contains.`
 
 ## Fields
 

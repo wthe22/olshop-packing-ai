@@ -62,18 +62,18 @@ stored too, so the app can always read them again.
 
 **More** › **Sort rules** in the title bar, or **Edit** beside the rule on the Sort screen, opens the sort rules of
 `config.toml`, a file in the data folder. A sort rule is a list of label groups in order: an
-order goes to the first group whose filter matches; the last group has no filter and takes the rest.
+order goes into the first group it matches; the last group has no filter and takes all other orders.
 
 - **The tabs** at the top are your rules; click one to show it (from the Sort screen it opens on the
-  batch's rule). *last used* marks the rule of your newest batch, the one **New batch** starts on; *off*
+  batch's rule). *last used* marks the rule of your newest batch, the one the next batch starts on; *disabled*
   marks a rule that is switched off. **+ New rule** asks for a name (not one starting with *Custom -*,
-  which is kept for a plan changed for one batch; *Custom Parts* is fine) and starts with one group *Z Lainnya*, or as *a copy of* the
-  rule shown.
-- **The switch** at the top of the rule: **On**, New batch offers the rule; **Off**, the rule is kept as
-  it is but New batch does not list it. Switch it on again whenever it is needed; a batch saved with it
-  can still be amended. One rule always stays on.
-- **Rename** changes the name in place; saved batches keep the name they were saved with. **Delete
-  rule** asks first; the last rule, and the only rule that is on, stay.
+  which is used for a rule changed for one batch; *Custom Parts* is fine) and starts with one group *Z Lainnya*,
+  or, with **Copy this rule** ticked, as a copy of the rule shown.
+- **The switch** at the top of the rule: **Enabled**, the rule can be picked for a new batch, on the Sort screen;
+  **Disabled**, it is kept as it is but the Sort screen does not list it. Enable it again whenever it is needed; a
+  batch saved with it can still be amended. One rule always stays enabled.
+- **Rename** changes the name in place; saved batches keep the name they were saved with. **Delete**
+  asks first; the last rule, and the only enabled rule, stay.
 - Each group has a **code** (1–3 letters or digits), a **name** and a filter made of boxes: a box is
   **All of these** (*and*) or **Any of these** (*or*) and holds rows of *field · operator · value* and
   boxes inside; **not** reverses a row or a box. **Courier · equals** lists the couriers by name;
@@ -99,9 +99,8 @@ order goes to the first group whose filter matches; the last group has no filter
 - **Own label order** under a group's filter gives that group its own order instead of the rule's.
 - **In batch 3** is the count each group takes in the batch being prepared, so a change can be judged
   before saving.
-- **Boxes | Text** beside a group switches its filter between the boxes and typed text; **Help:
-  examples ▸** under the text lists examples. **Edit file as text** shows the whole file, comments
-  included.
+- **Boxes | Text** beside a group switches its filter between the boxes and typed text; **Examples ▸**
+  under the text lists some filters. **Edit file as text** shows the whole file, comments included.
 - **Save** writes the file, keeping your comments and every filter you did not change; the batch being
   prepared follows the new rule, and its skips and file names stay where they still apply. *Unsaved
   changes* beside it says there is something to save. Leaving them, by another tab, by **×** or by closing

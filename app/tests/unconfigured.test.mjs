@@ -1,4 +1,4 @@
-// The *No groups yet* line's rule: the line is shown while the rule's only group has no filter.
+// The *All orders go into one PDF* line's rule: the line is shown while the rule's only group has no filter.
 // Pure logic; no window opens and nothing is read.
 //
 // Run in `app/`: `npm test`.

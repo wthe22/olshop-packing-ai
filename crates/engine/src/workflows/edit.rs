@@ -147,7 +147,7 @@ pub fn rename_rule(
     })
 }
 
-/// A name that starts with *Custom -* is kept for a plan changed for one batch.
+/// A name that starts with *Custom -* is used for a rule changed for one batch.
 fn refuse_custom(name: &str) -> Result<(), EditError> {
     match is_custom_rule_name(name) {
         true => Err(EditError::CustomName),
@@ -155,8 +155,8 @@ fn refuse_custom(name: &str) -> Result<(), EditError> {
     }
 }
 
-/// The file with rule `rule` offered on New batch or not. On is the default, so it is written as
-/// no key; off as `enabled = false`. The only rule that is on stays on.
+/// The file with rule `rule` in the Sort screen's list of rules or not. On is the default, so it is
+/// written as no key; off as `enabled = false`. The only rule that is on stays on.
 pub fn set_rule_enabled(
     parser: &str,
     text: &str,
@@ -341,6 +341,14 @@ pub(super) fn literal(text: &str) -> Value {
     text.into()
 }
 
+/// Why rule `rule`, shown before, is not in the file any more.
+pub fn rule_gone(rule: &str) -> String {
+    format!(
+        "The sort rule {rule} was deleted or renamed in another copy of the app. Open Sort rules \
+         again."
+    )
+}
+
 /// Why an edit was not made; the file is as it was.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum EditError {
@@ -348,7 +356,7 @@ pub enum EditError {
     Check(WorkflowsError),
     NoRule(String),
     LastRule,
-    /// The rule is the only one that is on: New batch would have none to offer.
+    /// The rule is the only one that is on: a new batch would have none to pick.
     LastOn,
     /// A name that starts with *Custom*.
     CustomName,
@@ -364,13 +372,14 @@ impl fmt::Display for EditError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             EditError::Check(error) => error.fmt(f),
-            EditError::NoRule(rule) => write!(f, "There is no sort rule {rule:?}."),
-            EditError::LastRule => f.write_str("The last sort rule cannot be deleted."),
+            EditError::NoRule(rule) => f.write_str(&rule_gone(rule)),
+            EditError::LastRule => f.write_str("This is the only rule. A new batch needs one."),
             EditError::LastOn => f.write_str(
-                "A new batch needs a sort rule that is on: switch another one on first.",
+                "This is the only enabled rule. Enable another one first.",
             ),
             EditError::CustomName => f.write_str(
-                "A name that starts with Custom - is kept for a plan changed for one batch.",
+                "A rule name cannot start with \"Custom -\". That is used for a rule changed for one \
+                 batch.",
             ),
         }
     }

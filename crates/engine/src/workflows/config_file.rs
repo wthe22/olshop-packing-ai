@@ -135,16 +135,19 @@ impl File<'_> {
         let mut rules: Vec<SortRule> = Vec::new();
         for entry in raw {
             let name = entry.name.get_ref();
-            if name.trim().is_empty() || rules.iter().any(|rule| &rule.name == name) {
+            if name.trim().is_empty() {
+                return Err(self.error(&entry.name.span(), "A sort rule has no name.".to_string()));
+            }
+            if rules.iter().any(|rule| &rule.name == name) {
                 return Err(self.error(
                     &entry.name.span(),
-                    format!("sort rule {name:?}: a name of its own"),
+                    format!("Two sort rules are named {name}."),
                 ));
             }
             if entry.groups.is_empty() {
                 return Err(self.error(
                     &entry.name.span(),
-                    format!("sort rule {name:?} has no label group"),
+                    format!("The sort rule {name} has no group."),
                 ));
             }
             let mut groups = Vec::new();
@@ -155,7 +158,7 @@ impl File<'_> {
             let Some(order_by) = &entry.order_by else {
                 return Err(self.error(
                     &entry.name.span(),
-                    format!("sort rule {name:?} has no order_by"),
+                    format!("The sort rule {name} has no order_by line."),
                 ));
             };
             rules.push(SortRule {
@@ -168,7 +171,7 @@ impl File<'_> {
         if !rules.iter().any(|rule| rule.enabled) {
             return Err(self.error(
                 &raw[0].name.span(),
-                "every sort rule is off: a new batch needs one that is on".to_string(),
+                "Every sort rule is disabled, but a new batch needs an enabled one.".to_string(),
             ));
         }
         Ok(rules)
@@ -182,37 +185,45 @@ impl File<'_> {
         codes: &[&CourierCode],
     ) -> Result<GroupRule, WorkflowsError> {
         let code = raw.code.get_ref();
+        let name = raw.name.get_ref();
+        if code.trim().is_empty() {
+            return Err(self.error(
+                &raw.code.span(),
+                format!("Group {name} has no code. Type 1 to 3 letters or digits."),
+            ));
+        }
         let chars = code.chars().count();
         if !(1..=3).contains(&chars) || !code.chars().all(|c| c.is_ascii_alphanumeric()) {
             return Err(self.error(
                 &raw.code.span(),
-                format!("group code {code:?}: 1 to 3 letters or digits"),
+                format!("The group code {code:?} must be 1 to 3 letters or digits."),
             ));
         }
         if before
             .iter()
             .any(|group| group.code.eq_ignore_ascii_case(code))
         {
-            return Err(self.error(&raw.code.span(), format!("group code {code:?} twice")));
-        }
-        let name = raw.name.get_ref();
-        if name.trim().is_empty()
-            || before
-                .iter()
-                .any(|group| group.name.eq_ignore_ascii_case(name))
-        {
             return Err(self.error(
-                &raw.name.span(),
-                format!("group name {name:?}: a name of its own in the rule"),
+                &raw.code.span(),
+                format!("Two groups have the code {code}."),
             ));
         }
+        if name.trim().is_empty() {
+            return Err(self.error(&raw.name.span(), format!("Group {code} has no name.")));
+        }
+        if before
+            .iter()
+            .any(|group| group.name.eq_ignore_ascii_case(name))
+        {
+            return Err(self.error(&raw.name.span(), format!("Two groups are named {name}.")));
+        }
         let filter = match &raw.filter {
-            Some(filter) => Some(self.filter(filter, codes)?),
+            Some(filter) => Some(self.filter(code, filter, codes)?),
             None if last => None,
             None => {
                 return Err(self.error(
                     &raw.code.span(),
-                    format!("group {code} has no filter but is not the last"),
+                    format!("Group {code} has no filter, but only the last group can have none."),
                 ));
             }
         };
@@ -246,13 +257,18 @@ impl File<'_> {
         .map_err(|error| self.error(&raw.span(), format!("order_by: {error}")))
     }
 
+    /// The filter of the group with code `group`, which its error names.
     fn filter(
         &self,
+        group: &str,
         raw: &Spanned<String>,
         codes: &[&CourierCode],
     ) -> Result<Filter, WorkflowsError> {
         let text = raw.get_ref();
         let start = content_start(self.text, raw.span());
+        if text.trim().is_empty() {
+            return Err(self.error_at(start, format!("Group {group} has no condition.")));
+        }
         let condition = parse_filter(text).map_err(|error| {
             let (line, col) = error.at.unwrap_or((1, 1));
             let (base_line, base_col) = position(self.text, start);
@@ -265,7 +281,7 @@ impl File<'_> {
                 file: self.name,
                 line,
                 col,
-                message: error.message,
+                message: format!("Group {group}: {}", error.message),
             }
         })?;
         let unknown = courier_equals(&condition).into_iter().find(|value| {
@@ -274,7 +290,10 @@ impl File<'_> {
                 .any(|code| code.as_str().eq_ignore_ascii_case(value.trim()))
         });
         if let Some(value) = unknown {
-            return Err(self.error_at(start, format!("courier {value:?} names no courier")));
+            return Err(self.error_at(
+                start,
+                format!("Group {group}: No courier has the ID {value:?}."),
+            ));
         }
         Ok(Filter {
             text: text.clone(),

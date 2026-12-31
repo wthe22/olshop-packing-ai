@@ -71,8 +71,8 @@ another rule or untick a group; every other change is made to the rule itself, o
   reads as a part of the group. Each content has its number (*A-1*), each item on a line with its quantity,
   name, variation and Seller SKU, and its orders. A content with no item reads *No packing list*. A group's
   filter is not shown: it is the rule's, read on Sort rules.
-- When the sort rule is one group with no filter, a line above the rows reads **No groups yet: all orders go
-  into one PDF** ([D-UI-4](../decisions/ui.md)).
+- When the sort rule is one group with no filter, a line above the rows reads **All orders go into one PDF**
+  ([D-UI-4](../decisions/ui.md)).
 - A tick, another rule or a saved sort rule recounts all rows at once.
 - **Back** returns to the file list ([New batch](new-batch.md)) without asking and writes nothing; only
   **Cancel** there discards the draft.
