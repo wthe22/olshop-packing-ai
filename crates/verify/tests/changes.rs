@@ -170,7 +170,10 @@ fn an_accounts_summary_counts_its_orders_and_the_whole_ledger() {
     let mut ledger = alfa_right();
     ledger[1] = "6 pages read = 3 written + 3 left out".into();
     let ledger = alfa("account-ledger", Some(&ledger), 1);
-    assert!(has(&ledger, "ledger"), "{ledger:?}");
+    assert!(
+        has(&ledger, "pages read, written and left out"),
+        "{ledger:?}"
+    );
     let missing = alfa("account-missing", None, 1);
     assert!(has(&missing, "was not written"), "{missing:?}");
     let not_live = alfa("account-not-live", Some(&alfa_right()), 2);

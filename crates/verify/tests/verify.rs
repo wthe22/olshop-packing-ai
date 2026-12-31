@@ -419,7 +419,11 @@ fn pages_left_out_as_not_read_close_the_ledger_and_count_as_left_out() {
             path: &path,
         });
         assert_eq!(findings.is_clean(), clean, "{tag}: {findings:?}");
-        assert_eq!(has(&findings, "ledger"), !clean, "{tag}: {findings:?}");
+        assert_eq!(
+            has(&findings, "pages read, written and left out"),
+            !clean,
+            "{tag}: {findings:?}"
+        );
     }
 }
 
