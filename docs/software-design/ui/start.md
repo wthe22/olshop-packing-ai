@@ -38,7 +38,7 @@ When the data folder cannot be opened as usual: it cannot be written (its `.lock
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │  ◈ Packing v0.9.0-alpha.4                                                               │
 │  The data folder cannot be opened                                                      │
-│  config.toml: line 3, col 1: expected a table name                                     │
+│  config.toml, line 3, column 1: expected a table name                                  │
 │  Open it as read-only to view the data without changing it.                            │
 │                                                               [ Open in Read-only ]    │
 └────────────────────────────────────────────────────────────────────────────────────────┘

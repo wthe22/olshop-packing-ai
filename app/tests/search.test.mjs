@@ -95,12 +95,12 @@ test("a search finds the rows the boxes match on the dates chosen", async () => 
 test("a filter that does not parse shows its error", async () => {
   useBackend({
     tree_to_filter: () => {
-      throw "line 1, col 13: a value is missing";
+      throw "line 1, column 13: a value is missing";
     },
   });
   const broken = new Search(() => "2026-10-07", () => "2026-10-27");
   await broken.run();
-  assert.equal(broken.error, "line 1, col 13: a value is missing");
+  assert.equal(broken.error, "line 1, column 13: a value is missing");
   assert.equal(broken.busy, false);
 });
 

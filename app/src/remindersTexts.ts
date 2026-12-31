@@ -7,11 +7,15 @@ export const remindersTexts = {
   title: "Reminders",
   none: "No reminders yet.",
   orderId: "Order ID",
-  // The heads of the list, and the notes' box. *Notes* sorts by when each was made, which `created` names.
+  // The heads of the list, and the notes' box.
   orderHead: "Order",
   label: "Label",
   notes: "Notes",
-  created: "Created",
+  // What a press on each head sorts by: *Label* by not printed, not found, printed, then the date;
+  // *Notes* by when each was added.
+  sortByOrder: "Sort by Order ID",
+  sortByLabel: "Sort by print status, then date",
+  sortByAdded: "Sort by date added",
   // A found order's group PDF, as ticked on the Day screen.
   printed: "Printed",
   notPrinted: "Not printed",
@@ -25,8 +29,8 @@ export const remindersTexts = {
   // The press that opens an order's items.
   details: "Details",
   // The ticks, and what stands over the list while some are on.
-  tickAll: "Tick all reminders",
-  tickOne: (orderId: string) => `Tick ${orderId}`,
+  tickAll: "Select all",
+  tickOne: (orderId: string) => `Select ${orderId}`,
   selected: (lines: number) => `${lines} selected`,
   // Under the boxes: the dates a reminder is for.
   looksFor: "A reminder looks for its order from the day you add it until 7 days after.",

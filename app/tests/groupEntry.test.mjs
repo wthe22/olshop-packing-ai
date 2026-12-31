@@ -75,13 +75,13 @@ test("the boxes become the file's filter text, and a refusal stays on the row", 
   // An empty group, which Rust refuses: the row shows the refusal and nothing is written.
   useBackend({
     tree_to_filter: () => {
-      throw "line 1, col 1: a group needs a condition";
+      throw "line 1, column 1: a group needs a condition";
     },
   });
   const empty = entry({ mode: "boxes" });
   assert.equal(await boxesToFilter(empty), false, "the empty group is an error");
-  assert.equal(empty.boxesError, "line 1, col 1: a group needs a condition");
-  assert.equal(empty.error, "line 1, col 1: a group needs a condition", "the row shows it too");
+  assert.equal(empty.boxesError, "line 1, column 1: a group needs a condition");
+  assert.equal(empty.error, "line 1, column 1: a group needs a condition", "the row shows it too");
   assert.equal(empty.filter, null, "the file's text is left alone");
 });
 
@@ -116,13 +116,13 @@ test("the typed text becomes boxes, and a text Rust refuses keeps the row in tex
   // A condition Rust cannot read: the row stays in text mode and shows the refusal.
   useBackend({
     filter_to_tree: () => {
-      throw "line 1, col 5: unknown field \"size\"";
+      throw "line 1, column 5: unknown field \"size\"";
     },
   });
   const bad = entry({ mode: "text", text: 'size equals "L"' });
   assert.equal(await textToTree(bad), false, "the bad text is refused");
   assert.equal(bad.mode, "text", "the row is still the text editor");
-  assert.equal(bad.boxesError, 'line 1, col 5: unknown field "size"');
+  assert.equal(bad.boxesError, 'line 1, column 5: unknown field "size"');
   assert.equal(bad.error, bad.boxesError);
   assert.equal(bad.tree.root.children.length, 0, "no boxes were built");
 });

@@ -121,43 +121,43 @@ fn each_fault_names_its_place_and_nothing_is_written_over_it() {
         (
             "\"1.0\"",
             "\"2.0\"",
-            "line 2, col 10: schema 2.0 is of a newer format: this copy reads 1.x. Update this copy",
+            "app.toml was saved by a newer version of the app. Update the app to open it.",
         ),
         (
             "= 31",
             "= 0",
-            "line 3, col 33: delete_output_pdfs_after_days: at least 1 day",
+            "app.toml, line 3, column 33: delete_output_pdfs_after_days: at least 1 day",
         ),
         (
             "\"580000000000000014\"",
             "\" 580000000000000001\"",
-            "line 13, col 12: reminder 580000000000000001: listed twice",
+            "app.toml, line 13, column 12: reminder 580000000000000001: listed twice",
         ),
         (
             "\"580000000000000014\"",
             "\" \"",
-            "line 13, col 12: a reminder without an order_id",
+            "app.toml, line 13, column 12: a reminder without an order_id",
         ),
         (
             "\"2026-10-07\"",
             "\"7 Oct\"",
-            "line 9, col 14: found_date \"7 Oct\" is not a date (YYYY-MM-DD)",
+            "app.toml, line 9, column 14: found_date \"7 Oct\" is not a date (YYYY-MM-DD)",
         ),
         (
             "\"2026-10-06T14:26:00+07:00\"",
             "\"2026-10-06\"",
-            "line 7, col 15: create_time \"2026-10-06\" is not a time (2026-10-07T14:26:00+07:00)",
+            "app.toml, line 7, column 15: create_time \"2026-10-06\" is not a time (2026-10-07T14:26:00+07:00)",
         ),
         (
             "order_id = \"580000000000000014\"\n",
             "",
-            "line 12, col 1: missing field `order_id`",
+            "app.toml, line 12, column 1: missing field `order_id`",
         ),
     ];
     for (from, to, says) in faults {
         let text = FILE.replacen(from, to, 1);
         let error = AppToml::read(&text).unwrap_err();
-        assert_eq!(error.to_string(), format!("app.toml, {says}"));
+        assert_eq!(error.to_string(), says);
         assert!(AppToml::default().written(&text).is_err(), "{says}");
         assert_eq!(newer_app_toml(&text), says.contains("newer"), "{says}");
     }

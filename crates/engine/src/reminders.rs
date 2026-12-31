@@ -48,7 +48,7 @@ pub enum ReminderError {
     NoOrderId,
     /// Another reminder has the Order ID.
     Listed(OrderId),
-    /// No reminder has it any more: another copy of the app deleted it.
+    /// No reminder has the Order ID the notes were typed for: another copy of the app deleted it.
     NotListed(OrderId),
 }
 
@@ -57,7 +57,10 @@ impl fmt::Display for ReminderError {
         match self {
             ReminderError::NoOrderId => f.write_str("A reminder needs an Order ID."),
             ReminderError::Listed(id) => write!(f, "{id} is already in the list."),
-            ReminderError::NotListed(id) => write!(f, "{id} is no longer in the list."),
+            ReminderError::NotListed(id) => write!(
+                f,
+                "The notes were not saved: {id} is no longer in the list."
+            ),
         }
     }
 }
@@ -177,6 +180,9 @@ mod tests {
         assert_eq!(list.len(), 1);
         assert!(list[0].order_id.same_as(&second));
         let gone = set_reminder_notes(&mut list, &first, "Black.").unwrap_err();
-        assert_eq!(gone.to_string(), format!("{ID} is no longer in the list."));
+        assert_eq!(
+            gone.to_string(),
+            format!("The notes were not saved: {ID} is no longer in the list.")
+        );
     }
 }

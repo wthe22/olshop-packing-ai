@@ -170,7 +170,7 @@ test("notes are typed in their line: saved on leaving it, put back by Escape, ke
   const { calls, pressed } = draw({
     reminders_list: () => [line(ONE, "Black.")],
     reminder_set_notes: ({ orderId, notes }) => {
-      if (refuse) throw `${orderId} is no longer in the list.`;
+      if (refuse) throw `The notes were not saved: ${orderId} is no longer in the list.`;
       return [line(orderId, notes)];
     },
   });
@@ -188,7 +188,7 @@ test("notes are typed in their line: saved on leaving it, put back by Escape, ke
   box.focus();
   await fireEvent.input(box, { target: { value: "Black. Two." } });
   await fireEvent.keyDown(box, { key: "Enter" });
-  await screen.findByText(`${ONE} is no longer in the list.`);
+  await screen.findByText(`The notes were not saved: ${ONE} is no longer in the list.`);
   assert.equal(box.value, "Black. Two.", "what was typed stays");
   assert.deepEqual(pressed, []);
 
@@ -197,7 +197,7 @@ test("notes are typed in their line: saved on leaving it, put back by Escape, ke
   box.blur();
   await waitFor(() => assert.deepEqual(pressed, [["day"], ["plan"]]));
   assert.deepEqual(calls[2], { command: "reminder_set_notes", args: { orderId: ONE, notes: "Black. Two." } });
-  assert.equal(screen.queryByText(`${ONE} is no longer in the list.`), null);
+  assert.equal(screen.queryByText(/is no longer in the list/), null);
 });
 
 test("notes being typed stay when another line's answer comes", async () => {
@@ -271,7 +271,10 @@ test("each head sorts the lines, and turns them around when it is pressed again"
   const head = (label) => screen.getByRole("button", { name: label });
   await fireEvent.click(head(words.label));
   assert.deepEqual(order(), ["0003", "0002", "0001", "1233", "1234"], "one date's by page both ways");
-  assert.equal(head(words.notes).title, texts.summary.sortBy(words.created), "Notes sorts by when each was made");
+  assert.deepEqual(
+    [words.orderHead, words.label, words.notes].map((label) => head(label).title),
+    [words.sortByOrder, words.sortByLabel, words.sortByAdded],
+  );
   await fireEvent.click(head(words.notes));
   assert.deepEqual(order(), ["1234", "0003", "0002", "1233", "0001"], "the oldest first");
   await fireEvent.click(head(words.notes));

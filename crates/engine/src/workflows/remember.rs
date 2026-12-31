@@ -147,6 +147,6 @@ fn fault(message: String) -> WorkflowsError {
         file: super::PARSER_FILE,
         line: 0,
         col: 0,
-        message,
+        message: format!("{}: {message}", super::PARSER_FILE),
     }
 }

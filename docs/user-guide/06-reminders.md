@@ -12,17 +12,18 @@ changed the colour, the address, the size. **Reminders** in the title bar keeps 
    the page of its label and your notes. Click the page to see the label.
 
 In the list, *Label* then shows the date, the group and the page. Click the date to open that date, or
-**Open** to see the label. The orders not found stand first; click *Order ID*, *Created* or *Label* to sort by
-it, and again to turn the order around.
+**Open** to see the label. The orders found and not printed stand first, then the ones not found; click *Order*,
+*Label* or *Notes* to sort, and again to turn the order around.
 
-- **Edit** changes the Order ID or the notes in place; **Save** keeps it, **Cancel** or `Esc`
-  leaves it as it was.
-- An order already in the list is not added twice: its card opens, so you can write more in its notes.
-- **A reminder stays until you delete it** with its **×**, also after the order is found.
+- Type in the notes to change them: Enter, or leaving the box, saves them, and `Esc` puts the saved ones back. A
+  wrong Order ID is deleted and added again.
+- An order already in the list is not added twice: the cursor goes to its notes, so you can write more there.
+- **A reminder stays until you delete it** with **Delete**, also after the order is found. Tick several to delete
+  them at once.
 - After a **Revert**, or an **Amend** without that order, the order is looked up again and is **Not found**
   when no other date has it. Your notes stay.
 - An order that stays **Not found** has no saved label yet, was saved before you added the reminder or more
   than 7 days after, or its Order ID was typed wrong: compare it with the seller centre, and look it up with
-  **Search**. *Created* shows which reminders are too old to be of use.
+  **Search**. The date over the notes is when you added the reminder: a click on *Notes* puts the oldest on top.
 
 The reminders are kept in the data folder's `app.toml`, so every PC on that folder shows the same list.

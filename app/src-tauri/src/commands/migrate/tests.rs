@@ -372,7 +372,10 @@ fn a_config_whose_number_cannot_be_kept_first_is_not_migrated() {
     fs::write(dir.join(APP_TOML), newer).unwrap();
     let left = migrate(&state, &|_, _| ()).unwrap();
     let reason = left.config.unwrap().reason.unwrap();
-    assert!(reason.starts_with("app.toml, line 1"), "{reason}");
+    assert!(
+        reason.contains("app.toml was saved by a newer version"),
+        "{reason}"
+    );
     let config = fs::read_to_string(dir.join(CONFIG_FILE)).unwrap();
     assert!(config.starts_with("schema = \"1.0\""), "{config}");
     assert!(!dir.join("config 1.0.toml").exists());

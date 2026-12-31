@@ -73,7 +73,10 @@ impl From<BatchError> for ReadStop {
 impl From<RulesFault> for ReadStop {
     fn from(fault: RulesFault) -> Self {
         Self {
-            message: format!("{}, line {}: {}", fault.file, fault.line, fault.reason),
+            message: match fault.line {
+                0 => fault.reason.clone(),
+                line => format!("{}, line {line}: {}", fault.file, fault.reason),
+            },
             problems: Vec::new(),
             rules: Some(Box::new(fault)),
         }

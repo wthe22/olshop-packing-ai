@@ -11,9 +11,8 @@ change an older copy of the same X handles by passing over it (or another change
 X and may raise Y. A change that needs another way of reading, or that changes what data means (a field's
 type or meaning, a field it needs removed), raises X.
 
-- A file of a **higher X** is not read: the copy says it is of a newer format and asks for this copy to be
-  updated. A date whose files are of a newer X opens with *This date was saved by a newer Packing (v0.9.0,
-  schema 4.0); this copy reads 3.x. Update this copy to work on it.* and nothing is written to it.
+- A file of a **higher X** is not read: the copy says it was saved by a newer version of the app and asks for
+  the app to be updated. A date whose files are of a newer X says so too, and nothing is written to it.
 - A file of a **lower X** is not read by the app ([D-APP-33](app.md), [D-APP-46](#d-app-46--data-of-v080-beta4-and-older-is-neither-read-nor-named)).
 - A key or column a newer copy wrote in a date's files is **passed over** when it reads. A copy writes no date
   whose files hold one, nor any file of a newer Y: the date opens for viewing only, and the Day screen notes

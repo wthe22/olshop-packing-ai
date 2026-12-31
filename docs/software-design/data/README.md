@@ -152,8 +152,8 @@ lock is opened for viewing only — a working folder is that copy's — and open
   `1.0`;  `parser.toml` and `config.toml` `2.0` ([D-APP-3](../decisions/app.md), [D-APP-62](../decisions/app.md)).
 - **A copy reads every version of its own X** and passes over what it does not know: a key, a field, a
   column. A change an older copy of the same X can pass over keeps X; one that needs another way of reading
-  or changes what data means raises X. A file of a higher X is not read: the copy says it is of a newer
-  format. A file of a lower X is not read by the app ([D-APP-46](../decisions/versions.md)), but for a
+  or changes what data means raises X. A file of a higher X is not read: the copy says it was saved
+  by a newer version of the app. A file of a lower X is not read by the app ([D-APP-46](../decisions/versions.md)), but for a
   `day.toml` of 3.x and a `parser.toml` or `config.toml` of 1.x, which the start's **Migrate** writes as
   this copy does ([start](../ui/start.md#older-dates)).
 - **Nothing is lost** but by an action meant to remove it: a copy writes no date whose files hold a key or a

@@ -288,11 +288,9 @@ pub(super) fn read_day_toml(date: Date, text: &str) -> Result<Root, Damage> {
     match Schema::parse(&root.schema).map(|found| DAY_TOML_SCHEMA.fit(found)) {
         Some(SchemaFit::Reads) => {}
         Some(SchemaFit::Newer) => {
-            return Err(damage(format!(
-                "it is of a newer format (schema {}): this copy reads {}",
-                root.schema,
-                DAY_TOML_SCHEMA.family()
-            )));
+            return Err(damage(
+                "it was saved by a newer version of the app, so update the app".into(),
+            ));
         }
         Some(SchemaFit::Older) | None => {
             return Err(damage(format!(

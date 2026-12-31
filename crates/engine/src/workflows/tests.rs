@@ -222,8 +222,8 @@ fn every_check_names_its_line_and_column() {
             "a newer major",
             In::Parser,
             "schema = \"3.0\"\n".into(),
-            (1, 10),
-            "schema 3.0 is of a newer format: this copy reads 2.x. Update this copy",
+            (0, 0),
+            "was saved by a newer version of the app. Update the app to open it.",
         ),
         (
             "a parser older than 1.0",
@@ -236,8 +236,8 @@ fn every_check_names_its_line_and_column() {
             "a config of a newer major",
             In::Config,
             "schema = \"3.0\"\n".into(),
-            (1, 10),
-            "schema 3.0 is of a newer format: this copy reads 2.x. Update this copy",
+            (0, 0),
+            "was saved by a newer version of the app. Update the app to open it.",
         ),
         (
             "an older major",
@@ -439,10 +439,11 @@ fn every_check_names_its_line_and_column() {
         let error = result.expect_err(what);
         assert_eq!((error.line, error.col), (line, col), "{what}: {error}");
         assert!(error.message.contains(fragment), "{what}: {error}");
-        assert!(
-            error.to_string().starts_with(&format!("{file}, line ")),
-            "{what}: {error}"
-        );
+        let place = match line {
+            0 => format!("{file} was "),
+            _ => format!("{file}, line {line}, column {col}: "),
+        };
+        assert!(error.to_string().starts_with(&place), "{what}: {error}");
     }
 }
 

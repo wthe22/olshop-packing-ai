@@ -152,9 +152,9 @@ fn a_newer_minor_of_the_settings_reads_and_keeps_its_keys() {
 
     fs::write(&file, "schema = \"2.0\"\n").unwrap();
     let error = settings::theme(program.path()).unwrap_err();
-    assert!(
-        error.contains("schema 2.0 is of a newer format: this copy reads 1.x"),
-        "{error}"
+    assert_eq!(
+        error,
+        "packing-app.toml was saved by a newer version of the app. Update the app to open it."
     );
     assert!(settings::set_theme(program.path(), Theme::Dark).is_err());
     assert_eq!(

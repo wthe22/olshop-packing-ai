@@ -683,75 +683,75 @@
     },
     {
       "text": "",
-      "error": "line 1, col 1: expected a condition"
+      "error": "line 1, column 1: expected a condition"
     },
     {
       "text": "   ",
-      "error": "line 1, col 1: expected a condition"
+      "error": "line 1, column 1: expected a condition"
     },
     {
       "text": "\n\n  ",
-      "error": "line 1, col 1: expected a condition"
+      "error": "line 1, column 1: expected a condition"
     },
     {
       "text": "foo contains \"x\"",
-      "error": "line 1, col 1: unknown field \"foo\""
+      "error": "line 1, column 1: unknown field \"foo\""
     },
     {
       "text": "name foo \"x\"",
-      "error": "line 1, col 6: expected a text operator (contains, equals, starts_with, is_empty) after \"name\""
+      "error": "line 1, column 6: expected a text operator (contains, equals, starts_with, is_empty) after \"name\""
     },
     {
       "text": "name = \"x\"",
-      "error": "line 1, col 6: expected a text operator (contains, equals, starts_with, is_empty) after \"name\""
+      "error": "line 1, column 6: expected a text operator (contains, equals, starts_with, is_empty) after \"name\""
     },
     {
       "text": "total_quantity contains \"x\"",
-      "error": "line 1, col 16: expected a number operator (=, !=, <, <=, >, >=) after \"total_quantity\""
+      "error": "line 1, column 16: expected a number operator (=, !=, <, <=, >, >=) after \"total_quantity\""
     },
     {
       "text": "name contains 5",
-      "error": "line 1, col 15: expected a string after \"name contains\""
+      "error": "line 1, column 15: expected a string after \"name contains\""
     },
     {
       "text": "total_quantity = \"x\"",
-      "error": "line 1, col 18: expected an integer after \"total_quantity =\""
+      "error": "line 1, column 18: expected an integer after \"total_quantity =\""
     },
     {
       "text": "total_quantity == 3",
-      "error": "line 1, col 17: expected an integer after \"total_quantity =\""
+      "error": "line 1, column 17: expected an integer after \"total_quantity =\""
     },
     {
       "text": "total_quantity > \"x\"",
-      "error": "line 1, col 18: expected an integer after \"total_quantity >\""
+      "error": "line 1, column 18: expected an integer after \"total_quantity >\""
     },
     {
       "text": "(name contains \"x\"",
-      "error": "line 1, col 19: expected ')'"
+      "error": "line 1, column 19: expected ')'"
     },
     {
       "text": "name contains \"x\" extra",
-      "error": "line 1, col 19: unexpected text after the condition"
+      "error": "line 1, column 19: unexpected text after the condition"
     },
     {
       "text": "name contains \"abc",
-      "error": "line 1, col 15: unterminated string"
+      "error": "line 1, column 15: unterminated string"
     },
     {
       "text": "name contains \"a\\q\"",
-      "error": "line 1, col 17: bad escape sequence \"\\q\""
+      "error": "line 1, column 17: bad escape sequence \"\\q\""
     },
     {
       "text": "batch = 1",
-      "error": "line 1, col 1: unknown field \"batch\""
+      "error": "line 1, column 1: unknown field \"batch\""
     },
     {
       "text": "name contains \"x\"\nand name foo \"y\"",
-      "error": "line 2, col 10: expected a text operator (contains, equals, starts_with, is_empty) after \"name\""
+      "error": "line 2, column 10: expected a text operator (contains, equals, starts_with, is_empty) after \"name\""
     },
     {
       "text": "name contains \"x\"\nand total_quantity contains \"y\"",
-      "error": "line 2, col 20: expected a number operator (=, !=, <, <=, >, >=) after \"total_quantity\""
+      "error": "line 2, column 20: expected a number operator (=, !=, <, <=, >, >=) after \"total_quantity\""
     },
     {
       "text": "tracking_id starts_with \"JY\"",
@@ -805,7 +805,7 @@
     },
     {
       "text": "ship_by = \"2026-10-07 14:00\"",
-      "error": "line 1, col 11: expected a date \"YYYY-MM-DD\""
+      "error": "line 1, column 11: expected a date \"YYYY-MM-DD\""
     },
     {
       "text": "not (ship_by < \"2026-10-07\" or tracking_id starts_with \"TK\") and total_quantity >= 1",
@@ -819,11 +819,11 @@
     },
     {
       "text": "ship_by = \"14:00\"",
-      "error": "line 1, col 11: expected a date \"YYYY-MM-DD\""
+      "error": "line 1, column 11: expected a date \"YYYY-MM-DD\""
     },
     {
       "text": "ship_by contains \"x\"",
-      "error": "line 1, col 9: expected a number operator (=, !=, <, <=, >, >=) after \"ship_by\""
+      "error": "line 1, column 9: expected a number operator (=, !=, <, <=, >, >=) after \"ship_by\""
     },
     {
       "text": "name contains \"Standar | Penyangga\"",
@@ -881,19 +881,19 @@
     },
     {
       "text": "ship_by < \"2026-13-01\"",
-      "error": "line 1, col 11: expected a date \"YYYY-MM-DD\""
+      "error": "line 1, column 11: expected a date \"YYYY-MM-DD\""
     },
     {
       "text": "ship_by = \"2026-02-30\"",
-      "error": "line 1, col 11: expected a date \"YYYY-MM-DD\""
+      "error": "line 1, column 11: expected a date \"YYYY-MM-DD\""
     },
     {
       "text": "ship_by = 2026",
-      "error": "line 1, col 11: expected a date \"YYYY-MM-DD\""
+      "error": "line 1, column 11: expected a date \"YYYY-MM-DD\""
     },
     {
       "text": "ship_by = \"20261007\"",
-      "error": "line 1, col 11: expected a date \"YYYY-MM-DD\""
+      "error": "line 1, column 11: expected a date \"YYYY-MM-DD\""
     },
     {
       "text": "ship_by = \"2026-10-07\"",

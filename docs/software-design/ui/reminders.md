@@ -60,7 +60,8 @@ in view as the page scrolls. In a small window the columns stand closer.
 - **Notes**: above the box, when the reminder was added, *Thu 8 Oct 14:26*, the year in its tooltip. New notes
   keep it. A reminder made by 0.11.0-alpha.10 has none, and is for every date. The box is one line and grows
   with its text; a pasted line break becomes a space. Enter, or leaving the box, saves them; `Esc` puts the
-  saved ones back. When they cannot be saved, the reason stands under the boxes on top and what was typed stays.
+  saved ones back. When they cannot be saved, the reason stands under the boxes on top and what was typed stays: *The
+  notes were not saved: 580000000000000014 is no longer in the list.* once another copy of the app deleted it.
 - **The buttons**, one under another: **Open**, **Delete** and **Details**. A line with no order has **Delete**
   alone, on its second line.
 - **Open** is Search's: the group PDF at the label's page, or the input PDF once the group PDF was deleted. On
@@ -72,7 +73,8 @@ in view as the page scrolls. In a small window the columns stand closer.
 - **The order of the list**: a click on *Order*, *Label* or *Notes* sorts by the Order ID, the label or when
   the reminder was added, and another turns it around. *Label* starts with the ones found and not printed,
   then the ones not found, the newest made first, then the newest date; *Notes* with the oldest; *Order* with
-  the lowest. The page opens sorted by *Label*.
+  the lowest. The page opens sorted by *Label*. Their tooltips say it: *Sort by Order ID*, *Sort by print status,
+  then date*, *Sort by date added*.
 - A wrong **Order ID** is deleted and added again.
 - **Delete** asks "Delete the reminder for `<Order ID>`?" — "Notes will be deleted." [Delete] [Cancel]. Only the owner takes a reminder off the list.
 - **Several at once**: each line has a tick, the heads one for all, and **Shift** ticks the lines between. While

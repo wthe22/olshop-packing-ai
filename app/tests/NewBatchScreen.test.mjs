@@ -92,6 +92,22 @@ test("a rules file with a mistake stops the read and names its line", async () =
   await screen.findByText(texts.readProblems.rules.title("parser.toml"));
   assert.ok(screen.getByText(texts.readProblems.rules.line(7), { exact: false }));
   assert.ok(screen.getByText("forms = [", { exact: false }));
+  assert.ok(screen.getByText(texts.readProblems.rules.help));
+});
+
+test("a rules file of a newer version stops the read, with no line to fix", async () => {
+  const reason = "parser.toml was saved by a newer version of the app. Update the app to open it.";
+  useBackend({
+    read_labels: () => {
+      throw { problems: [], rules: { file: "parser.toml", path: "D:/data/parser.toml", line: 0, text: "", reason } };
+    },
+    discard_draft: () => null,
+  });
+  inWindow();
+  renderScreen({});
+  await press(texts.newBatch.read);
+  await screen.findByText(reason);
+  assert.equal(screen.queryByText(texts.readProblems.rules.help), null);
 });
 
 // The words of a finding's line, `left` the files whose copies are left out by number.

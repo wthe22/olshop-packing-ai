@@ -51,8 +51,8 @@
   <p class="hint">{words.looksFor}</p>
 </div>
 
-{#snippet sort(key: ReminderKey, label: string, by: string)}
-  <span><SortHead {label} {key} sort={list.sort} title={texts.summary.sortBy(by)} onSort={list.sortBy} /></span>
+{#snippet sort(key: ReminderKey, label: string, title: string)}
+  <span><SortHead {label} {key} sort={list.sort} {title} onSort={list.sortBy} /></span>
 {/snippet}
 
 {#if list.said}
@@ -100,9 +100,9 @@
             />
           {/if}
         </span>
-        {@render sort("order_id", words.orderHead, words.orderId)}
-        {@render sort("found", words.label, words.label)}
-        {@render sort("created", words.notes, words.created)}
+        {@render sort("order_id", words.orderHead, words.sortByOrder)}
+        {@render sort("found", words.label, words.sortByLabel)}
+        {@render sort("created", words.notes, words.sortByAdded)}
       </div>
     </div>
     <div class="list">

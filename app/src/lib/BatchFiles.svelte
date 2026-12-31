@@ -197,7 +197,7 @@
       <div class="rules-line"><span class="at">{words.rules.line(rules.line)}</span><code>{rules.text}</code></div>
     {/if}
     <p>{rules.reason}</p>
-    <p class="muted">{words.rules.help}</p>
+    {#if rules.line > 0}<p class="muted">{words.rules.help}</p>{/if}
     {#if showError}<p class="error">{showError}</p>{/if}
   </div>
 {/if}

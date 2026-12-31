@@ -15,7 +15,7 @@ use packing_engine::unknown::{UnknownKey, unknown_toml_keys};
 use packing_engine::workflows::{
     APP_TOML, BUNDLED_CONFIG, BUNDLED_PARSER, CONFIG_FILE, PARSER_FILE, Workflows, WorkflowsError,
     convert_config, convert_parser, load_workflows, of_a_newer_version, older_config, older_parser,
-    unknown_app_toml_keys, unknown_rules_keys, write_accounts,
+    saved_by_a_newer_version, unknown_app_toml_keys, unknown_rules_keys, write_accounts,
 };
 use packing_store::{app_toml_text, write_replacing};
 use serde::{Deserialize, Serialize};
@@ -79,12 +79,7 @@ fn read_root(program: &Path) -> Result<Root, String> {
         .schema;
     match Schema::parse(&found).map(|version| SCHEMA.fit(version)) {
         Some(SchemaFit::Reads) => {}
-        Some(SchemaFit::Newer) => {
-            return Err(error(format!(
-                "schema {found} is of a newer format: this copy reads {}. Update this copy.",
-                SCHEMA.family()
-            )));
-        }
+        Some(SchemaFit::Newer) => return Err(saved_by_a_newer_version(APP_FILE)),
         Some(SchemaFit::Older) | None => {
             return Err(error(format!(
                 "schema {found} is not one this copy reads ({}).",

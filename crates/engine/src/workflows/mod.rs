@@ -52,7 +52,9 @@ pub use self::edit::{
 };
 pub use self::item_names::{SeparatorsError, write_separators};
 pub use self::lists::{IdRuleEdit, ListEdit, ListError, ShipByEdit, write_list};
-pub use self::load::{load_workflows, of_a_newer_version, unknown_rules_keys};
+pub use self::load::{
+    load_workflows, of_a_newer_version, saved_by_a_newer_version, unknown_rules_keys,
+};
 pub use self::logos::{LogoEdit, LogoFault};
 pub use self::order_ids::{FormError, add_order_id_form};
 pub use self::parser_older::{convert_parser, migrate_parser, older_parser};
@@ -311,6 +313,7 @@ pub struct Filter {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct WorkflowsError {
     pub file: &'static str,
+    /// From 1, as `col`; 0: the error is of the whole file, which the message names.
     pub line: usize,
     pub col: usize,
     pub message: String,
@@ -318,9 +321,12 @@ pub struct WorkflowsError {
 
 impl fmt::Display for WorkflowsError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        if self.line == 0 {
+            return f.write_str(&self.message);
+        }
         write!(
             f,
-            "{}, line {}, col {}: {}",
+            "{}, line {}, column {}: {}",
             self.file, self.line, self.col, self.message
         )
     }

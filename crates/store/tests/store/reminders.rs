@@ -203,8 +203,11 @@ fn a_change_stopped_before_the_step_marks_them_when_it_is_resumed() {
 #[test]
 fn a_file_that_does_not_read_is_told_after_the_save_and_never_written_over() {
     let newer = "schema = \"2.0\"\nreminders = 3\n";
-    let texts = [newer, "schema = \"1.0\"\n[[reminders]\n"];
-    for (at, text) in texts.into_iter().enumerate() {
+    let texts = [
+        (newer, "app.toml was saved by a newer version"),
+        ("schema = \"1.0\"\n[[reminders]\n", "app.toml, line "),
+    ];
+    for (at, (text, why)) in texts.into_iter().enumerate() {
         let (data, folder) = date_folder(&format!("reminders-broken-{at}"));
         fs::write(data.path().join(APP_TOML), text).unwrap();
         assert!(matches!(
@@ -221,7 +224,7 @@ fn a_file_that_does_not_read_is_told_after_the_save_and_never_written_over() {
         let told: Vec<String> = after.iter().map(ToString::to_string).collect();
         assert_eq!(told.len(), 1, "{told:?}");
         assert!(
-            told[0].starts_with("Saved, but Reminders could not be updated. app.toml, line "),
+            told[0].starts_with(&format!("Saved, but Reminders could not be updated. {why}")),
             "{told:?}"
         );
         assert_eq!(read(&folder).day(), &next, "the batch is saved");

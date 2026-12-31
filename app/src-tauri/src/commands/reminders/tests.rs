@@ -174,7 +174,10 @@ fn notes_and_a_delete_change_the_line_and_a_listed_order_id_is_refused() {
     assert_eq!(left.len(), 1);
     assert_eq!(left[0]["order_id"], ONE);
     let gone = set_notes(&state, NONE, "Pink.").unwrap_err();
-    assert_eq!(gone, "580000000000000099 is no longer in the list.");
+    assert_eq!(
+        gone,
+        "The notes were not saved: 580000000000000099 is no longer in the list."
+    );
 }
 
 #[test]
@@ -201,7 +204,10 @@ fn the_day_shows_the_reminders_of_its_orders_under_their_group_pdf() {
     fs::write(&file, "schema = \"2.0\"\n").unwrap();
     assert_eq!(pdfs()[0]["reminders"], json!([]), "none to show");
     let newer = listed(&state).unwrap_err();
-    assert!(newer.starts_with("app.toml, line 1"), "{newer}");
+    assert_eq!(
+        newer,
+        "app.toml was saved by a newer version of the app. Update the app to open it."
+    );
     assert_eq!(add(&state, NONE, "", made()).unwrap_err(), newer);
     assert_eq!(
         fs::read_to_string(&file).unwrap(),

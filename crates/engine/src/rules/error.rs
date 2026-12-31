@@ -29,7 +29,7 @@ impl FilterError {
 impl fmt::Display for FilterError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         if let Some((line, col)) = self.at {
-            write!(f, "line {line}, col {col}: ")?;
+            write!(f, "line {line}, column {col}: ")?;
         }
         f.write_str(&self.message)
     }

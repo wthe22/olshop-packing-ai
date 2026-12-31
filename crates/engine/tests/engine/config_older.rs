@@ -127,7 +127,7 @@ fn the_days_of_old_output_pdfs_leave_the_file_for_app_toml() {
     let error = migrate_config(&zero, BUNDLED_PARSER).unwrap_err();
     assert_eq!(
         error.to_string(),
-        "config.toml, line 2, col 33: delete_output_pdfs_after_days: at least 1 day"
+        "config.toml, line 2, column 33: delete_output_pdfs_after_days: at least 1 day"
     );
 }
 
