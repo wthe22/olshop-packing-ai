@@ -35,17 +35,14 @@ export const archiveTexts = {
     warning: true,
     ok: "Delete",
   }),
-  // PDFs Windows refused to delete, also at start and from Settings. A date whose input PDFs are gone
-  // has no tick any more, so after **Delete All PDFs** the way is the date's folder.
-  left: (what: Deletes, pdfs: { date: string; file: string }[]) => {
+  // PDFs Windows refused to delete, also at start and from Settings. Their dates keep a tick in Cleanup.
+  left: (pdfs: { date: string; file: string }[]) => {
     if (pdfs.length === 1) {
       const [{ date, file }] = pdfs;
-      const where = what === "all" ? "in the date's folder" : "in Cleanup";
-      return `${file} of ${formatDay(date)} was not deleted because it is open in another program. Close it, then delete it ${where}.`;
+      return `${file} of ${formatDay(date)} was not deleted because it is open in another program. Close it, then delete it in Cleanup.`;
     }
     const files = pdfs.map(({ date, file }) => `${file} (${formatDay(date)})`).join(", ");
-    const where = what === "all" ? "in the folder of each date" : "in Cleanup";
-    return `These PDFs were not deleted because they are open in another program: ${files}. Close them, then delete them ${where}.`;
+    return `These PDFs were not deleted because they are open in another program: ${files}. Close them, then delete them in Cleanup.`;
   },
 
   dates: "Dates",

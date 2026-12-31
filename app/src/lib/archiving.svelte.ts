@@ -35,7 +35,7 @@ export class Archiving {
     let outcome: archive.ArchiveOutcome | null = null;
     try {
       outcome = await archive.archiveScope(scope);
-      if (outcome.left.length > 0) this.shell.error = texts.archive.left(what, outcome.left);
+      if (outcome.left.length > 0) this.shell.error = texts.archive.left(outcome.left);
     } catch (e) {
       this.shell.error = String(e);
     }

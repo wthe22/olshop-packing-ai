@@ -19,7 +19,7 @@ Only the newest batch of a date can be changed — a later batch depends on the 
   - **Back** (top) shows the batch's files; add files
     with **Add files**, take one off with **×** (its orders stay unsaved for a later batch), then
     **Read labels** again.
-  - **Cancel amend** or **Cancel** on the file list leaves the batch as it was, and asks nothing.
+  - **Cancel amend** leaves the batch as it was, and asks nothing. **Cancel** on the file list asks first.
   - The batch written again starts with its printed ticks cleared.
 
 ## Checking a date's data

@@ -190,7 +190,7 @@
               onFailed={shell.unfinished.look}
               onBack={shell.batch.back}
               onEditRule={() => shell.navigate("sort-rules")}
-              onCancel={shell.batch.cancel}
+              onCancel={shell.batch.cancelAmend}
               saveAtOnce={shell.batch.takeSaveAtOnce}
             />
           {/key}

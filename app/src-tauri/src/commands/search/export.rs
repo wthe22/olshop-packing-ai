@@ -2,7 +2,7 @@
 //! written into a CSV file date by date as the walk reads them, one line per item line of an order;
 //! the order's own columns are on its first line only and blank on the rest.
 
-use std::fs::{self, File};
+use std::fs::{self, File, OpenOptions};
 use std::io::{BufWriter, Write};
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
@@ -125,7 +125,8 @@ fn unwritten(path: &Path, error: &std::io::Error) -> String {
 }
 
 /// Write every order `query` finds into `path`, after a byte-order mark so Excel reads it as UTF-8;
-/// `read` is told after each date. A stopped or failed export leaves no file.
+/// `read` is told after each date. The orders go into `{path}.tmp`, moved over `path` once all are written: a
+/// stopped or failed export leaves the file that was there as it was.
 pub(crate) fn export(
     query: &Query,
     path: &Path,
@@ -133,8 +134,14 @@ pub(crate) fn export(
     mut read: impl FnMut(Progress),
 ) -> Result<(), String> {
     let cannot = |error: std::io::Error| unwritten(path, &error);
+    // Said before the dates are read, not after: the file may be open in Excel.
+    if path.is_file() {
+        OpenOptions::new().write(true).open(path).map_err(cannot)?;
+    }
+    let mut temporary = path.as_os_str().to_owned();
+    temporary.push(".tmp");
     let written = (|| {
-        let mut file = BufWriter::new(File::create(path).map_err(cannot)?);
+        let mut file = BufWriter::new(File::create(&temporary).map_err(cannot)?);
         let heads = COLUMNS.iter().map(|column| match column {
             Column::Order(head, _) | Column::Item(head, _) => head.to_string(),
         });
@@ -149,9 +156,10 @@ pub(crate) fn export(
             Ok(())
         })?;
         file.flush().map_err(cannot)
-    })();
+    })()
+    .and_then(|()| fs::rename(&temporary, path).map_err(cannot));
     if written.is_err() {
-        let _ = fs::remove_file(path);
+        let _ = fs::remove_file(&temporary);
     }
     written
 }

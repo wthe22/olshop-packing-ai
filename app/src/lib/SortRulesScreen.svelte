@@ -279,6 +279,11 @@
     fileMode = loadError === null;
   }
 
+  // **Cancel** on the card, as the × of the screen.
+  async function cancel() {
+    if (await mayLeave()) onClose();
+  }
+
   async function closeFile() {
     if (!(await mayLeave())) return;
     fileText = savedText;
@@ -413,7 +418,7 @@
       {#if dirty}
         <span class="unsaved">{texts.sortRules.unsaved}</span>
       {/if}
-      <button onclick={onClose}>{texts.sortRules.cancel}</button>
+      <button onclick={cancel}>{texts.sortRules.cancel}</button>
       {#if !access.readOnly}
         <button class="primary" title={saveOff} disabled={!canSave || !dirty || busy} onclick={save}
           >{texts.sortRules.save}</button

@@ -8,7 +8,7 @@
 
 import { afterEach, test } from "vitest";
 import assert from "node:assert/strict";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/svelte";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/svelte";
 
 import { useBackend } from "./backend.mjs";
 import { answerQuestions } from "./answers.mjs";
@@ -310,6 +310,29 @@ test("unsaved groups are asked about before the file is edited as text", async (
   await waitFor(() => assert.ok(screen.getByRole("textbox", { name: words.fileText })));
   await fireEvent.click(button(words.cancel));
   await waitFor(() => assert.equal(name().value, "Same day", "the groups are the file's again"));
+});
+
+test("Cancel asks as the screen's × does when the rule was changed, and closes at once when it was not", async () => {
+  backend();
+  let answer = "cancel";
+  const asked = answerQuestions(() => answer);
+  const pressed = draw();
+  await waitFor(() => assert.deepEqual(codes(), ["SN", "R"]));
+  const name = () => screen.getAllByRole("textbox", { name: words.name })[0];
+  await fireEvent.input(name(), { target: { value: "Changed" } });
+  await fireEvent.click(button(words.cancel));
+  await waitFor(() => assert.deepEqual(asked, [texts.askUnsaved(words.theRule("Evening"), true)]));
+  assert.deepEqual([pressed, name().value], [[], "Changed"], "Cancel in the question keeps the screen");
+  answer = "other";
+  await fireEvent.click(button(words.cancel));
+  await waitFor(() => assert.deepEqual(pressed, ["close"]));
+
+  cleanup();
+  const unchanged = draw();
+  await waitFor(() => assert.deepEqual(codes(), ["SN", "R"]));
+  await fireEvent.click(button(words.cancel));
+  await waitFor(() => assert.deepEqual(unchanged, ["close"]));
+  assert.equal(asked.length, 2, "nothing changed, nothing asked");
 });
 
 test("read-only: no Save, no Add group and no Edit file as text; Cancel closes", async () => {

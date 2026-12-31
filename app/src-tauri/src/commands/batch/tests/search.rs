@@ -53,7 +53,7 @@ pub(super) fn find(
 }
 
 /// Export writes every order found, one line per item line, the order's columns on its first; a
-/// stopped export leaves no file.
+/// stopped export leaves the file that was there as it was, or none where none was.
 fn assert_exported(state: &AppState, csv: &Path) {
     let query = shown_query(state).unwrap();
     export_csv(&query, csv, &AtomicBool::new(false), |_| {}).unwrap();
@@ -67,9 +67,34 @@ fn assert_exported(state: &AppState, csv: &Path) {
         firsts, 4,
         "each order's first line starts with its read time"
     );
-    let stopped = export_csv(&query, csv, &AtomicBool::new(true), |_| {});
-    assert_eq!(stopped.err().as_deref(), Some(STOPPED));
-    assert!(!csv.exists());
+    let new = csv.with_file_name("New.csv");
+    for path in [csv, &new] {
+        let stopped = export_csv(&query, path, &AtomicBool::new(true), |_| {});
+        assert_eq!(stopped.err().as_deref(), Some(STOPPED));
+    }
+    assert_eq!(fs::read_to_string(csv).unwrap(), text);
+    assert!(!new.exists());
+    assert_nothing_beside(csv);
+}
+
+/// An export leaves nothing of its own in the folder of `csv` but a finished file.
+fn assert_nothing_beside(csv: &Path) {
+    let left = fs::read_dir(csv.parent().unwrap()).unwrap().flatten();
+    let left: Vec<_> = left
+        .map(|entry| entry.file_name().into_string().unwrap())
+        .filter(|name| name.contains(".csv") && !csv.ends_with(name))
+        .collect();
+    assert!(left.is_empty(), "{left:?}");
+}
+
+/// A date that cannot be read fails the export half way: the file that was there stays as it was.
+fn assert_failed_export_keeps(state: &AppState, csv: &Path) {
+    let _ = find(state, ALL, None);
+    let query = shown_query(state).unwrap();
+    let before = fs::read(csv).unwrap();
+    export_csv(&query, csv, &AtomicBool::new(false), |_| {}).unwrap_err();
+    assert_eq!(fs::read(csv).unwrap(), before);
+    assert_nothing_beside(csv);
 }
 
 /// A search hands out a page, keeps the next one ready, and hands it out when asked; a stopped
@@ -126,9 +151,10 @@ fn a_saved_order_is_found_exported_and_a_lost_output_restored() {
     assert_exported(&state, &program.path().join("Search.csv"));
     assert_restored(&state, &program.path().join("data").join(DAY));
 
-    // A later date whose day.toml cannot be opened, as a folder of that name, does not stop a
-    // search of the saved date alone.
-    std::fs::create_dir_all(program.path().join("data/2026-10-20/day.toml")).unwrap();
+    // A later date whose day.toml cannot be opened, as a folder of that name, fails an export that
+    // reads it, but does not stop a search of the saved date alone.
+    fs::create_dir_all(program.path().join("data/2026-10-20/day.toml")).unwrap();
+    assert_failed_export_keeps(&state, &program.path().join("Search.csv"));
     let day = DateRange {
         from: DAY.into(),
         to: DAY.into(),

@@ -209,6 +209,31 @@ fn a_pdf_windows_refuses_to_delete_is_left_and_the_date_is_not_archived() {
     assert!(again.archived);
 }
 
+#[cfg(windows)]
+#[test]
+fn a_group_pdf_that_is_open_keeps_the_input_pdfs_so_the_date_can_be_cleaned_up_again() {
+    use std::os::windows::fs::OpenOptionsExt;
+
+    let (_data, folder) = saved_date("archive-output-open");
+    let plan = plan_archive(&folder, TODAY, ArchiveWhat::All).unwrap();
+    let output = plan.pdfs[0].name.clone();
+    let held = fs::OpenOptions::new()
+        .read(true)
+        .share_mode(0)
+        .open(folder.dir().join(&output))
+        .unwrap();
+    let done = archive(plan);
+    assert_eq!(done.left, [output.as_str()]);
+    assert_eq!(done.deleted.len(), 1, "the other group PDF");
+    assert!(!done.archived);
+    assert!(folder.dir().join(input_name(&folder)).is_file());
+
+    drop(held);
+    let again = archive(plan_archive(&folder, TODAY, ArchiveWhat::All).unwrap());
+    assert_eq!(again.deleted, [output, input_name(&folder)]);
+    assert!(again.archived);
+}
+
 #[test]
 fn today_an_unfinished_date_a_date_without_a_batch_and_a_damaged_one_are_not_archived() {
     let (_data, folder) = saved_date("archive-refusals");

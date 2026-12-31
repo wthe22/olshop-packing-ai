@@ -115,7 +115,7 @@ test("more than one date shows its progress, a PDF that stayed is named, and the
   );
   assert.equal(shell.working, null);
   assert.equal(shell.writing, false);
-  assert.equal(shell.error, texts.archive.left("all", left));
+  assert.equal(shell.error, texts.archive.left(left));
   assert.equal(commands("panel_dates").length, 1);
   assert.equal(commands("day_overview").length, 1);
 
@@ -135,10 +135,9 @@ test("a PDF that stayed is named with its date, and where it can be deleted then
   const one = [{ date: "2026-12-24", file: "2-A Shoes x34.pdf" }];
   const two = [...one, { date: "2026-12-30", file: "2-B Mirrors x12.pdf" }];
   assert.deepEqual(
-    [texts.archive.left("outputs", one), texts.archive.left("all", one), texts.archive.left("outputs", two)],
+    [texts.archive.left(one), texts.archive.left(two)],
     [
       "2-A Shoes x34.pdf of Thu, 24 Dec 2026 was not deleted because it is open in another program. Close it, then delete it in Cleanup.",
-      "2-A Shoes x34.pdf of Thu, 24 Dec 2026 was not deleted because it is open in another program. Close it, then delete it in the date's folder.",
       "These PDFs were not deleted because they are open in another program: 2-A Shoes x34.pdf (Thu, 24 Dec 2026), 2-B Mirrors x12.pdf (Wed, 30 Dec 2026). Close them, then delete them in Cleanup.",
     ],
   );

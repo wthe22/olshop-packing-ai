@@ -189,8 +189,13 @@ export class PreparedBatch {
     await Promise.all([shell.refreshOverview(), shell.refreshPanel()]);
   };
 
-  // *Cancel* on the PDF selection page and *Cancel amend*: the Day screen, with nothing asked.
+  // *Cancel* on the PDF selection page: the Day screen, asked first as for another date when a file is listed.
   cancel = async () => {
+    if (await this.leave()) this.shell.screen = "day";
+  };
+
+  // *Cancel amend*: the Day screen, with nothing asked.
+  cancelAmend = async () => {
     await this.letGo();
     this.shell.screen = "day";
   };

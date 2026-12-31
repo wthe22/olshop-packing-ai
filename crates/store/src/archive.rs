@@ -1,8 +1,8 @@
 //! Cleanup (archive.md): a date kept without its PDFs. Only the PDFs the date's records name are
 //! known: its inputs (stored input PDFs) and its outputs (the live batches' group PDFs); any other
 //! file is not the app's and stays. *Delete All PDFs* deletes the known PDFs,
-//! the live batches' inputs last, so a date that stops half way still holds them and can be cleaned
-//! up again; *Delete Output PDFs* deletes the known outputs. Nothing is recorded: a date's PDFs were
+//! the live batches' inputs last, and none of them while another PDF could not be deleted, so a date
+//! that is not done still holds them and can be cleaned up again; *Delete Output PDFs* deletes the known outputs. Nothing is recorded: a date's PDFs were
 //! all deleted when it has a live batch and none of their inputs is in its folder.
 
 use std::collections::BTreeSet;
@@ -235,6 +235,9 @@ pub fn archive(plan: ArchivePlan) -> Archived {
     let dir = plan.folder.dir();
     let (mut deleted, mut left) = (Vec::new(), Vec::new());
     for pdf in plan.pdfs {
+        if !left.is_empty() && plan.live_inputs.contains(&pdf.name) {
+            continue;
+        }
         match fs::remove_file(dir.join(&pdf.name)) {
             Ok(()) => deleted.push(pdf.name),
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}

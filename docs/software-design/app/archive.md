@@ -43,7 +43,8 @@ A date with some input PDFs missing is not cleaned up: it shows the missing inpu
   PDF but its stored input PDFs is passed over without reading its files ([D-APP-48](../decisions/app.md)).
 - **How**: under the data folder's lock ([One writer](../data/README.md#one-writer)), date by date, oldest
   first: the outputs first, the inputs last, so a date that stops half way can be cleaned again. A file
-  Windows refuses to delete (open in a viewer) is left and named; the rest go on. More than one date shows
+  Windows refuses to delete (open in a viewer) is left and named; the rest go on, but the inputs of the date's saved
+  batches, which stay with it, so the date keeps its tick and can be cleaned again. More than one date shows
   its progress.
 - A date with a change that did not finish, with no live batch, damaged, or opened read-only is not cleaned. Read-only mode
   cleans nothing.

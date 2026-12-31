@@ -55,7 +55,7 @@ Choose the label files of this batch, then read them. The sort rule is chosen on
 - **Another date in the panel, or closing the window**, asks first while files are listed: "Discard the batch being
   prepared?". A read still running stops. A PDF added while labels are read is not in the batch: the list stays, the
   file saying *Not read*.
-- **Cancel** leaves the batch and returns to the Day screen; **Back** on the Sort screen returns here
+- **Cancel** leaves the batch and returns to the Day screen, with the same question while files are listed; **Back** on the Sort screen returns here
   with the files still listed (plan changes are lost by a new read).
 
 ## The amend's file list
@@ -65,7 +65,7 @@ Choose the label files of this batch, then read them. The sort rule is chosen on
 - The batch's own inputs are listed first, from the date folder, in `day.toml`'s order, then what the owner added.
 - **Add files** and a drop add any PDF on the PC; **×** takes a file off, and its orders stay unsaved for a
   later batch ([D-APP-19](../decisions/app-features.md)).
-- **Read labels** reads the list as an amend and opens the Sort screen again. **Cancel** returns to the Day
+- **Read labels** reads the list as an amend and opens the Sort screen again. **Cancel** asks, returns to the Day
   screen and writes nothing.
 
 ## Reading

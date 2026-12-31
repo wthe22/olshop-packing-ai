@@ -75,6 +75,5 @@ setting ([Settings](settings.md)); nothing about storage shows on the daily scre
 - **A PDF that could not be deleted** is named after it: *2-A Shoes x34.pdf of Thu, 26 Nov 2026 was not deleted
   because it is open in another program. Close it, then delete it in Cleanup.* Several: *These PDFs were not deleted
   because they are open in another program: 2-A Shoes x34.pdf (Thu, 26 Nov 2026), …. Close them, then delete them in
-  Cleanup.* After **Delete All PDFs** it ends *… in the date's folder*, as a date whose input PDFs are gone has no
-  tick any more.
+  Cleanup.* After **Delete All PDFs** the date's input PDFs stay with it, so the date keeps its tick.
 - In read-only mode the page shows the dates and sizes only: no ticks, no foot.

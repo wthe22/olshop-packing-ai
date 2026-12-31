@@ -109,7 +109,6 @@ yourself. `Esc` closes the page. Deleting old output PDFs on its own is a settin
   again. Each output PDF row on the Day screen says *PDF deleted*, with no **Amend**, **Revert** or
   **+ New batch**; in Search its orders show the mark.
 - Today is never cleaned up, and neither is a date with nothing saved.
-- A PDF open in a viewer cannot be deleted: it is named and stays. Close the viewer, then delete the output PDFs of
-  its date again. After **Delete All PDFs** the date may have no tick any more: then delete the PDF in the date's
-  folder (**⋯** on the date, **Open folder**).
+- A PDF open in a viewer cannot be deleted: it is named and stays. Close the viewer, then delete the PDFs of
+  its date again. After **Delete All PDFs** the date's input PDFs stay until then too.
 - More than one date shows its progress.

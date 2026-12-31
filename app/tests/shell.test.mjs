@@ -132,6 +132,27 @@ test("a new batch goes New batch → Plan → Save → the day screen", async ()
   assert.equal(calls.some((call) => call.command === "discard_draft"), false);
 });
 
+test("Cancel on the file list asks before the files listed are let go; a no keeps them; Cancel amend asks nothing", async () => {
+  const calls = useBackend({ ...backend(), discard_draft: () => undefined });
+  const discarded = () => calls.filter(({ command }) => command === "discard_draft").length;
+  const answers = [false, true];
+  const asked = answerQuestions(() => answers.shift());
+  const shell = new Shell();
+  shell.batch.start();
+  shell.batch.files = [{ path: "C:/labels/a.pdf" }];
+  await shell.batch.cancel();
+  assert.deepEqual([shell.screen, shell.batch.files.length, discarded()], ["new-batch", 1, 0], "no");
+  await shell.batch.cancel();
+  assert.deepEqual([shell.screen, shell.batch.files.length, discarded()], ["day", 0, 1], "yes");
+  assert.deepEqual(asked, Array(2).fill(texts.day.askDiscardDraft));
+
+  shell.batch.redo = 2;
+  shell.batch.onPlan(read());
+  shell.batch.toPlan();
+  await shell.batch.cancelAmend();
+  assert.deepEqual([shell.screen, asked.length], ["day", 2]);
+});
+
 test("New batch on a date ahead of today asks first; a no stays on the Day screen", async () => {
   useBackend(backend());
   const answers = [false, true];
