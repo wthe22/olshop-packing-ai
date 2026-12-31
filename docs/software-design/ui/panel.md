@@ -30,7 +30,7 @@ or hides it.
 - A date's row shows only the date and its orders: whether its group PDFs are printed is on the
   [Day](day.md) screen, its size on the [Cleanup](archive.md) page.
 - **A date with all PDFs deleted** ([cleanup](../app/archive.md)) shows the mark ▣ before the date, and its
-  row is muted; its tooltip says *All PDFs deleted*.
+  row is muted; its tooltip says *All PDFs of this date were deleted*.
 - **Today stands on its own** under the *Dates* head, with a *today* chip, a row as large as the others; a small
   space under it, *Past dates* and their months. Folding today's month leaves today's row and its count.
 - **Months fold**: the month of the open date and the current month start open, the others closed. Only

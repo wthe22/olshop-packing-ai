@@ -14,7 +14,7 @@ export const archiveTexts = {
   deleteOutputs: "Delete Output PDFs",
   deleteAll: "Delete All PDFs",
   // The tooltip of a date whose PDFs were all deleted, on the panel and in Search.
-  archivedRow: "All PDFs deleted",
+  archivedRow: "All PDFs of this date were deleted",
   // Under the Day screen's title.
   dayLine: "All PDFs of this date were deleted. Its orders stay in Search and the summaries.",
   // The dialog line while more than one date is cleaned up.

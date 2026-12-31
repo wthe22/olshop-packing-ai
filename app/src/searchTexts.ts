@@ -6,13 +6,15 @@ import { count } from "./count";
 export const searchTexts = {
   title: "Search",
   // The line above the rows once every date is read, "N orders in M batches"; while more dates are
-  // to be read, "100+ orders found"; after **Cancel**, what was found until then.
+  // to be read, "100+ orders found", or "1 order found so far"; after **Cancel**, what was found
+  // until then.
   summary: (orders: number, batches: number) =>
     `${count(orders, "order", "orders")} in ${count(batches, "batch", "batches")}`,
-  foundSoFar: (orders: number) => `${orders.toLocaleString("en-US")}+ orders found`,
+  foundSoFar: (orders: number) =>
+    orders === 1 ? "1 order found so far" : `${orders.toLocaleString("en-US")}+ orders found`,
   cancelledAfter: (orders: number) => `Search cancelled: ${count(orders, "order", "orders")} found`,
   // The dates searched: the date the Day screen shows (the default), ranges that end today, a range
-  // of the owner's own, or every date. The range's two dates show beside each choice but *All days*.
+  // of the owner's own, or every date. The range's two dates show beside each choice but *All dates*.
   dates: "Dates",
   ranges: {
     viewed: "Viewed day",
@@ -21,14 +23,19 @@ export const searchTexts = {
     week: "Last 7 days",
     month: "Last 30 days",
     custom: "Custom range",
-    all: "All days",
+    all: "All dates",
   },
   rangeTo: "to",
   rangeFrom: "First date",
   rangeUntil: "Last date",
   search: "Search",
   reset: "Reset",
-  resetTitle: "Empty the boxes and set the dates back to the last 7 days",
+  // Why **Reset** and **Export** are grey.
+  notWhile: {
+    search: "Not available while searching",
+    more: "Not available while searching",
+    export: "Not available while exporting",
+  } satisfies Record<Job, string>,
   // Running work and how far it has come: the dates read by the search (at the top, or under the
   // cards for the next page) or by the export.
   cancel: "Cancel",
@@ -38,7 +45,9 @@ export const searchTexts = {
     export: "Exporting",
   } satisfies Record<Job, string>,
   progress: (stage: Job, done: number, all: number): string =>
-    all === 0 ? searchTexts.working[stage] : `${searchTexts.working[stage]}: date ${done} of ${all}`,
+    all === 0
+      ? searchTexts.working[stage]
+      : `${searchTexts.working[stage]}: ${done} of ${count(all, "date", "dates")}`,
   noMatch: "No saved order matches.",
   // **Export**: the results as a CSV file, in the order shown.
   export: "Export",
@@ -53,9 +62,9 @@ export const searchTexts = {
     saved: "Saved",
     label: "Label",
   },
-  // The tooltip of the *Saved* head: the order shown, and that a click turns it.
-  oldestFirst: "Oldest first; click for newest first",
-  newestFirst: "Newest first; click for oldest first",
+  // The tooltip of the *Saved* head: the order a click brings.
+  oldestFirst: "Sort oldest first",
+  newestFirst: "Sort newest first",
   // At the foot of a card's items.
   total: "Total",
   // In place of the tracking ID of a label that printed none.
@@ -72,7 +81,7 @@ export const searchTexts = {
   // A card's **Open**, named for its group PDF.
   open: "Open",
   // Its group PDF was removed (Archive's *Output PDFs only*): its label PDF is shown.
-  openInput: "The output PDF was deleted, so this opens the input PDF",
+  openInput: "Open the input PDF. The output PDF was deleted",
   // The bar under a card's items that opens its details, and the details' heads.
   trace: "Details",
   details: {

@@ -13,7 +13,7 @@ export const conditionFields: { value: string; label: string; type: FieldType }[
   { value: "display_name", label: "Display name", type: "text" },
   { value: "variation", label: "Variation", type: "text" },
   { value: "seller_sku", label: "Seller SKU", type: "text" },
-  { value: "line_quantity", label: "Line quantity", type: "number" },
+  { value: "line_quantity", label: "Item quantity", type: "number" },
   { value: "total_quantity", label: "Total quantity", type: "number" },
   { value: "distinct_items", label: "Different items", type: "number" },
   { value: "courier", label: "Courier", type: "text" },

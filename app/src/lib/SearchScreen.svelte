@@ -111,8 +111,10 @@
       {/if}
       <div class="run">
         <!-- The next page is asked for as the list is scrolled: it holds back neither button. -->
-        <button title={words.resetTitle} disabled={search.busy && search.running !== "more"} onclick={search.reset}
-          >{words.reset}</button
+        <button
+          title={search.running && search.running !== "more" ? words.notWhile[search.running] : undefined}
+          disabled={search.busy && search.running !== "more"}
+          onclick={search.reset}>{words.reset}</button
         >
         {#if search.running && search.running !== "more"}
           <button class="go" onclick={search.cancel}>{words.cancel}</button>
@@ -147,7 +149,11 @@
         {#if search.exported}
           <span class="exported">{words.exported(search.exported)}</span>
         {/if}
-        <button title={words.exportTitle} disabled={search.busy} onclick={search.exportCsv}>{words.export}</button>
+        <button
+          title={search.running ? words.notWhile[search.running] : words.exportTitle}
+          disabled={search.busy}
+          onclick={search.exportCsv}>{words.export}</button
+        >
       </div>
       <div class="results">
         <OrderCards columns="max-content max-content max-content minmax(0, 1fr) auto">
@@ -158,7 +164,7 @@
               label={words.columns.saved}
               key="saved"
               sort={{ key: "saved", direction: search.newestFirst ? "descending" : "ascending" }}
-              title={search.newestFirst ? words.newestFirst : words.oldestFirst}
+              title={search.newestFirst ? words.oldestFirst : words.newestFirst}
               onSort={search.toggleOrder}
             />
             <span>{words.columns.label}</span>

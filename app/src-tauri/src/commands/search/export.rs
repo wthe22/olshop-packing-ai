@@ -8,8 +8,9 @@ use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
 use packing_engine::record::{ItemPick, Weight};
+use packing_engine::text::windows_sentence;
 use packing_engine::workflows::{Courier, courier_name};
-use packing_store::FoundOrder;
+use packing_store::{FoundOrder, StoreError};
 
 use super::walk::Query;
 use crate::summaries::Progress;
@@ -107,6 +108,22 @@ fn order_lines(found: &FoundOrder, couriers: &[Courier]) -> String {
         .collect()
 }
 
+/// Why Windows does not let the file at `path` be written: Excel most often has it open (32, a sharing
+/// violation). Access denied is another reason here, such as a folder that takes no new file.
+fn unwritten(path: &Path, error: &std::io::Error) -> String {
+    match error.raw_os_error() {
+        Some(32) => StoreError::FileInUse {
+            path: path.to_path_buf(),
+        }
+        .to_string(),
+        _ => format!(
+            "Cannot write {}: {}.",
+            path.display(),
+            windows_sentence(error)
+        ),
+    }
+}
+
 /// Write every order `query` finds into `path`, after a byte-order mark so Excel reads it as UTF-8;
 /// `read` is told after each date. A stopped or failed export leaves no file.
 pub(crate) fn export(
@@ -115,7 +132,7 @@ pub(crate) fn export(
     stop: &AtomicBool,
     mut read: impl FnMut(Progress),
 ) -> Result<(), String> {
-    let cannot = |error: std::io::Error| format!("Cannot write {}: {error}.", path.display());
+    let cannot = |error: std::io::Error| unwritten(path, &error);
     let written = (|| {
         let mut file = BufWriter::new(File::create(path).map_err(cannot)?);
         let heads = COLUMNS.iter().map(|column| match column {
@@ -155,5 +172,19 @@ mod tests {
     fn an_order_of_several_pages_reads_as_neither_date_nor_time() {
         assert_eq!(pages(4, 4), "4");
         assert_eq!(pages(4, 5), "4..5");
+    }
+
+    #[test]
+    fn a_file_that_cannot_be_written_says_why_without_the_error_number() {
+        let path = Path::new(r"D:\Search 2026-12-30.csv");
+        let said = |code: i32| unwritten(path, &std::io::Error::from_raw_os_error(code));
+        assert_eq!(
+            said(32),
+            r"D:\Search 2026-12-30.csv is open in another program. Close it and try again."
+        );
+        assert_eq!(
+            said(5),
+            r"Cannot write D:\Search 2026-12-30.csv: Access is denied."
+        );
     }
 }

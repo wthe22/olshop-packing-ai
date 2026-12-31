@@ -50,13 +50,13 @@ A date with some input PDFs missing is not cleaned up: it shows the missing inpu
 
 ## A date with all PDFs deleted
 
-- **Panel**: its row is muted with the mark; tooltip *All PDFs deleted* ([panel](../ui/panel.md)).
+- **Panel**: its row is muted with the mark; tooltip *All PDFs of this date were deleted* ([panel](../ui/panel.md)).
 - **Day screen**: each batch card keeps its groups, counts, order contents, Sent times, printed ticks,
   warnings and **Left out**. Every output PDF row says *PDF deleted* with no button;
   **Amend**, **Revert** and **+ New batch** are not shown. **Day summary** and the summaries still work: they
   are read from the date's files.
 - **Search**: its orders are found and shown; the mark is shown on them, and
-  they have no **Open**; the trace names the input and pages they came from. Tooltip *All PDFs deleted*.
+  they have no **Open**; the trace names the input and pages they came from. Tooltip *All PDFs of this date were deleted*.
 - **Check data**: *All PDFs deleted*: nothing to read.
 - The already-saved guard still counts its orders as saved.
 

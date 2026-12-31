@@ -18,10 +18,10 @@ Where a record names a former question (`Q-…`), the owner accepted its default
 
 **Applies to.** [Settings](../ui/settings.md).
 
-## D-UI-3 — Search: the viewed day by default, a range of dates, or all days
+## D-UI-3 — Search: the viewed day by default, a range of dates, or all dates
 
 **Decision.** Search covers *Viewed day* (the date the Day screen shows, the default), *Today*, *Yesterday*,
-*Last 7 days*, *Last 30 days*, a *Custom range* or *All days* (Q-UI-3), of every account; the ranges other
+*Last 7 days*, *Last 30 days*, a *Custom range* or *All dates* (Q-UI-3), of every account; the ranges other
 than *Viewed day* end today. *Viewed day* is left out while the viewed date is today. Never *This day*: the
 owner found it could mean many things (R-UI-37). Every saved order is found by every field, since the
 date files keep them all.

@@ -152,10 +152,12 @@ fn assert_ranges(state: &AppState) {
         "a range that ends on the date"
     );
     assert_eq!(orders_in("2026-10-09", "2026-10-15"), 0, "a range after it");
-    assert!(
-        find(state, ALL, Some(&range("2026-10-09", DAY))).is_err(),
-        "dates that run backwards"
+    let refused = |from: &str| find(state, ALL, Some(&range(from, DAY))).unwrap_err();
+    assert_eq!(
+        refused("2026-10-09"),
+        "The first date is after the last date."
     );
+    assert_eq!(refused(""), "Fill in both dates.", "a cleared date box");
     assert!(find(state, "name has \"x\"", None).is_err());
 }
 

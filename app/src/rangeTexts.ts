@@ -19,7 +19,7 @@ export const rangeTexts = {
     month: "Last 30 days",
     "this-month": "This month",
     "last-month": "Last month",
-    all: "All days",
+    all: "All dates",
     custom: "Custom",
   } satisfies Record<SummaryPreset, string>,
   rangeTo: "to",

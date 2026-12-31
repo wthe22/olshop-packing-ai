@@ -13,10 +13,10 @@
   and sets the dates back to the last 7 days.
 - **Dates**: **Last 7 days** (the default), **Viewed day** (the date the Day screen shows; not listed when
   that is today), **Today**, **Yesterday**, **Last 30 days**, **Custom range** (pick the first and last
-  date) or **All days**, of every account, then **Search**: "3 orders in 2 batches" and one card per order.
+  date) or **All dates**, of every account, then **Search**: "3 orders in 2 batches" and one card per order.
 - The orders come 100 at a time: scroll down near the end for the next 100. While dates are still to be
   read the count says *200+ orders found*, and the full count comes once every date is read. A long search
-  shows how far it is under the box (*Searching: date 12 of 31*) with a bar; **Cancel**, in **Search**'s
+  shows how far it is under the box (*Searching: 12 of 31 dates*) with a bar; **Cancel**, in **Search**'s
   place, stops it and keeps the cards shown. Changing a box or the dates stops it too.
 - Each card's first row is under the heads **Order**, **Tracking**, **Saved** and **Label**: the shop (the
   account's name when the label printed none) and the Order ID; the courier and the tracking ID; the date
@@ -54,7 +54,7 @@
 returns. It changes nothing.
 
 - Choose the dates at the top: **Last 7 days** (the default), **Last 30 days**, **This month**, **Last
-  month**, **All days** or **Custom** (pick the first and last date). The list beside them shows **All
+  month**, **All dates** or **Custom** (pick the first and last date). The list beside them shows **All
   accounts** or one account's orders alone. The dates are read one at a time with a bar; **Cancel** keeps
   what was shown before.
 - At the top: the orders, the units and the orders a day, with the busiest date.

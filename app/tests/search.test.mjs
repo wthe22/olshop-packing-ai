@@ -75,7 +75,7 @@ test("a search finds the rows the boxes match on the dates chosen", async () => 
   assert.deepEqual([search.page, search.rows, search.traced.size], [null, [], 0]);
   assert.deepEqual(search.range, { from: "2026-09-28", to: "2026-10-27" }, "thirty dates ending today");
 
-  // *All days* sends no range; *Custom range* finds the dates shown before again.
+  // *All dates* sends no range; *Custom range* finds the dates shown before again.
   search.setPreset("all");
   await search.run();
   assert.equal(calls.findLast((call) => call.command === "search_orders").args.range, null);

@@ -192,7 +192,7 @@
       />
       {texts.sortRules.not}
     </label>
-    <button class="remove" title={texts.sortRules.delete} onclick={() => removeChild(parent, index)}
+    <button class="remove" title={texts.sortRules.removeCondition} onclick={() => removeChild(parent, index)}
       >×</button
     >
   </div>

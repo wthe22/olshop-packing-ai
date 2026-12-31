@@ -86,7 +86,7 @@ fn an_order_says_itself_in_the_windows_words_and_the_read_order_by_its_name() {
     );
     assert_eq!(
         said(&["ship_by asc", "line_quantity asc", "courier desc"]),
-        "Ship by Earliest first, then by Line quantity Low to high, then by Courier Z to A"
+        "Ship by Earliest first, then by Item quantity Low to high, then by Courier Z to A"
     );
     assert_eq!(said(&["ship_by desc"]), "Ship by Latest first");
     let labels: Vec<&str> = SortField::ALL.iter().map(|field| field.label()).collect();
@@ -97,7 +97,7 @@ fn an_order_says_itself_in_the_windows_words_and_the_read_order_by_its_name() {
             "Order content",
             "Total quantity",
             "Different items",
-            "Line quantity",
+            "Item quantity",
             "Product name",
             "Display name",
             "Variation",

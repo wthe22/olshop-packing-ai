@@ -75,6 +75,8 @@ export const sortRulesTexts = {
   addCondition: "+ condition",
   addBox: "+ group",
   removeBox: "× group",
+  // A row's ×.
+  removeCondition: "Remove",
   not: "not",
   helpExamples: "Help: examples",
   // The filter language examples shown by *Help: examples*.

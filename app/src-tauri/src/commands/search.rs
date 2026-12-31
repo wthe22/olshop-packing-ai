@@ -44,12 +44,11 @@ pub struct DateRange {
 
 impl DateRange {
     pub(crate) fn dates(&self) -> Result<RangeInclusive<Date>, String> {
-        let (from, to) = (date_of(&self.from)?, date_of(&self.to)?);
+        // A date box holds a whole date, or nothing once it is cleared.
+        let date = |text: &str| date_of(text).map_err(|_| "Fill in both dates.".to_string());
+        let (from, to) = (date(&self.from)?, date(&self.to)?);
         if from > to {
-            return Err(format!(
-                "The dates run backwards: {} is after {}.",
-                self.from, self.to
-            ));
+            return Err("The first date is after the last date.".to_string());
         }
         Ok(from..=to)
     }

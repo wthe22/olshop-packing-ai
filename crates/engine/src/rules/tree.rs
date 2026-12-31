@@ -3,6 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use super::parser::is_date;
 use super::{Condition, FilterError, IS_EMPTY, NumberOp, TextOp, format_condition, parse_filter};
 
 /// A group's kind: **All of these** (`and`) or **Any of these** (`or`).
@@ -156,13 +157,15 @@ fn tree_of(condition: &Condition) -> Tree {
     Tree { root }
 }
 
-/// A group as a condition; an empty group is an error ("This group is empty"). A group
+/// A group as a condition; an empty group is an error. A group
 /// with a single child is that child, not a one-element `and`/`or`: the printer would wrap a
 /// one-element `and`/`or` in parentheses under a `not` (`not not a` must stay `not not a`, not
 /// `not (not a)`).
 fn group_condition(group: &Group) -> Result<Condition, FilterError> {
     if group.children.is_empty() {
-        return Err(FilterError::new("this group is empty"));
+        return Err(FilterError::new(
+            "A group has no conditions. Add one or remove the group.",
+        ));
     }
     let mut operands = Vec::with_capacity(group.children.len());
     for child in &group.children {
@@ -230,6 +233,13 @@ fn row_condition(row: &Row) -> Result<Condition, FilterError> {
         }
         RowValue::Time(value) => {
             let op = number_op(row, &field)?;
+            // *Ship by* is the one date field. Said here, as the parser would name a place in a text
+            // that boxes do not show.
+            if !is_date(value) {
+                return Err(FilterError::new(
+                    "Ship by needs a date typed as yyyy-mm-dd, for example 2026-12-31.",
+                ));
+            }
             Ok(Condition::Time {
                 field,
                 op,
@@ -250,6 +260,10 @@ fn number_op(row: &Row, field: &str) -> Result<NumberOp, FilterError> {
 
 /// Show boxes as filter text, checked by the filter grammar.
 pub fn tree_to_filter(tree: &Tree) -> Result<String, FilterError> {
+    // The outer group cannot be removed.
+    if tree.root.children.is_empty() {
+        return Err(FilterError::new("Add a condition."));
+    }
     let condition = group_condition(&tree.root)?;
     let text = format_condition(&condition);
     parse_filter(&text)?;

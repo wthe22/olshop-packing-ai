@@ -10,7 +10,7 @@ mode and on dates with all PDFs deleted. **Save to PDF** saves it as shown where
 ```
 ┌─ Stats ─────────────────────────────────────────────────────────────────────────────────────────────── × ┐
 │ ┌────────────────────────────────────────────────────────────────────────────────────────────────────┐ │
-│ │ [Last 7 days│Last 30 days│This month│Last month│All days│Custom]  [All accounts ▾]  [Save to PDF]  │ │
+│ │ [Last 7 days│Last 30 days│This month│Last month│All dates│Custom]  [All accounts ▾]  [Save to PDF] │ │
 │ └────────────────────────────────────────────────────────────────────────────────────────────────────┘ │
 │ Tue, 1 Dec – Mon, 7 Dec 2026                                                                           │
 │ ┌ ORDERS ───────────────────────┐ ┌ UNITS ────────────────────────┐ ┌ ORDERS A DAY ──────────────────┐ │
@@ -38,9 +38,9 @@ mode and on dates with all PDFs deleted. **Save to PDF** saves it as shown where
 ```
 
 - **The dates** are a row of choices: *Last 7 days* (the default), *Last 30 days* (both ending today), *This
-  month*, *Last month*, *All days* and *Custom*, which shows the first and the last date in two boxes, filled
+  month*, *Last month*, *All dates* and *Custom*, which shows the first and the last date in two boxes, filled
   with the dates shown. A date picked in a box's calendar reads the summary again at once, one typed on Enter or
-  on leaving the box. *All days* covers the data folder's first date
+  on leaving the box. *All dates* covers the data folder's first date
   to its last.
 - **The account list** shows *All accounts*, then each account with an order on those dates; choosing one
   shows that account's orders only, as an account's summary PDF does. It is not shown with one account.

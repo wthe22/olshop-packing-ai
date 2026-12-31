@@ -92,14 +92,16 @@ The rule shown is one card: its head is the rule, its rows the groups.
   **+ Add group** at the foot of the card adds one above it.
 - **A box** is **All of these** (*and*) or **Any of these** (*or*), switched with its **▾**; it holds rows and
   other boxes. **+ condition** adds a row, **+ group** a box inside; **×** removes a row, **× group** a box.
-  An empty box is an error ("This group is empty").
+  An empty box is an error: *A group has no conditions. Add one or remove the group.*, or *Add a
+  condition.* for the outer one.
 - **A condition** is one comparison, field · operator · value:
-  - **Field**: Product name (`name`), Display name, Variation, Seller SKU, Line quantity, Total quantity,
+  - **Field**: Product name (`name`), Display name, Variation, Seller SKU, Item quantity, Total quantity,
     Different items (`distinct_items`), Courier, Order ID, Tracking ID, Ship by
     ([fields](../rules-file/conditions.md#fields)).
   - **Operator**: text — contains, equals, starts with, and *is unknown* (Courier, Tracking ID) or *is
     empty* (the other text fields), which takes no value; number and date — =, ≠, <, ≤, >, ≥.
-  - **Value**: typed without quotes; a whole number for a number field; `2026-10-07` for Ship by. Courier
+  - **Value**: typed without quotes; a whole number for a number field; `2026-10-07` for Ship by, any other text
+    refused with *Ship by needs a date typed as yyyy-mm-dd, for example 2026-12-31.* Courier
     *equals* is a list of the couriers by name, stored by code; Courier *contains* and *starts with* take
     typed text, matched against the couriers' names (`J&T` takes J&T Express and J&T Cargo,
     [D-RULES-4](../decisions/rules.md)). Switching between them carries the value over: a picked courier

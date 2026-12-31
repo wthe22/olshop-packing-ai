@@ -1,7 +1,7 @@
 //! The boxes of a filter: text → boxes → text gives the printer's form, nested boxes of one kind
 //! merge, and the filter grammar decides what a box may hold.
 
-use packing_engine::rules::{GroupKind, Node, RowValue, filter_to_tree, tree_to_filter};
+use packing_engine::rules::{GroupKind, Node, RowValue, Tree, filter_to_tree, tree_to_filter};
 
 #[test]
 fn a_filter_goes_to_boxes_and_back_in_the_printers_form() {
@@ -47,9 +47,35 @@ fn nested_boxes_of_one_kind_merge_and_the_grammar_is_the_filters() {
         filter_to_tree("paid_time < \"2026-10-07\"").is_err(),
         "a CSV field is not a filter field"
     );
-    let mut empty = filter_to_tree("name contains \"a\"").unwrap();
+}
+
+#[test]
+fn boxes_that_are_no_filter_say_what_to_do() {
+    let said = |tree: &Tree| tree_to_filter(tree).unwrap_err().to_string();
+    let dated = filter_to_tree("ship_by < \"2026-10-07\"").unwrap();
+
+    let mut empty = dated.clone();
     empty.root.children.clear();
-    assert!(tree_to_filter(&empty).is_err(), "an empty box is an error");
+    assert_eq!(said(&empty), "Add a condition.");
+
+    let mut inner = dated.clone();
+    inner.root.children.push(Node::Group(empty.root));
+    assert_eq!(
+        said(&inner),
+        "A group has no conditions. Add one or remove the group."
+    );
+
+    for typed in ["", "31-12-2026", "2026-2-3"] {
+        let mut wrong = dated.clone();
+        if let Node::Row(row) = &mut wrong.root.children[0] {
+            row.value = RowValue::Time(typed.to_string());
+        }
+        assert_eq!(
+            said(&wrong),
+            "Ship by needs a date typed as yyyy-mm-dd, for example 2026-12-31.",
+            "{typed:?}"
+        );
+    }
 }
 
 #[test]

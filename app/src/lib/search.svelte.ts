@@ -31,7 +31,7 @@ let keptTree: UiTree | null = null;
 export class Search {
   tree = $state<UiTree>(keptTree ?? firstTree());
   preset = $state<RangePreset>(FIRST_PRESET);
-  // The range's two dates as shown; kept under *All days*, so *Custom range* finds them again.
+  // The range's two dates as shown; kept under *All dates*, so *Custom range* finds them again.
   range = $state<DateRange>({ from: "", to: "" });
   // The work running: **Cancel** stands in **Search**'s place.
   running = $state<Job | null>(null);

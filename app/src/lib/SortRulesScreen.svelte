@@ -221,7 +221,7 @@
       count: null,
     };
     entries.splice(at, 0, entry);
-    onBoxes(entry); // an empty box is an error ("This group is empty") until a row is added
+    onBoxes(entry); // no condition is an error ("Add a condition.") until a row is added
   }
 
   async function onBoxes(entry: GroupEntry) {

@@ -82,8 +82,16 @@ test("the cards of a date show while the other dates are still read", async () =
   await screen.findByText("580000000000000042");
   screen.getByText(texts.search.foundSoFar(1));
   screen.getByText(texts.search.progress("search", 1, 31));
+  const button = (name) => screen.getByRole("button", { name });
+  const greyed = [button(texts.search.reset), button(texts.search.export)];
+  for (const grey of greyed) assert.deepEqual([grey.disabled, grey.title], [true, texts.search.notWhile.search]);
+  assert.equal(button(texts.search.columns.saved).title, texts.search.newestFirst, "what a click does");
   answer(at(1, false));
   await waitFor(() => assert.equal(screen.queryByText(texts.search.foundSoFar(1)), null));
+  assert.deepEqual(greyed.map((live) => [live.disabled, live.title]), [
+    [false, ""],
+    [false, texts.search.exportTitle],
+  ]);
   screen.getByText("580000000000000042");
 });
 

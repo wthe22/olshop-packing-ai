@@ -9,7 +9,7 @@ use super::tokenizer::{Token, TokenKind, tokenize};
 const DATE_ERROR: &str = "expected a date \"YYYY-MM-DD\"";
 
 /// Whether `text` is a day of the calendar, written `YYYY-MM-DD` and no other way.
-fn is_date(text: &str) -> bool {
+pub(super) fn is_date(text: &str) -> bool {
     text.parse::<Date>()
         .is_ok_and(|date| date.to_string() == text)
 }

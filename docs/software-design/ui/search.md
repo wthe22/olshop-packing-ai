@@ -59,26 +59,32 @@ Where the results are 72 rem wide or more, the label column also holds the group
   *contains* and *starts with* take typed text matched against the couriers' names
   ([D-RULES-4](../decisions/rules.md)). Search opens again with the boxes as the owner left them, for as
   long as the program runs; the dates start as *Last 7 days* each time. **Reset**, left of
-  **Search**, empties the boxes to the first two and sets the dates back.
+  **Search**, empties the boxes to the first two and sets the dates back; it is grey while a search or an
+  export runs, as **Export** is, its tooltip *Not available while searching* or *Not available while
+  exporting*.
+- **Boxes and dates that cannot be searched** are said in a line under the box, and nothing is searched: *Add a
+  condition.* with every row removed, *A group has no conditions. Add one or remove the group.*, *Ship by
+  needs a date typed as yyyy-mm-dd, for example 2026-12-31.*, *Fill in both dates.*, *The first date is after the
+  last date.*
 - **Dates**: *Viewed day* (the date the Day screen shows; left out while that date is today), *Today*,
   *Yesterday*, *Last 7 days* (the default) and *Last 30 days* (today and the dates before it), *Custom range* or
-  *All days* ([D-UI-3](../decisions/ui.md)). Every account is searched unless the filter names one.
+  *All dates* ([D-UI-3](../decisions/ui.md)). Every account is searched unless the filter names one.
   The range's first and last date stand beside the list, so each choice shows what it covers; picking a date
-  there makes the range the owner's own (*Custom range*). *All days* hides them. The back end reads the
+  there makes the range the owner's own (*Custom range*). *All dates* hides them. The back end reads the
   dates of the range one at a time ([search](../app/search.md#reading-the-dates)).
 - **A page at a time** ([D-UI-24](../decisions/ui-screens.md)): the cards come 100 at a time, the next 100
   kept ready by the back end; when the list is scrolled near its end the next 100 come, and the back end
   reads on until 100 more are ready. Cards of a date show as soon as it is read, so one order found on an
   early date shows while the rest are still read.
-- **While it searches**: a line and a bar under the box, *Searching: date 12 of 31*; a moving bar before the first date is told. While
-  the next page is read, *Searching: date 40 of 365* stands under the cards. **Cancel** stands in
+- **While it searches**: a line and a bar under the box, *Searching: 12 of 31 dates*; a moving bar before the first date is told. While
+  the next page is read, *Searching: 40 of 365 dates* stands under the cards. **Cancel** stands in
   **Search**'s place and stops it: the cards shown stay and no more come. Changing a box or the dates
   stops it too, so the rows always match what is shown; a new search stops the one before.
 - **Enter** in a box searches, so a scanned Order ID finds its order at once; the first box has the
   focus when Search opens.
 - **Results**: the count line, with **Export** at the right ([Export](#export)): *3 orders in 2 batches*
   once every date of the range is read; while more are to be read, the orders found so far, *200+ orders
-  found*; after **Cancel**, *Search cancelled: 37 orders found*. Then the **heads** (*Order*, *Tracking*, *Saved*, *Label*)
+  found* (*1 order found so far*); after **Cancel**, *Search cancelled: 37 orders found*. Then the **heads** (*Order*, *Tracking*, *Saved*, *Label*)
   and one **card** per order under them, oldest first
   ([D-UI-16](../decisions/ui.md), R-UI-58). The card's **head** is one row on the heads' columns, each as
   wide as its longest entry: its **shop** in grey (*No account* in grey italics when the
@@ -99,7 +105,7 @@ Where the results are 72 rem wide or more, the label column also holds the group
   group PDF is not there (deleted by Cleanup, or in Explorer), it shows the order's input PDF at the
   order's first page there instead; its tooltip says so ([D-APP-55](../decisions/date-files.md)).
 - **An order of a date with all PDFs deleted** ([cleanup](../app/archive.md)) says *PDF deleted* in grey
-  in **Open**'s place, as the Day screen does (its tooltip: *All PDFs deleted*).
+  in **Open**'s place, as the Day screen does (its tooltip: *All PDFs of this date were deleted*).
 - **An order saved again** in a newer batch of its date, its label changed ([D-UI-37](../decisions/ui-screens.md)),
   shows both copies: the older carries the mark *Saved again in batch 2*.
 - **Order**: *Saved* is a head with an arrow: a click searches again newest first (arrow down) or oldest
@@ -123,8 +129,9 @@ Where the results are 72 rem wide or more, the label column also holds the group
 **Export** saves every order the search finds, those without a card too, in the order shown, into a CSV
 file the owner names in Windows' Save dialog (*Search 2026-12-01.csv*, today's date, to begin with); the
 dialog's **Cancel** writes nothing ([D-UI-22](../decisions/ui-screens.md)). The back end reads the dates
-again and writes each one's orders as it goes, with *Exporting: date 12 of 31* and **Cancel**, which
-leaves no file. The file is UTF-8 with a byte-order mark, so Excel opens it as it
+again and writes each one's orders as it goes, with *Exporting: 12 of 31 dates* and **Cancel**, which
+leaves no file. A file open in another program, most often Excel, is refused as everywhere
+([messages](messages.md)). The file is UTF-8 with a byte-order mark, so Excel opens it as it
 is. There is one line per item line of an order; the order's own columns are on its first line and blank on
 the rest:
 
