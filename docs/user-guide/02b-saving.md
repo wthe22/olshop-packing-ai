@@ -57,8 +57,9 @@ print preview shows them.
 When you do not know the page, find it by its label: type its Order ID or tracking ID, or only the last
 digits, under **Search**. The picture beside it shows the page found. For a label that never came out, find
 the one printed before it and press **›**; the keys **←** and **→** do the same once you click outside the boxes.
-To go to a page, type its number between **‹** and **›**. Press **Add** beside it to put the page shown in the
-list; press the picture to open it in the viewer.
+The arrows with a bar, **|‹** and **›|**, go to the first and the last page. To go to another, type its number between
+the arrows. Press **Add** beside the page's IDs to put the page shown in the list; press the picture to open it in the
+viewer.
 
 When only part of a range came out, take those pages off one by one: the rest of the range stays. Closing the
 page, or picking another PDF, while pages are left asks first, and forgets them.

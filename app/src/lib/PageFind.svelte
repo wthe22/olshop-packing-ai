@@ -1,7 +1,7 @@
 <script lang="ts">
   // Finding a page of the group PDF picked on Reprint (ui/reprint.md): the box for an Order ID or a tracking
-  // ID, or a part of one; the page before, the page after, also by the keys ← and →, the number of the page shown,
-  // a box to go to another, and **Add**; and its IDs, as saved. The page itself is drawn beside it
+  // ID, or a part of one; the first page, the page before, the page after, also by the keys ← and →, and the last, the number of the page
+  // shown, a box to go to another, and **Add**; and its IDs, as saved. The page itself is drawn beside it
   // (`PagePreview`). The state is `pageFinder.svelte.ts`.
   import { onMount } from "svelte";
   import { texts } from "../texts";
@@ -64,6 +64,17 @@
 
 <svelte:window onkeydown={turn} />
 
+{#snippet arrow(to: number, name: string, icon: "chevron" | "end", back: boolean)}
+  <button
+    class="icon"
+    class:back
+    title={name}
+    aria-label={name}
+    disabled={to === finder.page || to < 1 || to > pages}
+    onclick={() => finder.show(to)}><Icon name={icon} /></button
+  >
+{/snippet}
+
 <div class="find">
   <form class="search" onsubmit={next}>
     <input
@@ -84,13 +95,10 @@
     </span>
   </form>
   <div class="steps">
-    <button
-      class="icon before"
-      title={words.before}
-      aria-label={words.before}
-      disabled={finder.page <= 1}
-      onclick={() => finder.show(finder.page - 1)}><Icon name="chevron" /></button
-    >
+    <span class="pair">
+      {@render arrow(1, words.first, "end", true)}
+      {@render arrow(finder.page - 1, words.before, "chevron", true)}
+    </span>
     <form
       onsubmit={(event) => {
         event.preventDefault();
@@ -115,29 +123,27 @@
       />
       {words.ofPages(pages)}
     </form>
+    <span class="pair">
+      {@render arrow(finder.page + 1, words.after, "chevron", false)}
+      {@render arrow(pages, words.last, "end", false)}
+    </span>
+  </div>
+  <div class="shown">
+    <div class="ids">
+      <div>{finder.order?.order_id}</div>
+      <div class="tracking">
+        <span>{finder.order?.tracking_id}</span>
+        {#if finder.order && finder.order.first_page !== finder.order.last_page}
+          <span class="label-pages">{words.labelPages(finder.order.first_page, finder.order.last_page)}</span>
+        {/if}
+      </div>
+    </div>
     <button
-      class="icon"
-      title={words.after}
-      aria-label={words.after}
-      disabled={finder.page >= pages}
-      onclick={() => finder.show(finder.page + 1)}><Icon name="chevron" /></button
-    >
-    <button
-      class="add"
       disabled={listed || finder.missed || finder.astray}
       title={listed ? words.isListed : undefined}
       aria-label={words.addPage(finder.page)}
       onclick={add}>{words.add}</button
     >
-  </div>
-  <div class="ids">
-    <div>{finder.order?.order_id}</div>
-    <div class="tracking">
-      {finder.order?.tracking_id}
-      {#if finder.order && finder.order.first_page !== finder.order.last_page}
-        <span class="label-pages">{words.labelPages(finder.order.first_page, finder.order.last_page)}</span>
-      {/if}
-    </div>
   </div>
 </div>
 
@@ -178,8 +184,18 @@
     color: var(--danger);
   }
 
-  /* A line each, so what stands under them does not move from page to page. */
+  /* The page shown: its IDs, and **Add** over the one of the pages typed. */
+  .shown {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  /* A line each, so what stands under them does not move from page to page; the rare label of two pages takes a
+     third in a narrow window. */
   .ids {
+    flex: 1;
+    min-width: 0;
     min-height: 2.9rem;
     line-height: 1.45rem;
     font-size: 0.9rem;
@@ -189,12 +205,15 @@
   }
 
   .tracking {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.5rem;
     color: var(--text-muted);
   }
 
   .label-pages {
-    margin-left: 0.5rem;
     font-weight: 400;
+    white-space: nowrap;
   }
 
   .steps {
@@ -216,16 +235,16 @@
     text-align: center;
   }
 
+  .pair {
+    display: inline-flex;
+  }
+
   /* Its arrow, not the room around it, starts where the boxes start. */
-  .before {
-    margin-left: -0.65rem;
+  .pair:first-child {
+    margin-left: -0.6rem;
   }
 
-  .before :global(svg) {
+  .back :global(svg) {
     transform: rotate(180deg);
-  }
-
-  .add {
-    margin-left: 0.25rem;
   }
 </style>

@@ -23,7 +23,8 @@ The status block holds the handoffs since the last release, newest first. A rele
   chat. Not built: the owner says when; the build takes the version to alpha.12 and
   writes its changelog entry, under *Reprint*: `[New] Arrows go through the pages to reprint`,
   `[New] An X beside them takes the page shown off the list, also out of a range`,
-  `[New] Mark as done when the list is empty` and `[New] The keys ← and → turn the pages of the PDF`; under *Day screen*:
+  `[New] Mark as done when the list is empty`, `[New] The keys ← and → turn the pages of the PDF` and
+  `[New] Arrows to the first and the last page of the PDF`; under *Day screen*:
   `[Fixed] Sent goes at once when Printed is ticked or its X is pressed`; under *Whole app*:
   `[Improved] Tooltips no longer repeat the name of what they point at` and
   `[Improved] Clearer messages and tooltips`.

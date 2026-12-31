@@ -131,6 +131,18 @@ test("the page before or after is looked at and added; a chip shows its page", a
   await waitFor(() => assert.deepEqual(viewed, [35]));
 });
 
+test("the arrows with a bar go to the first and the last page, and are off there", async () => {
+  opened();
+  await fireEvent.click(listed("2-A"));
+  await shows(1);
+  assert.ok(button(words.first).disabled);
+  await fireEvent.click(button(words.last));
+  await shows(35);
+  assert.ok(button(words.last).disabled && button(words.after).disabled);
+  await fireEvent.click(button(words.first));
+  await shows(1);
+});
+
 test("the keys ← and → go through the pages of the PDF as its arrows do, but not in a box", async () => {
   opened();
   await fireEvent.click(listed("2-A Sepatu"));

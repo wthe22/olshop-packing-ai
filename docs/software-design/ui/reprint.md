@@ -10,8 +10,8 @@ opens the page over it, for the open date, with the Day screen's chip: *today*, 
 │ ┌──────────────────────────┐ ┌──────────────────────────┐ ┌────────────────────┐ │
 │ │ Batch 2    Pages Printed │ │                          │ │ Search             │ │
 │ │ ▌2-A Sepatu    35   Sent │ │                          │ │ [1234      1 of 2] │ │
-│ │  2-Z Lainnya   41    —   │ │                          │ │ ‹ [9] / 35 › [Add] │ │
-│ │ Batch 1                  │ │                          │ │ 580000000000000001 │ │
+│ │  2-Z Lainnya   41    —   │ │                          │ │ |‹ ‹ [9] / 35 › ›| │ │
+│ │ Batch 1                  │ │                          │ │ 2610030000EF [Add] │ │
 │ │  1-A Sepatu   180    ✓   │ │                          │ │ JY0000001234       │ │
 │ │  1-B Spion     36    ✓   │ │  the page, drawn whole,  │ ├────────────────────┤ │
 │ │  1-Z Lainnya  402    ✓   │ │  over the whole height   │ │ Pages to reprint   │ │
@@ -54,12 +54,15 @@ came out right, and presses **Print** again for the rest, until nothing is left.
     a box they move the caret, as in any program, and turn no page; right after a PDF is picked the caret is in the
     Search box, so a click outside the boxes comes first. Under a question or the viewer they turn nothing. They go
     through the PDF, never through the list.
+  - **|‹** and **›|** at the two ends of the row show the PDF's first and last page. They are off on that page, and
+    have no key.
   - The number between them, *9 / 35*, is a box: a page typed there is shown while the owner types. What is no
     page of the PDF, *41* of 35, stays there marked red, and **Add** is off, as the page shown is not the one meant;
     showing another page puts its number there again.
   - **Add** makes the page shown a chip. It is off while the page is in the list. The box last typed in is then ready
     for the next one.
-  - Under them the page's Order ID and tracking ID, as saved, a line each. A label that fills more than one page
+  - Under them the page's Order ID and tracking ID, as saved, a line each, with **Add** at their right, over the one of the
+    pages typed: the row of the arrows has no room for it in a small window. A label that fills more than one page
     has them after it, *Pages 4–5*, as the page after its first is still the same label.
 - **The page shown** is drawn whole and sharp. A press on it opens the PDF there in the [app's viewer](day.md).
   *Page 9 cannot be shown here. Click to open it in the viewer.* stands in its place when it cannot be drawn: the

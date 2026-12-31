@@ -27,7 +27,7 @@ a review. **Why a look was needed:**
 | [Title bar](#title-bar) | 0.12 | 2 | looks | Look 1, 2026-12-28: too crowded; four screens under **More**; look 2: accepted, built in beta.1 |
 | [Changelog](#changelog) | 0.12 | 2 | words, looks | Look 1, 2026-12-25: too verbose; headlines alone, in alpha.8; look 2, 2026-12-28: each page over its changes, the owner's layout, in beta.1; waits for the owner's look |
 | [A past date, read only](#a-past-date-read-only) | 0.12 | 2 | looks, words | Drawn 2026-12-24 at *"try to design the drawing first"*; look 1, 2026-12-25: the switch at the bottom; look 2: its words, and at the end of the page; built in alpha.6; waits for the owner's try of it |
-| [Reprint](#reprint) | 0.12 | 19 | job, hard data, looks | **Failure (19 looks).** Looks 12 to 19, 2026-12-31: the list gone through page by page, **Mark as done**, the tooltips, the texts no picture showed, the keys ← and →; for alpha.12, not built. Before: Look 1: the pages of each PDF in its list, in alpha.2; look 2: the page shown as large as the window allows, in alpha.3; look 3: *today* in its title, in alpha.4; looks 4 to 6: the printed mark, the chips, in alpha.9; look 7, 2026-12-28: each name of the list on one line, *"so far it looks good"*; look 8, the same day: a printer for a PDF sent and not ticked, a clearer dash; look 9, the same day: a thin grey clock in the printer's place; look 10, the same day: *"it still feels off"*, six signs side by side: the owner picked the word *Sent*, and heads that start with a capital; look 11, the same day: accepted, built in beta.2 |
+| [Reprint](#reprint) | 0.12 | 20 | job, hard data, looks | **Failure (20 looks).** Looks 12 to 20, 2026-12-31: the list gone through page by page, **Mark as done**, the tooltips, the texts no picture showed, the keys ← and →, the arrows to the first and the last page; for alpha.12, not built. Before: Look 1: the pages of each PDF in its list, in alpha.2; look 2: the page shown as large as the window allows, in alpha.3; look 3: *today* in its title, in alpha.4; looks 4 to 6: the printed mark, the chips, in alpha.9; look 7, 2026-12-28: each name of the list on one line, *"so far it looks good"*; look 8, the same day: a printer for a PDF sent and not ticked, a clearer dash; look 9, the same day: a thin grey clock in the printer's place; look 10, the same day: *"it still feels off"*, six signs side by side: the owner picked the word *Sent*, and heads that start with a capital; look 11, the same day: accepted, built in beta.2 |
 | [Every screen's texts](#every-screens-texts) | 0.13 | 0 | words | Day, 2026-12-31: every text read by the text-reviewer, the changes read by a fresh one; for alpha.12, not built; the other screens follow |
 | [The workflow checked for traps](#the-workflow-checked-for-traps) | 0.12 | 0 | | Eight faults fixed in alpha.5, 2026-12-24; waits for the owner's try of it |
 | [A past day, told from today](#a-past-day-told-from-today) | 0.12 | 3 | wish, hard data | Seven ideas drawn 2026-12-24 at the owner's word, one chosen, drawn again and built in alpha.5; look 3, 2026-12-28: the sidebar's *today* cut off, fixed in beta.1 |
@@ -331,7 +331,9 @@ from the top. The missing PDF of a row and its muted buttons are as before this 
 - **Print** leaves the page shown where it is: going to the first page of the list by itself "might be intrusive".
 - The keys ← and → turn the pages of the PDF, as **‹ ›** beside the page number do, never those of the list; in a box they
   move the caret.
-- Accepted at look 11. Looks 12 to 19 wait for the owner's yes.
+- An arrow with a bar at each end of that row, **|‹** and **›|**, goes to the PDF's first and last page. **Add** stands beside
+  the page's IDs, over the one of the pages typed.
+- Accepted at look 11. Looks 12 to 20 wait for the owner's yes.
 
 The owner's words (2026-12-24): *"i want to build reprint feature, v0.12. different from past implementation. the
 reprint feature will be made specially for printing errors. e.g. pdf have 35 pages, then this annoying printer
@@ -662,6 +664,22 @@ think all of them are fine. just start a new session to fix them"*; and a wish: 
   the reason on the grey **Reprint**, *not in the folder* on its rows, *in no output* in the check's findings.
 - The keys tried in the tests: a page each way, none past either end, none in each box or with Shift, none under a
   question or another screen. Not tried in the running program.
+
+Look 20 (2026-12-31), in chat, before the owner saw look 19 on a screen: *"also i need an arrow on search section to jump
+to first/last"*.
+
+- Cause: a wish. Read as Reprint's *Search* part, whose arrows the wish before was about, and the pages of the PDF.
+- The owner's: an arrow to the first page and one to the last.
+- The agent's: the arrow of **‹ ›** against a bar, the sign video and PDF programs have for it, at the two ends of the row; the
+  tooltips *First page* and *Last page*; off on that page; no key, as none was asked for.
+- The agent's: **Add** moved from the end of that row to the right of the page's IDs. With four arrows it stood outside the
+  card in the owner's window (1026 × 700); there it stands over the **Add** of the pages typed, at the same place in every
+  window. What it costs: a button the owner is used to is a line lower, and a label of two pages (104 of 21,710 in the test
+  data) takes a third line in a narrow window.
+- The text-reviewer: SHOW. The ui-reviewer: the arrangement right; three states it had no picture of (an ID found, one not in
+  the PDF, the red line under the pages box) drawn since, **Add** at the same spot in each. Passed on to the owner: **|‹**
+  stands where **‹** stood, so a press from habit goes to page 1.
+- Drawn on the front end alone with made-up data (the real screen over a faked back end), not in the running program.
 
 ## Every screen's texts
 

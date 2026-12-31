@@ -41,6 +41,9 @@ export const reprintTexts = {
   // The arrows beside the page number, which the keys ← and → work too.
   before: "Previous page (←)",
   after: "Next page (→)",
+  // Beside them, to either end of the PDF.
+  first: "First page",
+  last: "Last page",
   openPage: "Open the PDF at this page",
   // A chip's number: its page, or the first of its range.
   showPage: "Show this page",
