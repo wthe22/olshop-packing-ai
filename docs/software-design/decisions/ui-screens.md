@@ -137,7 +137,7 @@ code, as its print preview does ([D-APP-26](app-features.md)); the PC's viewer c
 **Decision.** **Stats** in the title bar opens the [figures of several dates](../ui/range-summary.md): the
 last 7 or 30 days, this month, last month, every date or a range of the owner's own, of every account or of
 one. Its dates are read one at a time with their progress and **Cancel**, and only their counts are kept. It
-shows the figures as tiles (orders, units, orders a day; days packed until [D-UI-28](#d-ui-28--items-in-columns-one-row-a-variation-or-one-row-an-item)), the orders per day as a chart or a
+shows the figures as tiles (orders, units, average orders per packing day; days packed until [D-UI-28](#d-ui-28--items-in-columns-one-row-a-variation-or-one-row-an-item)), the orders per day as a chart or a
 table whose dates open the Day screen, the accounts and couriers side by side with their parts of the
 orders, the units per item and the order contents; **Save to PDF** saves it where the owner chooses, as the
 other summaries. The [Summary](../ui/summary.md) screen of a batch or a date takes the same figures in place

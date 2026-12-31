@@ -46,7 +46,7 @@ const shown = {
       },
       { kind: "counts", heading: "Accounts", right: null, rows: [row("Toko Alfa", 20, 30), row("Toko Beta", 10, 15)] },
       { kind: "counts", heading: "Couriers", right: null, rows: [row("J&T", 30)] },
-      { kind: "picks", heading: "Items (units packed)", rows: [{ units: 45, name: "Sepatu", variant: "" }] },
+      { kind: "picks", heading: "Items", rows: [{ units: 45, name: "Sepatu", variant: "" }] },
     ],
   },
   from: "2026-12-01",
@@ -76,7 +76,7 @@ test("the page shows the span, the figures, the counts and the orders per day", 
   assert.ok(screen.getByRole("heading", { name: "Tue, 1 Dec – Mon, 7 Dec 2026" }));
   const orders = within(screen.getByRole("group", { name: "Orders" }));
   assert.ok(orders.getByText("30") && orders.getByText("in 4 batches"));
-  assert.ok(within(screen.getByRole("group", { name: "Orders a day" })).getByText("most 20 on Mon, 7 Dec"));
+  assert.ok(within(screen.getByRole("group", { name: "Average orders per packing day" })).getByText("Highest: 20 on Mon, 7 Dec"));
 
   const alfa = screen.getByText("Toko Alfa", { selector: "td" }).closest("tr");
   assert.deepEqual(
@@ -98,6 +98,33 @@ test("the page shows the span, the figures, the counts and the orders per day", 
     range: null,
     account: null,
   });
+});
+
+test("Save to PDF greyed says why: the dates being read, not read, or without an order", async () => {
+  const answers = [];
+  useBackend({
+    range_summary_view: () => new Promise((resolve) => answers.push(resolve)),
+    range_summary_close: () => undefined,
+  });
+  render(RangeSummaryScreen, { today: "2026-12-07", writing: false, waitFor: (_text, job) => job(), onOpenDate: () => {} });
+  await tick();
+  const save = screen.getByRole("button", { name: texts.summary.save });
+  const said = () => [save.disabled, save.title];
+  const answer = async (view) => {
+    answers.pop()(view);
+    await tick();
+    await tick();
+  };
+  assert.deepEqual(said(), [true, words.saveWaits.reading]);
+  await answer(null);
+  assert.ok(screen.getByText(words.cancelled));
+  assert.deepEqual(said(), [true, words.saveWaits.unread]);
+  await fireEvent.click(screen.getByRole("radio", { name: words.presets.week }));
+  await answer({ ...shown, view: { ...shown.view, parts: [] } });
+  assert.deepEqual(said(), [true, words.saveWaits.none]);
+  await fireEvent.click(screen.getByRole("radio", { name: words.presets.all }));
+  await answer(shown);
+  assert.deepEqual(said(), [false, ""]);
 });
 
 test("the chart draws a column for each date with orders, the busiest one numbered", async () => {

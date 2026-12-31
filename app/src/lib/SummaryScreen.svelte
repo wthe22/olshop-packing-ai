@@ -99,7 +99,7 @@
       {/if}
       <span class="grow"></span>
       {#if saved}<span class="saved">{saved}</span>{/if}
-      <button title={words.saveTitle} disabled={writing || !view} onclick={save}>{words.save}</button>
+      <button disabled={writing || !view} onclick={save}>{words.save}</button>
       <button onclick={onBack}>{words.back}</button>
     </div>
   </div>

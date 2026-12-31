@@ -12,33 +12,33 @@ const { texts } = await import("../src/texts.ts");
 
 const plain = (figures) => figures.map(({ label, value, note }) => [label, value, note]);
 
-test("a batch's and a date's figures: orders, units an order and group PDFs", () => {
+test("a batch's and a date's figures: orders, units per order and group PDFs", () => {
   assert.deepEqual(plain(batchFigures({ orders: 129, units: 141, batches: 1, groups: 2 })), [
     ["Orders", "129", null],
-    ["Units", "141", "1.1 units an order"],
+    ["Units", "141", "1.1 units per order"],
     ["Group PDFs", "2", null],
   ]);
   assert.deepEqual(plain(dayFigures({ orders: 1284, units: 2071, batches: 3, groups: 5 })), [
     ["Orders", "1,284", "in 3 batches"],
-    ["Units", "2,071", "1.6 units an order"],
+    ["Units", "2,071", "1.6 units per order"],
     ["Group PDFs", "5", null],
   ]);
 });
 
-test("the figures of several dates: orders, units and the orders a day with the busiest date", () => {
+test("the figures of several dates: orders, units and the average per day with the busiest date", () => {
   const days = [
     { date: "2026-12-01", orders: 10, units: 15, batches: 2 },
     { date: "2026-12-07", orders: 20, units: 30, batches: 2 },
   ];
   assert.deepEqual(plain(rangeFigures({ orders: 30, units: 45, batches: 4, groups: 0 }, days)), [
     ["Orders", "30", "in 4 batches"],
-    ["Units", "45", "1.5 units an order"],
-    ["Orders a day", "15", "most 20 on Mon, 7 Dec"],
+    ["Units", "45", "1.5 units per order"],
+    ["Average orders per packing day", "15", "Highest: 20 on Mon, 7 Dec"],
   ]);
   assert.deepEqual(plain(rangeFigures({ orders: 0, units: 0, batches: 0, groups: 0 }, [])), [
     ["Orders", "0", "in 0 batches"],
     ["Units", "0", null],
-    ["Orders a day", "0", null],
+    ["Average orders per packing day", "0", null],
   ]);
   const words = texts.summary;
   assert.deepEqual([0, 0.001, 0.42, 1].map(words.share), ["0%", "<1%", "42%", "100%"]);

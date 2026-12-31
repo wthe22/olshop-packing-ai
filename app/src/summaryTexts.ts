@@ -10,14 +10,15 @@ export const summaryTexts = {
   allAccounts: "All accounts",
   account: "Account",
   save: "Save to PDF",
-  saveTitle: "Save this summary as a PDF where you choose, sorted as shown",
-  saving: "Saving the summary",
+  saving: "Saving the PDF",
   saved: (file: string) => `Saved ${file}`,
   // The name the save dialog offers: `2026-10-07 Batch 2 Summary - Toko Alfa.pdf`.
   fileName: (day: string, batch: number | null, account: string | null) =>
     `${day} ${batch === null ? "Day" : `Batch ${batch}`} Summary${account === null ? "" : ` - ${account}`}.pdf`,
   back: "Back",
   loading: "Reading the summary",
+  // A head's tooltip: `sort` where the head names what it sorts by, `sortBy` where it does not.
+  sort: "Sort",
   sortBy: (column: string) => `Sort by ${column.toLowerCase()}`,
   columns: {
     file: "File",
@@ -52,10 +53,11 @@ export const summaryTexts = {
     orders: "Orders",
     units: "Units",
     groups: "Group PDFs",
-    perDay: "Orders a day",
+    // Over the dates with an order.
+    perDay: "Average orders per packing day",
     inBatches: (n: number) => `in ${count(n, "batch", "batches")}`,
-    perOrder: (units: string) => `${units} units an order`,
-    busiest: (orders: string, day: string) => `most ${orders} on ${formatShortDay(day)}`,
+    perOrder: (units: string) => `${units} units per order`,
+    busiest: (orders: string, day: string) => `Highest: ${orders} on ${formatShortDay(day)}`,
   },
   // A name's part of the orders beside its bar: `42%`, `<1%` for a part too small to show.
   share: (part: number) => (part > 0 && part < 0.005 ? "<1%" : `${Math.round(part * 100)}%`),

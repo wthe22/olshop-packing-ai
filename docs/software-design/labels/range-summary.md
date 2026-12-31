@@ -18,7 +18,7 @@ Stats · All accounts · 2026-12-01 to 2026-12-07                               
   Toko Alfa                                                   860 orders        1,390 units
 ▓ Couriers                                                                                    ▓
   J&T Express                                                 912 orders
-  (from a new page:) ▓ Items (units packed) ▓ …   (from another new page:) ▓ Order contents ▓ …
+  (from a new page:) ▓ Items ▓ …   (from another new page:) ▓ Order contents ▓ …
 ```
 
 - Header `Stats · <All accounts | account> · <first> to <last>`, then its orders, units and batches, not

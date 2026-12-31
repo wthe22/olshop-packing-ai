@@ -13,9 +13,9 @@ mode and on dates with all PDFs deleted. **Save to PDF** saves it as shown where
 │ │ [Last 7 days│Last 30 days│This month│Last month│All dates│Custom]  [All accounts ▾]  [Save to PDF] │ │
 │ └────────────────────────────────────────────────────────────────────────────────────────────────────┘ │
 │ Tue, 1 Dec – Mon, 7 Dec 2026                                                                           │
-│ ┌ ORDERS ───────────────────────┐ ┌ UNITS ────────────────────────┐ ┌ ORDERS A DAY ──────────────────┐ │
+│ ┌ ORDERS ───────────────────────┐ ┌ UNITS ────────────────────────┐ ┌ AVERAGE ORDERS PER PACKING DAY ┐ │
 │ │ 1,284                         │ │ 2,071                         │ │ 214                            │ │
-│ │ in 9 batches                  │ │ 1.6 units an order            │ │ most 301 on Mon, 7 Dec         │ │
+│ │ in 9 batches                  │ │ 1.6 units per order           │ │ Highest: 301 on Mon, 7 Dec     │ │
 │ └───────────────────────────────┘ └───────────────────────────────┘ └────────────────────────────────┘ │
 │ ▓ Orders per day                                                                       [Chart│Table] ▓ │
 │    300 ┤                                                    301                                        │
@@ -26,7 +26,7 @@ mode and on dates with all PDFs deleted. **Save to PDF** saves it as shown where
 │ ▓ Accounts                                   ▓ ▓ Couriers                                   ▓          │
 │   Toko Alfa  ███████░░░  67%  860 orders  1,390 units   J&T Express  ███████░░░  71%  912 orders       │
 │   Toko Beta  ███░░░░░░░  33%  424 orders    681 units   SPX          ███░░░░░░░  29%  372 orders       │
-│ ▓ Items (units packed)                                                              [Variants│Items] ▓ │
+│ ▓ Items                                                                             [Variants│Items] ▓ │
 │   ITEM                                      VARIANT              SKU                    UNITS ▼        │
 │   Sepatu Standar Samping Motor              honda                SELL-SEP-01     39.6%      820        │
 │   Sepatu Standar Samping Motor              yamaha               SELL-SEP-02     19.8%      410        │
@@ -51,20 +51,20 @@ mode and on dates with all PDFs deleted. **Save to PDF** saves it as shown where
   save reads no date again; closing the page drops it.
 - **The title** is the span read: *Tue, 1 Dec – Mon, 7 Dec 2026*. A span without a saved order says *No
   saved orders on these dates.*
-- **The figures**: the orders and the batches that hold them, the units and the units an order, and the
-  orders on a date with an order with the busiest date. The dates packed are not a figure: the owner knows
-  them without a summary ([D-UI-28](../decisions/ui-screens.md)).
+- **The figures**: the orders and the batches that hold them, the units and the units per order, and the
+  average orders per packing day, a date with an order, with the busiest date. The dates packed are not a
+  figure: the owner knows them without a summary ([D-UI-28](../decisions/ui-screens.md)).
 - **Orders per day** is a chart, or a table under **Table**. The chart has a column for every date of the
   span, on one axis in round steps, the busiest column's number above it and the dates under every few
   columns; when the dates are too many for the width a column holds a week, from its Monday, or a month, and
-  the card's head says so (*a column a week*). Hovering a column names its dates and counts; a click on a
+  the card's head says so (*each column is a week's total*). Hovering a column names its dates and counts; a click on a
   date's column opens that date on the Day screen. The table lists the dates with an order, oldest first,
   under *Date*, *Batches*, *Orders*, *Units*; a date opens it. A long table is drawn 100 rows at a time as
   it is scrolled.
 - **Accounts** (all accounts only) and **Couriers** stand side by side, stacked on a narrow window: each
   name with its part of the orders as a bar and a percentage, then its orders (and an account's units). The
   couriers' orders unnamed by any clue are *Unknown*, last.
-- **Items (units packed)**: the units per item, the most packed first, in the columns and the two views of
+- **Items**: the units per item, the most packed first, in the columns and the two views of
   the [Summary](summary.md) screen's picks; **Order contents**: each content with its number (1 is the most
   ordered), its items as Search's, with their SKUs, and its orders. The units and the orders both end their
   rows, one under the other, and the two tables' SKUs stand in line. Their heads sort them as on the Summary screen.
@@ -76,3 +76,5 @@ mode and on dates with all PDFs deleted. **Save to PDF** saves it as shown where
 - **Save to PDF** asks where to save, offering `{first} to {last} Stats.pdf` or
   `{first} to {last} Stats - {account}.pdf`, and saves the figures shown there, sorted as shown; the line
   *Saved {file}* shows beside the button until the summary shown changes. Closing the dialog saves nothing.
+  Greyed, its tooltip says why: *Wait until the dates are read*, *The dates have not been read. Choose them
+  again* (the reading was cancelled or failed) or *No saved orders on these dates*.

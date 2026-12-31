@@ -78,13 +78,13 @@
     <thead>
       <tr>
         <th class="name">
-          <SortHead label={words.columns.item} key="item" {sort} title={words.sortBy(words.columns.item)} {onSort} />
+          <SortHead label={words.columns.item} key="item" {sort} title={words.sort} {onSort} />
         </th>
         <th>{words.columns.variant}</th>
         <th class="code">{words.columns.sku}</th>
         {#if shares}<th class="share"></th>{/if}
         <th class="num units">
-          <SortHead label={words.columns.units} key="units" {sort} title={words.sortBy(words.columns.units)} {onSort} />
+          <SortHead label={words.columns.units} key="units" {sort} title={words.sort} {onSort} />
         </th>
       </tr>
     </thead>

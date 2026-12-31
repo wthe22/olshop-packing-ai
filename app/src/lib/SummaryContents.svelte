@@ -36,7 +36,7 @@
 </script>
 
 {#snippet head(key: ContentKey, label: string)}
-  {#if sort}<SortHead {label} {key} {sort} title={words.sortBy(label)} {onSort} />{:else}{label}{/if}
+  {#if sort}<SortHead {label} {key} {sort} title={words.sort} {onSort} />{:else}{label}{/if}
 {/snippet}
 
 <SummaryCard {heading} {right}>

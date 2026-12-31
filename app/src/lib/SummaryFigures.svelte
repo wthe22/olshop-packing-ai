@@ -11,7 +11,7 @@
     <div class="figure" role="group" aria-label={figure.label}>
       <span class="label">{figure.label}</span>
       <span class="value">{figure.value}</span>
-      {#if figure.note}<span class="note" title={figure.note}>{figure.note}</span>{/if}
+      {#if figure.note}<span class="note">{figure.note}</span>{/if}
     </div>
   {/each}
 </div>

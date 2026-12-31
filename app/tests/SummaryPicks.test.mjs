@@ -48,7 +48,7 @@ test("the items as groups: units over the variations, sorted by name as they com
 
 test("one row a variation: each row names its item, the variation in a column of its own", async () => {
   const sorted = [];
-  render(SummaryPicks, { heading: "Items (units packed)", rows: picks, sort: byItem, onSort: (key) => sorted.push(key) });
+  render(SummaryPicks, { heading: "Items", rows: picks, sort: byItem, onSort: (key) => sorted.push(key) });
   const heads = screen.getAllByRole("columnheader").map((head) => head.textContent.trim());
   assert.deepEqual(heads, [words.columns.item, words.columns.variant, words.columns.sku, words.columns.units]);
   assert.deepEqual(cells().slice(1), [

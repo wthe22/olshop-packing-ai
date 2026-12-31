@@ -57,7 +57,8 @@ returns. It changes nothing.
   month**, **All dates** or **Custom** (pick the first and last date). The list beside them shows **All
   accounts** or one account's orders alone. The dates are read one at a time with a bar; **Cancel** keeps
   what was shown before.
-- At the top: the orders, the units and the orders a day, with the busiest date.
+- At the top: the orders, the units and the average orders per packing day (a date without orders is not
+  counted), with the busiest date.
 - **Orders per day** is a chart: point at a column to see its date and counts, click it to open that date.
   **Table** shows the same as rows; a date opens it. Over many months a column holds a week or a month.
 - Then the accounts and the couriers with their share of the orders, the units packed per item (click a

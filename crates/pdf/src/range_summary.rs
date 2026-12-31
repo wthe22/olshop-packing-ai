@@ -161,7 +161,7 @@ impl RangeTally {
             courier_tally_rows(&self.couriers, facts.names.couriers),
         ))])
         .chain(Part::picks(
-            "Items (units packed)",
+            "Items",
             pick_lines(self.picks, facts.names.separators),
         ))
         .chain(contents_part(content_rows(

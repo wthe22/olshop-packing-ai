@@ -101,7 +101,7 @@ fn the_dates_are_counted_one_by_one_and_summed_over_the_range() {
     let Part::Picks { heading, rows } = &view.parts[3] else {
         panic!("then the items");
     };
-    assert_eq!(heading, "Items (units packed)");
+    assert_eq!(heading, "Items");
     assert_eq!(
         rows[1],
         Pick {
@@ -174,7 +174,7 @@ fn the_pdf_lists_the_dates_then_the_items_then_the_order_contents_from_new_pages
     ] {
         assert!(texts[0].contains(shown), "{shown}: {}", texts[0]);
     }
-    assert!(texts[1].contains("Items (units packed)"), "{}", texts[1]);
+    assert!(texts[1].contains("Items"), "{}", texts[1]);
     assert!(texts[2].contains("Order contents"), "{}", texts[2]);
     // Each item's share of the 12 units, each content's of the 9 orders, beside its count.
     assert_eq!(texts[1].matches("50.0%").count(), 2, "{}", texts[1]);

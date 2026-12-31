@@ -48,6 +48,12 @@
 
   const days = $derived(summary.shown?.view.parts.find((part) => part.kind === "days")?.rows ?? []);
   const empty = $derived(summary.shown !== null && summary.shown.view.parts.length === 0);
+  // Why the summary cannot be saved now; a PDF being saved says so in a dialog of its own.
+  const saveWaits = $derived.by(() => {
+    if (summary.reading) return words.saveWaits.reading;
+    if (!summary.shown) return words.saveWaits.unread;
+    return empty ? words.saveWaits.none : undefined;
+  });
 </script>
 
 {#snippet dateBox(end: "from" | "to", label: string)}
@@ -92,10 +98,8 @@
     {/if}
     <div class="end">
       {#if summary.saved}<span class="saved">{summary.saved}</span>{/if}
-      <button
-        title={words.saveTitle}
-        disabled={writing || summary.reading || !summary.shown || empty}
-        onclick={summary.save}>{texts.summary.save}</button
+      <button title={saveWaits} disabled={writing || saveWaits !== undefined} onclick={summary.save}
+        >{texts.summary.save}</button
       >
     </div>
   </div>

@@ -13,7 +13,7 @@ of a date. Its tables sort, and **Save to PDF** saves it as shown where the owne
 │  Summary · Batch 2   [All accounts ▾]     Saved 2026-10-07 …pdf   [Save to PDF] [Back] │
 │  ┌ ORDERS ──────┐ ┌ UNITS ───────────────┐ ┌ GROUP PDFS ──┐                            │
 │  │ 129          │ │ 141                  │ │ 2            │                            │
-│  │              │ │ 1.1 units an order   │ │              │                            │
+│  │              │ │ 1.1 units per order  │ │              │                            │
 │  └──────────────┘ └──────────────────────┘ └──────────────┘                            │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │  ▓ Inputs                                                                            ▓ │
@@ -40,7 +40,7 @@ of a date. Its tables sort, and **Save to PDF** saves it as shown where the owne
   account's orders only, as its summary PDF does ([summary PDF › One account](../labels/summary-pdf.md#one-account)).
   It is not shown when there is one account.
 - **The figures** stand on top as tiles, as on the [Stats page](range-summary.md) ([D-UI-27](../decisions/ui-screens.md)):
-  the orders (on a date's, in how many batches), the units and the units an order, the group PDFs.
+  the orders (on a date's, in how many batches), the units and the units per order, the group PDFs.
 - **The parts** are those of the PDF, one under the other, each a card under its shaded head: the facts,
   each group with its order contents, the picks; for a date, the batches as their Day cards show them, the
   couriers, the inputs, the day's picks and order contents. **Accounts** and **Couriers** stand side by side
