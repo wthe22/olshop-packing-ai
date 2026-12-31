@@ -324,8 +324,10 @@ from the top. The missing PDF of a row and its muted buttons are as before this 
   not in the list. After the last one the page stays. The chip of the page shown is marked.
 - Dropped: a printer for *Sent* (it looks like an action, not a status), then a clock and four other signs; a ring
   before the code (it read as a button); the pages in the card's head.
-- Accepted at look 11. Looks 12 to 15 wait for the owner's yes, with one question: whether
-  **Print** shows the first page of the list.
+- Once nothing is left to print, the last button is **Mark as printed**, or **Unmark** on a PDF that is ticked: the Day
+  screen's **Printed** tick. It stands alone; the count is **Print**'s.
+- **Print** leaves the page shown where it is: going to the first page of the list by itself "might be intrusive".
+- Accepted at look 11. Looks 12 to 16 wait for the owner's yes.
 
 The owner's words (2026-12-24): *"i want to build reprint feature, v0.12. different from past implementation. the
 reprint feature will be made specially for printing errors. e.g. pdf have 35 pages, then this annoying printer
@@ -534,6 +536,25 @@ highlight the chip if its on that page"*.
   asked for it at look 12.
 - The agent's: the colours of the PDF picked at the left, with a thin edge, as a chip is small among blue ones; the chip
   keeps its size, so none moves.
+
+Look 16 (2026-12-31), on the pictures of look 15: *"when the list is empty, the final button should just be mark as
+printed / unmark"*, and, to the question whether **Print** goes back to the first page of the list: *"no need to auto
+move page. it might be intrusive in some case"*.
+
+- Cause: the flow. The round ended with a dead **Print**, and the tick that closes it stood on another screen. Before,
+  the owner's words were that nothing is recorded here; that was for the list and for the preview, which cannot say
+  what came out, and both still hold: only the owner's press sets the tick.
+- The owner's: the button, its two words, and no page moved by **Print**.
+- The agent's: **Mark as printed** in the accent colour, as the last step, and **Unmark** plain; **Print** as soon as
+  something is typed; off on a past date that is read only, as the tick is; a double click counts once; the page stays
+  open.
+- The reviewers': *No pages* went, as beside this button it read as if no page would be marked; room for four rows of
+  chips, as **Print** stood lower with eight chips (ui-reviewer, FIX, applied). The tooltip of the grey button says to
+  close Reprint first (text-reviewer, FIX, then SHOW).
+- Passed on by the reviewer, not drawn: *Unmark* does not say what is unmarked; two buttons say **Add**; a long name
+  nearly touches its count of pages; the list's heads scroll away with the first batch.
+- Found while built: since v0.13.0-alpha.1 a tick on the Day screen left *Sent* on its row, and *Sent*'s ✕ seemed to do
+  nothing, until the date was opened again. Fixed for both screens.
 
 ## A past day, told from today
 

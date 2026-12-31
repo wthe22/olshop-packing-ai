@@ -6,7 +6,6 @@
 import * as dayData from "./api/day";
 import type { Shell } from "./shell.svelte";
 import { printPdf } from "./printPdf";
-import { togglePrinted } from "./printed";
 import { confirmBox } from "./confirm.svelte";
 import { access } from "./readOnly.svelte";
 import { texts } from "../texts";
@@ -58,27 +57,48 @@ export class DayOutputs {
   // The *Sent* mark's ✕: the print was cancelled or failed.
   unsend = async (row: dayData.BatchView, pdf: dayData.GroupPdfView) => {
     this.shell.error = null;
+    const { day } = this.shell;
     try {
-      this.shell.showAfterSave(await dayData.setSent(this.shell.day, row.batch, pdf.group, false));
-      pdf.sent = null;
+      this.shell.showAfterSave(await dayData.setSent(day, row.batch, pdf.group, false));
+      this.showMark(day, row.batch, pdf.group, { sent: null });
     } catch (e) {
       this.shell.error = String(e);
     }
   };
 
-  // The **Printed** tick of one group PDF: write it and update the batch's rows in place, without
-  // reloading the whole overview. The tick rule is the pure [`togglePrinted`].
+  // The **Printed** tick of one group PDF.
   setPrinted = async (row: dayData.BatchView, pdf: dayData.GroupPdfView, printed: boolean) => {
     this.shell.error = null;
     try {
-      this.shell.showAfterSave(await dayData.setPrinted(this.shell.day, row.batch, pdf.group, printed));
-      const ticked = row.pdfs.filter((item) => item.printed).map((item) => item.group);
-      const groups = togglePrinted(ticked, pdf.group, printed);
-      for (const item of row.pdfs) item.printed = groups.includes(item.group);
+      await this.markPrinted(row.batch, pdf.group, printed);
     } catch (e) {
       this.shell.error = String(e);
     }
   };
+
+  // The tick written, for the Reprint screen too, which says itself why it could not be.
+  markPrinted = async (batch: number, group: string, printed: boolean) => {
+    const { day } = this.shell;
+    this.shell.showAfterSave(await dayData.setPrinted(day, batch, group, printed));
+    this.showMark(day, batch, group, { printed });
+  };
+
+  // A mark as it was written, shown without reading the date again: in a new overview, as the screens do not
+  // see a change inside the one they have.
+  private showMark(
+    day: string,
+    batch: number,
+    group: string,
+    mark: Partial<Pick<dayData.GroupPdfView, "sent" | "printed">>,
+  ) {
+    const { overview } = this.shell;
+    if (overview?.day !== day) return;
+    const marked = (pdf: dayData.GroupPdfView) => (pdf.group === group ? { ...pdf, ...mark } : pdf);
+    const batches = overview.batches.map((row) =>
+      row.batch === batch ? { ...row, pdfs: row.pdfs.map(marked) } : row,
+    );
+    this.shell.overview = { ...overview, batches };
+  }
 
   // *Revert* the newest batch: confirm, then revert it, its PDFs saved into a folder the owner picks
   // (closing the picker reverts nothing) or discarded. Saved, the green line names their folder.

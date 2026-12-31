@@ -97,13 +97,17 @@ came out right, and presses **Print** again for the rest, until nothing is left.
 - The **×** on a chip takes the whole chip off: those pages printed properly.
 - The preview does not say what came out of the printer, so only the owner takes pages off. The next page, or the next
   chip, comes under the pointer, so the second press of a double click on either **×** takes nothing off.
-- The foot counts what **Print** prints, the box's pages too, *6 pages*, and at the end *No pages*.
+- The foot counts what **Print** prints, the box's pages too, *6 pages*.
+- **Mark as printed** stands in place of **Print** while the list and the box are empty, so also right after a PDF is
+  picked: it sets the [**Printed** tick](day.md) of the PDF, whose ✓ the list shows at once, and the page stays open for
+  the next PDF. On a PDF that is ticked the button is **Unmark**, which takes the tick off. The second press of a double
+  click does nothing. On a past date whose [**Read only**](day.md) is on it is off, as the tick is there. A tick that
+  could not be written stays as it was, and why stands under the box.
 - **Leaving**, by the page's **×**, `Esc`, a click beside it or another PDF of the list, asks while a page is
   left, the box's pages too: "Discard the pages to reprint?" — "6 pages of 2-A have not been reprinted yet. The list
   will be lost." [Discard] [Cancel].
-- **Nothing is kept.** The list is gone when the page closes, no file of the date is written, and neither the
-  *Sent* mark nor the **Printed** tick changes: the owner ticks **Printed** on the Day screen once the group is
-  done.
+- **Nothing of the list is kept.** It is gone when the page closes, and printing from it changes neither the *Sent*
+  mark nor the **Printed** tick: only the owner's press on **Mark as printed** or **Unmark** does.
 - **The button** stands in the Day screen's bar, as printing errors are rare and a row's room is for daily use.
   It is off while no group PDF of the date can be printed, and is not there where **Print** is not: in
   read-only mode, on a date made read only, and on a date with all PDFs deleted. On a past date whose

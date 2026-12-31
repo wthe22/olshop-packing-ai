@@ -15,7 +15,8 @@ with `<n>` errors ▸* where they apply. **Open** shows a file in the app's PDF 
 
 **Reprint** prints the pages the printer skipped or spoiled again: the owner names them by their place in a
 group PDF, or finds them there by an Order ID or a tracking ID, the app copies them into one PDF in memory, checks it and opens the print preview, as often as it
-takes ([Reprint](../ui/reprint.md)). It writes nothing: neither mark changes.
+takes ([Reprint](../ui/reprint.md)). A print there changes neither mark; once no page is left, its last button sets or
+clears the same printed tick.
 
 **Keeps:** I5, I8.
 

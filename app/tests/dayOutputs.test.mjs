@@ -8,6 +8,7 @@ import { test } from "vitest";
 import assert from "node:assert/strict";
 
 import { useBackend } from "./backend.mjs";
+import { batchView, dayOverview, groupPdf } from "./fixtures.ts";
 import { Shell, backend } from "./shellKit.mjs";
 import { texts } from "../src/texts.ts";
 import { access } from "../src/lib/readOnly.svelte.ts";
@@ -68,17 +69,21 @@ test("an output not kept is told and not printed; a failed preview marks nothing
 });
 
 test("the Sent mark's ✕ takes it back in place; a failed write is shown and keeps it", async () => {
-  const { shell, sent } = printing();
-  const pdf = { group: "A", file: "1-A Sepatu x2.pdf", sent: "09:14", printed: false };
-  const row = { batch: 1, pdfs: [pdf] };
-  await shell.outputs.unsend(row, pdf);
-  assert.equal(pdf.sent, null);
-  assert.deepEqual(sent(), [{ day: "2026-10-07", batch: 1, group: "A", sent: false }]);
+  const row = (batch) => batchView(batch, { pdfs: [groupPdf("A", { sent: "09:14" }), groupPdf("B", { sent: "09:15" })] });
+  const shown = dayOverview([row(2), row(1)], { day: "2026-10-07" });
+  const times = (shell) => shell.overview.batches.map(({ pdfs }) => pdfs.map((pdf) => pdf.sent));
+  const unsend = async ({ shell }) => {
+    shell.overview = shown;
+    await shell.outputs.unsend(shown.batches[1], shown.batches[1].pdfs[0]);
+  };
+  const taken = printing();
+  await unsend(taken);
+  assert.deepEqual(times(taken.shell), [["09:14", "09:15"], [null, "09:15"]], "no other PDF's, nor another batch's");
+  assert.deepEqual(taken.sent(), [{ day: "2026-10-07", batch: 1, group: "A", sent: false }]);
 
   const failing = printing("set_sent");
-  const kept = { ...pdf, sent: "09:14" };
-  await failing.shell.outputs.unsend({ batch: 1, pdfs: [kept] }, kept);
-  assert.equal(kept.sent, "09:14");
+  await unsend(failing);
+  assert.equal(failing.shell.overview, shown);
   assert.equal(failing.shell.error, "the batch is gone");
 });
 

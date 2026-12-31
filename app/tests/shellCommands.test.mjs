@@ -7,6 +7,7 @@ import { test, vi } from "vitest";
 import assert from "node:assert/strict";
 
 import { useBackend } from "./backend.mjs";
+import { dayOverview } from "./fixtures.ts";
 import { Shell, backend, overview, read } from "./shellKit.mjs";
 import { answerQuestions } from "./answers.mjs";
 import { texts } from "../src/texts.ts";
@@ -117,10 +118,13 @@ test("the file and printed commands reach the back end", async () => {
     { group: "B", name: "Spion", file: "2-B Spion x2.pdf", orders: 2, contents: 1, printed: true, problem: "missing" },
   ];
   const row = { batch: 2, time: "09:00", sort_rule: "default", files: 2, orders: 4, left_out: [], left_out_pages: [], inputs_missing: [], inputs_changed: [], pdfs, summary: "2 summary.pdf", warnings: [], errors: [], folder: "C:/Data/Toko Contoh/2026-10-07/output" };
+  const show = () => (shell.overview = dayOverview([row], { day: "2026-10-07" }));
+  const ticks = () => shell.overview.batches[0].pdfs.map((pdf) => pdf.printed);
+  show();
   await shell.outputs.setPrinted(row, pdfs[0], true);
-  assert.deepEqual(pdfs.map((pdf) => pdf.printed), [true, true], "the tick is set");
+  assert.deepEqual(ticks(), [true, true], "the tick is set");
   await shell.outputs.setPrinted(row, pdfs[1], false);
-  assert.deepEqual(pdfs.map((pdf) => pdf.printed), [true, false], "and cleared");
+  assert.deepEqual(ticks(), [true, false], "and cleared");
   assert.deepEqual(calls.filter((call) => call.command === "set_printed").map((call) => call.args), [
     { day: "2026-10-07", batch: 2, group: "A", printed: true },
     { day: "2026-10-07", batch: 2, group: "B", printed: false },
@@ -169,8 +173,9 @@ test("the file and printed commands reach the back end", async () => {
   // What failed after a change was saved is shown, the change kept.
   fail = "";
   late = ["pages.csv is open in another program"];
+  show();
   await shell.outputs.setPrinted(row, pdfs[0], true);
-  assert.deepEqual([pdfs[0].printed, shell.error], [true, late[0]]);
+  assert.deepEqual([ticks()[0], shell.error], [true, late[0]]);
   shell.error = null;
   await shell.outputs.revert(row);
   assert.equal(shell.error, late[0]);

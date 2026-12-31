@@ -1,6 +1,6 @@
 // The Reprint screen's state (ui/reprint.md): the group PDF picked, the page of it shown, the pages to
-// reprint, and **Print**. The list lives only while the screen is open: nothing is kept, and neither *Sent* nor the
-// **Printed** tick changes.
+// reprint, **Print**, and once none is left the Day screen's **Printed** tick. The list lives only while the screen
+// is open: nothing of it is kept.
 
 import * as dayData from "./api/day";
 import { confirmBox } from "./confirm.svelte";
@@ -48,7 +48,7 @@ export class ReprintState {
   private batches = $derived.by(() =>
     (this.shell.overview?.batches ?? []).map((batch) => ({
       batch: batch.batch,
-      pdfs: printable(batch, access.pastLocked(this.shell.day, this.shell.today)),
+      pdfs: printable(batch, this.isLocked),
     })),
   );
 
@@ -78,7 +78,7 @@ export class ReprintState {
   pdf = $derived.by(() => {
     for (const { batch, pdfs } of this.batches) {
       const pdf = pdfs.find(({ file }) => file === this.file);
-      if (pdf) return { file: pdf.file, name: pdf.name, pages: pdf.pages, code: `${batch}-${pdf.group}` };
+      if (pdf) return { ...pdf, batch, code: `${batch}-${pdf.group}` };
     }
     return null;
   });
@@ -87,8 +87,10 @@ export class ReprintState {
   private all = $derived.by(() => withTyped(this.typed, this.pdf?.pages ?? 0, this.ranges));
   // How many pages **Print** prints.
   left = $derived.by(() => pagesOf(typeof this.all === "string" ? this.ranges : this.all).length);
-  // Nothing to print, or a file being written.
-  off = $derived.by(() => (this.left === 0 && this.typed.trim() === "") || this.shell.writing);
+  // Nothing to print, and nothing typed: the PDF may be marked as printed.
+  isEmpty = $derived.by(() => this.left === 0 && this.typed.trim() === "");
+  // A past date that is read only: the tick is not changed.
+  isLocked = $derived.by(() => access.pastLocked(this.shell.day, this.shell.today));
 
   // Whether the list may go, with what is still in the box: it is empty, or the owner discards it.
   private leave = async () =>
@@ -150,8 +152,8 @@ export class ReprintState {
     this.why = null;
   };
 
-  // The × beside the arrows: the page shown printed properly, and the next one of the list is shown. After the last one the
-  // page stays, so a page already looked at is never the next to be deleted.
+  // The × beside the arrows: the page shown printed properly, and the next one of the list is shown. After the last
+  // one the page stays, so a page already looked at is never the next to be deleted.
   removeShown = () => {
     const { after } = this;
     this.ranges = withoutPage(this.ranges, this.finder.page);
@@ -168,6 +170,18 @@ export class ReprintState {
     await this.wait(words.preparing, async () => {
       if (await this.ready(file)) await outputs.preview(await dayData.reprintPdf(day, file, pagesOf(this.ranges)));
     });
+  };
+
+  // **Mark as printed** and **Unmark**: the Day screen's **Printed** tick of the PDF picked.
+  mark = async () => {
+    if (this.pdf === null) return;
+    const { batch, group, printed } = this.pdf;
+    this.why = null;
+    try {
+      await this.shell.outputs.markPrinted(batch, group, !printed);
+    } catch (e) {
+      this.why = String(e);
+    }
   };
 
   // Run `job` under the shell's dialog; why it failed is said on this screen, which covers the shell's.

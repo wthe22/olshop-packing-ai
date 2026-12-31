@@ -54,8 +54,12 @@ export const reprintTexts = {
   next: "Next page in the list",
   deletePage: (n: number) => `Delete page ${n}`,
   notListed: (n: number) => `Page ${n} is not in the list.`,
-  left: (n: number) => (n === 0 ? "No pages" : pageCount(n)),
+  left: pageCount,
   print: "Print",
+  // In place of **Print** once the list is empty: the Day screen's **Printed** tick, and why it is off.
+  mark: "Mark as printed",
+  unmark: "Unmark",
+  locked: "Read only is on: close Reprint to reach its switch at the bottom of the page",
   // The dialog while the pages are made ready.
   preparing: "Preparing the pages",
   // Why nothing typed was added.

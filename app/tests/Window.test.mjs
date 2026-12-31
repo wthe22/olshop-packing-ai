@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 // The whole window with an operation that did not finish (start.md, *A change that did not finish*),
 // pressed through: left by **Open in Read-only**, viewed on its Sort screen, saved again with a finding kept
-// by **Save anyway**; a tampered one discarded on Check data; and an error looked after once.
+// by **Save anyway**; a tampered one discarded on Check data; and an error looked after once. And the marks of a
+// group PDF, drawn again as they are written.
 //
 // Run in `app/`: `npm test`.
 
@@ -10,9 +11,11 @@ import assert from "node:assert/strict";
 import { fireEvent, render, screen } from "@testing-library/svelte";
 
 import { useBackend } from "./backend.mjs";
+import { batchView, dayOverview, groupPdf } from "./fixtures.ts";
 import { backend, read } from "./shellKit.mjs";
 import { confirmBox } from "../src/lib/confirm.svelte.ts";
 import { access } from "../src/lib/readOnly.svelte.ts";
+import { texts } from "../src/texts.ts";
 
 const { default: Page } = await import("../src/routes/+page.svelte");
 
@@ -122,4 +125,27 @@ test("an error is looked after once", async () => {
   await vi.waitFor(() => assert.ok(count(calls, "unfinished_changes") > 0));
   await settle();
   assert.equal(count(calls, "unfinished_changes"), 1);
+});
+
+test("the Printed tick takes Sent off its row at once, and so does Sent's ✕", async () => {
+  const pdfs = [groupPdf("A", { file: "1-A.pdf", sent: "10:42" }), groupPdf("B", { file: "1-B.pdf", sent: "11:42" })];
+  const calls = useBackend(
+    asking({
+      start_info: () => info([]),
+      day_overview: () => dayOverview([batchView(1, { pdfs })], { day: "2026-11-24" }),
+      set_printed: () => [],
+      set_sent: () => [],
+    }),
+  );
+  render(Page);
+  const box = await screen.findByLabelText(texts.day.printedLabel("1-A.pdf"));
+  const sent = () => screen.queryAllByText(/^Sent 1/).map((mark) => mark.textContent.trim());
+  assert.deepEqual(sent(), ["Sent 10:42", "Sent 11:42"]);
+  await fireEvent.click(box);
+  await vi.waitFor(() => assert.deepEqual([box.checked, sent()], [true, ["Sent 11:42"]]));
+  await fireEvent.click(box);
+  await vi.waitFor(() => assert.deepEqual([box.checked, sent()], [false, ["Sent 10:42", "Sent 11:42"]]));
+  await fireEvent.click(screen.getByLabelText(texts.day.unsend("1-B.pdf")));
+  await vi.waitFor(() => assert.deepEqual(sent(), ["Sent 10:42"]));
+  assert.deepEqual([count(calls, "set_printed"), count(calls, "set_sent")], [2, 1]);
 });

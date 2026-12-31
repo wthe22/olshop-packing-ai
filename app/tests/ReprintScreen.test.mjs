@@ -106,8 +106,8 @@ test("the date's PDFs that can be printed are listed by batch, and one is picked
   const titles = screen.getAllByRole("heading", { level: 3 }).map((title) => title.textContent);
   assert.deepEqual(titles, [words.search, words.toReprint]);
   assert.equal(document.activeElement, finder());
-  assert.ok(screen.getByText(words.left(0)));
-  assert.ok(button(words.add).disabled && button(words.print).disabled);
+  assert.ok(button(words.add).disabled);
+  assert.equal(screen.queryByRole("button", { name: words.print }), null, "nothing to print");
 });
 
 test("each PDF of the list says whether it is marked printed, only sent, or neither", () => {
@@ -171,12 +171,54 @@ test("each page or range is a chip; Print prints them all, and again after an ×
   assert.deepEqual(reprints(calls)[1].pages, [9]);
 
   await fireEvent.click(button(words.remove("9")));
-  assert.ok(screen.getByText(words.left(0)));
+  assert.equal(screen.queryByText(/^\d+ pages?$/), null, "no count beside the last button");
   answerQuestions(() => assert.fail("nothing is left to ask about"));
   await fireEvent.click(button(texts.nav.close));
   await waitFor(() => assert.equal(shell.overlay, null));
   const written = calls.filter(({ command }) => command.startsWith("set_"));
-  assert.deepEqual(written, [], "neither Sent nor Printed changes");
+  assert.deepEqual(written, [], "neither Sent nor Printed changes by itself");
+});
+
+test("with the list empty the last button marks the PDF as printed, and takes it back", async () => {
+  let fail = false;
+  const { shell, calls } = opened({
+    set_printed: () => {
+      if (fail) throw "the batch is gone";
+      return [];
+    },
+  });
+  await fireEvent.click(listed("2-A Sepatu"));
+  await add("7");
+  assert.equal(screen.queryByRole("button", { name: words.mark }), null, "a page is left");
+  await fireEvent.click(button(words.remove("7")));
+  await type("9");
+  assert.equal(screen.queryByRole("button", { name: words.mark }), null, "a page typed is printed first");
+  await type("");
+
+  await fireEvent.click(button(words.mark));
+  await waitFor(() => assert.ok(button(words.unmark)));
+  await fireEvent.click(button(words.unmark), { detail: 2 });
+  assert.equal(listed("2-A Sepatu").textContent, "2-A Sepatu 35 ", "the tick in the list");
+  assert.ok(screen.getByRole("img", { name: words.printed }));
+  assert.equal(shell.overview.batches[0].pdfs[0].printed, true, "and on the Day screen");
+
+  fail = true;
+  await fireEvent.click(button(words.unmark));
+  await waitFor(() => assert.equal(screen.getByRole("alert").textContent, "the batch is gone"));
+  assert.ok(button(words.unmark), "still marked");
+  fail = false;
+  await fireEvent.click(button(words.unmark));
+  await waitFor(() => assert.ok(button(words.mark)));
+  assert.equal(screen.queryByRole("alert"), null);
+  const marks = calls.filter(({ command }) => command === "set_printed").map(({ args }) => args);
+  const of = { day: DAY, batch: 2, group: "A" };
+  assert.deepEqual(marks, [true, false, false].map((printed) => ({ ...of, printed })), "a double click marks once");
+});
+
+test("a past date that is read only is not marked, and says why", async () => {
+  opened({}, "2026-10-08", true);
+  await fireEvent.click(listed("2-A Sepatu"));
+  assert.deepEqual([button(words.mark).disabled, button(words.mark).title], [true, words.locked]);
 });
 
 test("what is typed wrong adds nothing and prints nothing; what is still in the box is printed too", async () => {
@@ -401,7 +443,6 @@ test("the list is gone through page by page; its × takes the page shown off and
 
   await fireEvent.click(button("7"));
   for (const page of [7, 9, 30, 32]) await fireEvent.click(button(words.deletePage(page)));
-  assert.ok(screen.getByText(words.left(0)));
   assert.equal(screen.queryByLabelText(words.next), null);
 });
 
