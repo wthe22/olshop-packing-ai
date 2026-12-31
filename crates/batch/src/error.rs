@@ -88,7 +88,7 @@ impl fmt::Display for BatchError {
             }
             BatchError::NotReprinted { file } => write!(
                 f,
-                "The pages copied from {file} did not pass the check. Nothing was printed."
+                "The pages to print did not match {file}. Nothing was printed."
             ),
             BatchError::PageCount { file, saved, now } => write!(
                 f,

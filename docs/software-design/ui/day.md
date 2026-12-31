@@ -54,7 +54,7 @@ The start screen: what has been saved on the open date, for every account, and t
   44 rem, so the web view keeps **Print** on its toolbar; its **Open with default app** sends the
   file to the PC's PDF viewer, and its close or Escape returns to the screen ([D-UI-26](../decisions/ui-screens.md)). A print from either viewer
   marks nothing. Before **Print** or **Open**, an output PDF that is not there any more is written again and
-  checked ([search › A missing output](../app/search.md#a-missing-output)), with the dialog *Writing `<file>`
+  checked ([search › A missing output](../app/search.md#a-missing-output)), with the dialog *Creating `<file>`
   again*. **Open folder** opens the date folder in Explorer.
 - **Reprint**, in the bar, prints again the pages of a group PDF that the printer skipped or spoiled
   ([Reprint](reprint.md)). Its **Mark as done** and **Mark as not done** are the same tick.

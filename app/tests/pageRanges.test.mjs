@@ -15,7 +15,8 @@ const listed = [
 ];
 const read = (typed, before = []) => {
   const ranges = withTyped(typed, 35, before);
-  return typeof ranges === "string" ? ranges : ranges.map(({ first, last }) => words.range(first, last));
+  if (typeof ranges === "function") return ranges(words.notAdded);
+  return ranges.map(({ first, last }) => words.range(first, last));
 };
 
 test("commas, spaces and either dash part the pages, which stand in page order", () => {
@@ -83,8 +84,9 @@ test("one wrong part refuses all of them, and says which", () => {
     ["8-10, 3-8", words.typedTwice(8)],
     ["7, 5-", words.typedTwice(7)],
   ];
-  for (const [typed, why] of cases) assert.equal(read(typed), why, typed);
-  assert.equal(read("12", listed), words.inRange(12, 11, 12), "the range printed in part is named");
-  assert.equal(read("5-8", listed), words.listed(7), "over a page of the list");
-  assert.equal(read("12, 41", listed), words.pastEnd(41, 35), "the fault that matters first");
+  const said = (why) => why(words.notAdded);
+  for (const [typed, why] of cases) assert.equal(read(typed), said(why), typed);
+  assert.equal(read("12", listed), said(words.inRange(12, 11, 12)), "the range printed in part is named");
+  assert.equal(read("5-8", listed), said(words.listed(7)), "over a page of the list");
+  assert.equal(read("12, 41", listed), said(words.pastEnd(41, 35)), "the fault that matters first");
 });

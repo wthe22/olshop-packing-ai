@@ -27,7 +27,7 @@ a review. **Why a look was needed:**
 | [Title bar](#title-bar) | 0.12 | 2 | looks | Look 1, 2026-12-28: too crowded; four screens under **More**; look 2: accepted, built in beta.1 |
 | [Changelog](#changelog) | 0.12 | 2 | words, looks | Look 1, 2026-12-25: too verbose; headlines alone, in alpha.8; look 2, 2026-12-28: each page over its changes, the owner's layout, in beta.1; waits for the owner's look |
 | [A past date, read only](#a-past-date-read-only) | 0.12 | 2 | looks, words | Drawn 2026-12-24 at *"try to design the drawing first"*; look 1, 2026-12-25: the switch at the bottom; look 2: its words, and at the end of the page; built in alpha.6; waits for the owner's try of it |
-| [Reprint](#reprint) | 0.12 | 11 | job, hard data, looks | **Failure (11 looks).** Look 1: the pages of each PDF in its list, in alpha.2; look 2: the page shown as large as the window allows, in alpha.3; look 3: *today* in its title, in alpha.4; looks 4 to 6: the printed mark, the chips, in alpha.9; look 7, 2026-12-28: each name of the list on one line, *"so far it looks good"*; look 8, the same day: a printer for a PDF sent and not ticked, a clearer dash; look 9, the same day: a thin grey clock in the printer's place; look 10, the same day: *"it still feels off"*, six signs side by side: the owner picked the word *Sent*, and heads that start with a capital; look 11, the same day: accepted, built in beta.2 |
+| [Reprint](#reprint) | 0.12 | 19 | job, hard data, looks | **Failure (19 looks).** Looks 12 to 19, 2026-12-31: the list gone through page by page, **Mark as done**, the tooltips, the texts no picture showed, the keys ← and →; for alpha.12, not built. Before: Look 1: the pages of each PDF in its list, in alpha.2; look 2: the page shown as large as the window allows, in alpha.3; look 3: *today* in its title, in alpha.4; looks 4 to 6: the printed mark, the chips, in alpha.9; look 7, 2026-12-28: each name of the list on one line, *"so far it looks good"*; look 8, the same day: a printer for a PDF sent and not ticked, a clearer dash; look 9, the same day: a thin grey clock in the printer's place; look 10, the same day: *"it still feels off"*, six signs side by side: the owner picked the word *Sent*, and heads that start with a capital; look 11, the same day: accepted, built in beta.2 |
 | [The workflow checked for traps](#the-workflow-checked-for-traps) | 0.12 | 0 | | Eight faults fixed in alpha.5, 2026-12-24; waits for the owner's try of it |
 | [A past day, told from today](#a-past-day-told-from-today) | 0.12 | 3 | wish, hard data | Seven ideas drawn 2026-12-24 at the owner's word, one chosen, drawn again and built in alpha.5; look 3, 2026-12-28: the sidebar's *today* cut off, fixed in beta.1 |
 | [Day, New batch and Sort, small changes](#day-new-batch-and-sort-small-changes) | 0.12 | 2 | job, looks, words | Built in alpha.4, 2026-12-24, from the owner's words; waits for the owner's look |
@@ -328,7 +328,9 @@ from the top. The missing PDF of a row and its muted buttons are as before this 
   done** on a PDF that is ticked: the Day screen's **Printed** tick. It stands alone; the count is **Print**'s. The
   tooltips here say *done* too; the column's head stays *Printed*.
 - **Print** leaves the page shown where it is: going to the first page of the list by itself "might be intrusive".
-- Accepted at look 11. Looks 12 to 18 wait for the owner's yes.
+- The keys ← and → turn the pages of the PDF, as **‹ ›** beside the page number do, never those of the list; in a box they
+  move the caret.
+- Accepted at look 11. Looks 12 to 19 wait for the owner's yes.
 
 The owner's words (2026-12-24): *"i want to build reprint feature, v0.12. different from past implementation. the
 reprint feature will be made specially for printing errors. e.g. pdf have 35 pages, then this annoying printer
@@ -630,6 +632,35 @@ reprint"*.
   only seen (*Order or tracking ID*, both **Add**, **Print**, the heads), found the owner's words for *Search* in this log
   by itself, and named eight of the same nine faults in the texts no picture had shown. The ui-reviewer, told the same,
   still found look 15's arrangement right.
+
+Look 19 (2026-12-31), on the nine faults the changed text-reviewer found in texts no picture had shown: *"for the fix i
+think all of them are fine. just start a new session to fix them"*; and a wish: *"then also i want arrow buttons to work
+(next, prev) for the whole pdf pages, not the reprint"*.
+
+- Cause: words, in tooltips and lines no picture shows; and a wish.
+- The owner's: the reviewer's nine wordings (*Page 31 is already in the list, in 30–35.*; *Page 7 is already in the
+  list. Nothing was added.*; *7 pages of 3-A are still in the list. The list will be lost.*; *Read only is on. To turn it
+  off, close Reprint and use the switch at the bottom of the page*; *Previous page*, *Next page*; *9-7 is in the wrong
+  order. Type 7-9.*; *Go to page*; *Next result (Enter)*); the keys ← and → for the pages of the PDF, not of the list.
+- The agent's, every text of the screen read by the text-reviewer (FIX FIRST), what changed read by a fresh one (FIX
+  FIRST), the fixes of both applied:
+  - *Page 12 cannot be shown here. Click to open it in the viewer.* The app cannot tell why a page is not drawn; the
+    viewer draws it its own way, and creates a PDF that is gone again first.
+  - *Nothing was added.* after every refusal, as the second of the nine findings said of the others; after **Print**,
+    *Nothing was printed.*, and in *9-7 …* it comes before *Type 7-9.* (the reviewer's).
+  - *(←)* and *(→)* in the tooltips of **‹ ›**, as *(Enter)* on *1 of 2*. The keys turn no page while the caret is in a
+    box, nor under a question or the viewer.
+  - One action had three words: *Creating … again* for *Writing … again*, and *… is not in the data folder and could not
+    be created again: …* for *… was not made again: …*, as the Day screen's *created again* and the owner's *data
+    folder*; *The pages to print did not match …* for *The pages copied from … did not pass the check.*
+- Passed on to the owner, not changed: *the bottom of the page* in the tooltip of the grey **Mark as done** may be read as
+  the bottom of the label page (both reviewers, with *the bottom of the date's screen*); *Sent* may be read as a parcel
+  sent to the buyer (the first reviewer; the owner's word).
+- Kept: *group PDF*, where *output PDF* was proposed, as the output PDFs hold the summary PDF too; the tooltip of the grey
+  **×** while what is typed is another page, as the reason stands red right above it. Left for the Day screen's round:
+  the reason on the grey **Reprint**, *not in the folder* on its rows, *in no output* in the check's findings.
+- The keys tried in the tests: a page each way, none past either end, none in each box or with Shift, none under a
+  question or another screen. Not tried in the running program.
 
 ## A past day, told from today
 

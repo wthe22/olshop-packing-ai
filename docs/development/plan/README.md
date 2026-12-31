@@ -14,18 +14,19 @@ The status block holds the handoffs since the last release, newest first. A rele
   [UI log](../ui-log.md#reprint), under look 18). What to look at: the summary in chat, and from the next screen
   on the list of new or changed tooltips under its pictures. Where to answer: in chat. The rule on whose a thing
   is ([UI rules](../ui-rules.md#before-building)) is the agent's proposal, asked for by the owner and still the
-  owner's to turn. In work in a session of its own, at the owner's word: the nine faults the changed reviewer
-  found in Reprint's texts that no picture had shown, the same pass over the other screens, and the keyboard's
-  arrows for the pages of the whole PDF in Reprint.
+  owner's to turn. Done at the owner's word: the nine faults the changed reviewer found in Reprint's texts
+  that no picture had shown, and the keys ← and → for the pages of the whole PDF ([UI log](../ui-log.md#reprint), look
+  19; what to answer is in chat). In work in a session of its own: the same pass over the other screens.
 - **Handoff of 2026-12-31 — for v0.13.0-alpha.12: Reprint's list gone through page by page.** **‹**, **›** and
   **×** over the chips, the title *Pages to reprint*, and **Mark as done** once the list is empty
   ([UI log](../ui-log.md#reprint), looks 12 to 18). What to look at: the pictures sent in chat. Where to answer: in
   chat. Not built: the owner says when; the build takes the version to alpha.12 and
   writes its changelog entry, under *Reprint*: `[New] Arrows go through the pages to reprint`,
-  `[New] An X beside them takes the page shown off the list, also out of a range` and
-  `[New] Mark as done when the list is empty`; under *Day screen*:
+  `[New] An X beside them takes the page shown off the list, also out of a range`,
+  `[New] Mark as done when the list is empty` and `[New] The keys ← and → turn the pages of the PDF`; under *Day screen*:
   `[Fixed] Sent goes at once when Printed is ticked or its X is pressed`; under *Whole app*:
-  `[Improved] Tooltips no longer repeat the name of what they point at`.
+  `[Improved] Tooltips no longer repeat the name of what they point at` and
+  `[Improved] Clearer messages and tooltips`.
 - **Handoff of 2026-12-30 — v0.13.0-alpha.11: an interrupted operation opens its own screen and asks *Try again?*** What to look
   at: the pictures sent in chat. Where to answer: in chat. Not built: the owner says when.
 - **Handoff of 2026-12-30 — v0.13.0-alpha.10: Open in Read-only beside a resumed save's PDF errors.** What to look at: the

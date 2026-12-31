@@ -1,6 +1,13 @@
 <script module lang="ts">
+  import { getContext } from "svelte";
+
   // The overlays open, the newest last: it is drawn on top, and Escape closes only it.
   const opened: symbol[] = [];
+  const FRONT = Symbol();
+
+  // For a part of an overlay that takes a key of its own: whether its overlay is the one on top, so the key is not
+  // taken under another.
+  export const inFront = () => getContext<() => boolean>(FRONT);
 </script>
 
 <script lang="ts">
@@ -10,7 +17,7 @@
   // `width` (a CSS length) centres a narrower panel; a `tall` one takes the window's whole height, the
   // bar's too, for a picture that needs it. A title too long for the head is cut short with an ellipsis,
   // the whole of it on hover. One that is not `noted` tells of an unfinished change in its own body. One overlay may open over another (the PDF viewer over Search).
-  import { onDestroy, type Snippet } from "svelte";
+  import { onDestroy, setContext, type Snippet } from "svelte";
   import { texts } from "../texts";
   import Icon from "./Icon.svelte";
   import UnfinishedNote from "./UnfinishedNote.svelte";
@@ -41,6 +48,7 @@
   const layer = opened.length;
   opened.push(me);
   onDestroy(() => opened.splice(opened.indexOf(me), 1));
+  setContext(FRONT, () => opened.at(-1) === me);
 </script>
 
 <svelte:window onkeydown={(event) => event.key === "Escape" && opened.at(-1) === me && onClose()} />

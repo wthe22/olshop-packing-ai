@@ -28,17 +28,19 @@ export const reprintTexts = {
   search: "Search",
   find: "Order or tracking ID",
   nth: (at: number, all: number) => `${at} of ${all}`,
-  nextFound: "Next one found (Enter)",
+  nextFound: "Next result (Enter)",
   notHere: "Not in this PDF",
   // The number of the page shown, a box to go to another by its number, and after it the PDF's pages: "9 / 35".
   page: "Page",
-  goTo: "Type a page to go to it",
+  goTo: "Go to page",
   ofPages: (n: number) => `/ ${n}`,
   // After the IDs of a label that fills more than one page.
   labelPages: (first: number, last: number) => `Pages ${range(first, last)}`,
-  notDrawn: (n: number) => `Page ${n} cannot be shown.`,
-  before: "Page before",
-  after: "Page after",
+  // In place of a page that could not be drawn; a press on it opens the viewer, which draws it its own way.
+  notDrawn: (n: number) => `Page ${n} cannot be shown here. Click to open it in the viewer.`,
+  // The arrows beside the page number, which the keys ← and → work too.
+  before: "Previous page (←)",
+  after: "Next page (→)",
   openPage: "Open the PDF at this page",
   // A chip's number: its page, or the first of its range.
   showPage: "Show this page",
@@ -62,20 +64,25 @@ export const reprintTexts = {
   left: pageCount,
   print: "Print",
   // Why the last button, the Day screen's **Printed** tick, is off.
-  locked: "Read only is on: close Reprint to reach its switch at the bottom of the page",
+  locked: "Read only is on. To turn it off, close Reprint and use the switch at the bottom of the page",
   // The dialog while the pages are made ready.
   preparing: "Preparing the pages",
-  // Why nothing typed was added.
-  notPages: (typed: string) => `${typed} is not a page or a range of pages.`,
-  pastEnd: (page: number, pages: number) => `There is no page ${page}: this PDF has ${pageCount(pages)}.`,
-  backwards: (first: number, last: number) => `${first}-${last} runs backwards: type ${last}-${first}.`,
-  typedTwice: (page: number) => `Page ${page} is typed twice.`,
-  listed: (page: number) => `Page ${page} is already in the list.`,
-  inRange: (page: number, first: number, last: number) =>
-    `Page ${page} is already in ${range(first, last)}: remove that first.`,
+  // Why nothing typed was added, though one part alone is named; each waits for what the press then did not do.
+  notPages: (typed: string) => (outcome: string) => `${typed} is not a page or a range of pages. ${outcome}`,
+  pastEnd: (page: number, pages: number) => (outcome: string) =>
+    `There is no page ${page}: this PDF has ${pageCount(pages)}. ${outcome}`,
+  backwards: (first: number, last: number) => (outcome: string) =>
+    `${first}-${last} is in the wrong order. ${outcome} Type ${last}-${first}.`,
+  typedTwice: (page: number) => (outcome: string) => `Page ${page} is typed twice. ${outcome}`,
+  listed: (page: number) => (outcome: string) => `Page ${page} is already in the list. ${outcome}`,
+  inRange: (page: number, first: number, last: number) => (outcome: string) =>
+    `Page ${page} is already in the list, in ${range(first, last)}. ${outcome}`,
+  // After **Add** or Enter, and after **Print**.
+  notAdded: "Nothing was added.",
+  notPrinted: "Nothing was printed.",
   askDiscard: (n: number, code: string): Question => ({
     title: "Discard the pages to reprint?",
-    body: `${pageCount(n)} of ${code} ${n === 1 ? "has" : "have"} not been reprinted yet. The list will be lost.`,
+    body: `${pageCount(n)} of ${code} ${n === 1 ? "is" : "are"} still in the list. The list will be lost.`,
     warning: true,
     ok: "Discard",
   }),

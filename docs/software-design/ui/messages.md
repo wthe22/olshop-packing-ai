@@ -50,8 +50,8 @@ batch can still be saved ([D-APP-59](../decisions/app.md), [D-UI-49](../decision
 |---|---|---|
 | Stop | A file to replace or delete is open in another program | **`<file>` is open in another program.** Close it and try again. Nothing was changed. |
 | Stop | Disk full or folder not writable | **Cannot use `<file>`:** `<reason>`. Nothing was saved. |
-| Stop | The verifier found something | The dialog of [Sort › Saving](sort.md#saving): **Save anyway** or **Cancel**. An output written again has no *anyway*: **`<file>` was not made again: the new file did not pass the check.** `<findings>` |
-| Stop | The pages copied for a [reprint](reprint.md) are not the group PDF's | **The pages copied from `<file>` did not pass the check.** Nothing was printed. |
+| Stop | The verifier found something | The dialog of [Sort › Saving](sort.md#saving): **Save anyway** or **Cancel**. An output written again has no *anyway*: **`<file>` is not in the data folder and could not be created again: the new file did not pass the check.** `<findings>` |
+| Stop | The pages copied for a [reprint](reprint.md) are not the group PDF's | **The pages to print did not match `<file>`.** Nothing was printed. |
 | Note | Saved, but a file could not be moved into place | **Saved, but `<file>` is open in another program.** Close it, then resume the operation. The [card](start.md#a-change-that-did-not-finish) opens at once. |
 | Note | Saved, but the [reminders](reminders.md) could not be marked found | **The date is saved, but its reminders were not marked found:** `<reason>`. |
 | Stop | An input an amend or a missing output needs is missing | **`<file>`, an input of `<date>`, is missing.** It cannot be used. |

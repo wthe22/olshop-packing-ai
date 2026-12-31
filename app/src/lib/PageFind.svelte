@@ -1,11 +1,13 @@
 <script lang="ts">
   // Finding a page of the group PDF picked on Reprint (ui/reprint.md): the box for an Order ID or a tracking
-  // ID, or a part of one; the page before, the page after, the number of the page shown, a box to go to another,
-  // and **Add**; and its IDs, as saved. The page itself is drawn beside it (`PagePreview`). The state is
-  // `pageFinder.svelte.ts`.
+  // ID, or a part of one; the page before, the page after, also by the keys ← and →, the number of the page shown,
+  // a box to go to another, and **Add**; and its IDs, as saved. The page itself is drawn beside it
+  // (`PagePreview`). The state is `pageFinder.svelte.ts`.
   import { onMount } from "svelte";
   import { texts } from "../texts";
+  import { confirmBox } from "./confirm.svelte";
   import Icon from "./Icon.svelte";
+  import { inFront } from "./Overlay.svelte";
   import type { PageFinder } from "./pageFinder.svelte";
 
   let {
@@ -46,7 +48,21 @@
     onAdd();
     again();
   };
+
+  // ← and → do what ‹ and › do. Not in a box, where they move the caret, nor under a question or another screen.
+  const front = inFront();
+  const turn = (event: KeyboardEvent) => {
+    const step = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
+    const plain = !(event.altKey || event.ctrlKey || event.metaKey || event.shiftKey);
+    if (step === 0 || !plain || event.defaultPrevented || event.target instanceof HTMLInputElement) return;
+    const page = finder.page + step;
+    if (!front() || confirmBox.question !== null || page < 1 || page > pages) return;
+    event.preventDefault();
+    finder.show(page);
+  };
 </script>
+
+<svelte:window onkeydown={turn} />
 
 <div class="find">
   <form class="search" onsubmit={next}>

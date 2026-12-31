@@ -8,6 +8,9 @@
 
 import { texts } from "../texts";
 
+// Why what was typed is refused, waiting for what the press then did not do: *Nothing was added.*
+export type Refusal = (outcome: string) => string;
+
 // A page, or the pages from `first` to `last`, counted from 1.
 export interface PageRange {
   first: number;
@@ -29,7 +32,7 @@ export const withoutPage = (ranges: PageRange[], page: number): PageRange[] =>
   });
 
 // The ranges typed, for a PDF of `pages` pages; or why, when one cannot be meant.
-function typedRanges(typed: string, pages: number): PageRange[] | string {
+function typedRanges(typed: string, pages: number): PageRange[] | Refusal {
   const words = texts.reprint;
   const ranges: PageRange[] = [];
   const joined = typed.replace(/–/g, "-").replace(/(\d+)(\s*)-(\s*)(\d+)/g, (both, from, before, after, to) => {
@@ -52,9 +55,9 @@ function typedRanges(typed: string, pages: number): PageRange[] | string {
 
 // `listed` with every range typed, in page order; or why, when one of them is wrong. A page the PDF does
 // not have is said before one that is listed twice.
-export function withTyped(typed: string, pages: number, listed: PageRange[]): PageRange[] | string {
+export function withTyped(typed: string, pages: number, listed: PageRange[]): PageRange[] | Refusal {
   const added = typedRanges(typed, pages);
-  if (typeof added === "string") return added;
+  if (typeof added === "function") return added;
   const ranges = [...listed];
   for (const { first, last } of added) {
     const twice = ranges.find((range) => range.first <= last && first <= range.last);

@@ -50,7 +50,10 @@ came out right, and presses **Print** again for the rest, until nothing is left.
   - *Not in this PDF* says that no label has it. The page shown stays, but **Add** is off, as it is not the one
     sought; showing another page empties the box.
   - **‹** and **›** show the page before and the page after, for a label that never came out: the owner finds the
-    one printed before it and presses **›**.
+    one printed before it and presses **›**. The keys **←** and **→** do the same, and are named in their tooltips. In
+    a box they move the caret, as in any program, and turn no page; right after a PDF is picked the caret is in the
+    Search box, so a click outside the boxes comes first. Under a question or the viewer they turn nothing. They go
+    through the PDF, never through the list.
   - The number between them, *9 / 35*, is a box: a page typed there is shown while the owner types. What is no
     page of the PDF, *41* of 35, stays there marked red, and **Add** is off, as the page shown is not the one meant;
     showing another page puts its number there again.
@@ -59,7 +62,8 @@ came out right, and presses **Print** again for the rest, until nothing is left.
   - Under them the page's Order ID and tracking ID, as saved, a line each. A label that fills more than one page
     has them after it, *Pages 4–5*, as the page after its first is still the same label.
 - **The page shown** is drawn whole and sharp. A press on it opens the PDF there in the [app's viewer](day.md).
-  *Page 9 cannot be shown.* stands in its place when it cannot be drawn. Picking a PDF shows its page 1; adding
+  *Page 9 cannot be shown here. Click to open it in the viewer.* stands in its place when it cannot be drawn: the
+  viewer draws it its own way, and makes a PDF that is gone again first. Picking a PDF shows its page 1; adding
   typed pages shows the first of them, and a press on a chip's number shows its page.
 - **Pages to reprint**: its box takes single pages and ranges, separated by commas or spaces: *7*; *11-12*; *30-*, from page 30 to the
   end; *-3*, pages 1 to 3. **Add**, or Enter, makes each a **chip**: its number, or the first and last of its
@@ -67,16 +71,17 @@ came out right, and presses **Print** again for the rest, until nothing is left.
   backwards: 30 to the end, and 7. The chips stand in page order, and the box is empty for the next ones.
 - A page is its place in the PDF, counted from 1, as the PDF viewer and the print preview count them.
 - When one thing typed is wrong none of it is added; the text stays, and the reason stands under the box until the owner
-  types there again, a page the PDF does not have before one that is listed twice:
+  types there again, a page the PDF does not have before one that is listed twice. Each line says *Nothing was added.*,
+  as only one part is named; after **Print**, *Nothing was printed.*:
 
   | Typed | Said |
   |---|---|
-  | *abc*, *0*, *1-2-3* | *abc is not a page or a range of pages.* |
-  | *41* or *41-*, in a PDF of 35 pages | *There is no page 41: this PDF has 35 pages.* |
-  | *13-6* | *13-6 runs backwards: type 6-13.* |
-  | *9, 9*, or *7, 5-* | *Page 9 is typed twice.* |
-  | *7*, while *7* is a chip | *Page 7 is already in the list.* |
-  | *12*, while *11–12* is a chip | *Page 12 is already in 11–12: remove that first.* |
+  | *abc*, *0*, *1-2-3* | *abc is not a page or a range of pages. Nothing was added.* |
+  | *41* or *41-*, in a PDF of 35 pages | *There is no page 41: this PDF has 35 pages. Nothing was added.* |
+  | *13-6* | *13-6 is in the wrong order. Nothing was added. Type 6-13.* |
+  | *9, 9*, or *7, 5-* | *Page 9 is typed twice. Nothing was added.* |
+  | *7*, or *7, 9*, while *7* is a chip | *Page 7 is already in the list. Nothing was added.* |
+  | *12*, while *11–12* is a chip; *10-12* names page 11 | *Page 12 is already in the list, in 11–12. Nothing was added.* |
 
 - **Print** makes one PDF of every page in the list, in page order, and opens the print preview over it, as the
   Day screen's **Print** does. What is still in the box is added first; when it is wrong, nothing is printed. A
@@ -105,8 +110,8 @@ came out right, and presses **Print** again for the rest, until nothing is left.
   [**Read only**](day.md) is on it is off, as the tick is there. A tick that could not be written stays as it was, and
   why stands under the box.
 - **Leaving**, by the page's **×**, `Esc`, a click beside it or another PDF of the list, asks while a page is
-  left, the box's pages too: "Discard the pages to reprint?" — "6 pages of 2-A have not been reprinted yet. The list
-  will be lost." [Discard] [Cancel].
+  left, the box's pages too: "Discard the pages to reprint?" — "6 pages of 2-A are still in the list. The list will be
+  lost." [Discard] [Cancel].
 - **Nothing of the list is kept.** It is gone when the page closes, and printing from it changes neither the *Sent*
   mark nor the **Printed** tick: only the owner's press on **Mark as done** or **Mark as not done** does.
 - **The button** stands in the Day screen's bar, as printing errors are rare and a row's room is for daily use.

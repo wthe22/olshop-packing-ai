@@ -86,7 +86,7 @@ export class ReprintState {
   // The list with what is still in the box, which **Print** adds first; or why that is wrong.
   private all = $derived.by(() => withTyped(this.typed, this.pdf?.pages ?? 0, this.ranges));
   // How many pages **Print** prints.
-  left = $derived.by(() => pagesOf(typeof this.all === "string" ? this.ranges : this.all).length);
+  left = $derived.by(() => pagesOf(typeof this.all === "function" ? this.ranges : this.all).length);
   // Nothing to print, and nothing typed: the PDF may be marked as printed.
   isEmpty = $derived.by(() => this.left === 0 && this.typed.trim() === "");
   // A past date that is read only: the tick is not changed.
@@ -116,10 +116,16 @@ export class ReprintState {
 
   // **Add**: a chip for each page or range typed, the first of them shown. When one is wrong none is added,
   // and the text stays.
-  add = (): boolean => {
+  add = (): boolean => this.take(words.notAdded);
+
+  // What is typed, into the list; or why not, ending in `outcome`, what the press then did not do.
+  private take = (outcome: string): boolean => {
     const { all } = this;
-    this.why = typeof all === "string" ? all : null;
-    if (typeof all === "string") return false;
+    if (typeof all === "function") {
+      this.why = all(outcome);
+      return false;
+    }
+    this.why = null;
     const added = all.find((range) => !this.ranges.includes(range));
     this.ranges = all;
     this.typed = "";
@@ -164,7 +170,7 @@ export class ReprintState {
   // **Print**: what is still in the box is added first, then the print preview shows every page of the
   // list. The chips stay until the owner has looked at the paper.
   print = async () => {
-    if (!this.add() || this.file === null || this.ranges.length === 0) return;
+    if (!this.take(words.notPrinted) || this.file === null || this.ranges.length === 0) return;
     const { day, outputs } = this.shell;
     const file = this.file;
     await this.wait(words.preparing, async () => {

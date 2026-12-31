@@ -90,10 +90,11 @@ export const dayTexts = {
   deleted: "PDF deleted",
   ...dayFilesTexts,
   restoreFailed: (file: string, errors: string[]) =>
-    `${file} was not made again: the new file did not pass the check. ${errors.join(" ")}`,
+    `${file} is not in the data folder and could not be created again: the new file did not pass the check. ` +
+    errors.join(" "),
   daySummary: "Day summary",
-  // The dialog while an output that *Open* found missing is written again.
-  writingAgain: (file: string) => `Writing ${file} again`,
+  // The dialog while an output that *Open* found missing is created again.
+  writingAgain: (file: string) => `Creating ${file} again`,
   // The data folder also holds data of an older version, which is not read.
   older: (version: string, names: string[]) =>
     `This folder also holds data of an older version, ${version} (${names.join(", ")}). It is not read.`,
