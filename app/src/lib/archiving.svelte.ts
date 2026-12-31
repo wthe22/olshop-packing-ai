@@ -28,15 +28,14 @@ export class Archiving {
   run = async (scope: archive.ArchiveScope): Promise<archive.ArchiveOutcome | null> => {
     if (this.shell.writing) return null;
     this.shell.writing = true;
+    const what = scope.kind === "dates" ? scope.what : "outputs";
     const stop = await archive.onArchiveStep((step) => {
-      if (step.of > 1) this.shell.working = texts.archive.progress(step.date, step.number, step.of);
+      if (step.of > 1) this.shell.working = texts.archive.progress(what, step.date, step.number, step.of);
     });
     let outcome: archive.ArchiveOutcome | null = null;
     try {
       outcome = await archive.archiveScope(scope);
-      if (outcome.left.length > 0) {
-        this.shell.error = texts.archive.left(outcome.left.map((pdf) => `${pdf.date}\\${pdf.file}`));
-      }
+      if (outcome.left.length > 0) this.shell.error = texts.archive.left(what, outcome.left);
     } catch (e) {
       this.shell.error = String(e);
     }

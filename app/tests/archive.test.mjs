@@ -106,22 +106,42 @@ test("the dates are told as spans: a gap only where a date that holds the PDFs i
 });
 
 test("more than one date shows its progress, a PDF that stayed is named, and the panel follows", async () => {
-  const { shell, shown, commands } = archiving({ left: [{ date: "2026-09-02", file: "1 Input 01 abc.pdf" }] });
-  await shell.archiving.run({ kind: "dates", dates: THREE.dates });
-  assert.deepEqual(shown, [
-    "Deleting PDFs: 2026-09-01, 1 of 3",
-    "Deleting PDFs: 2026-09-02, 2 of 3",
-    "Deleting PDFs: 2026-09-03, 3 of 3",
-  ]);
+  const left = [{ date: "2026-09-02", file: "1 Input 01 abc.pdf" }];
+  const { shell, shown, commands } = archiving({ left });
+  await shell.archiving.run({ kind: "dates", dates: THREE.dates, what: "all" });
+  assert.deepEqual(
+    shown,
+    THREE.dates.map((date, i) => texts.archive.progress("all", date, i + 1, 3)),
+  );
   assert.equal(shell.working, null);
   assert.equal(shell.writing, false);
-  assert.equal(shell.error, texts.archive.left(["2026-09-02\\1 Input 01 abc.pdf"]));
+  assert.equal(shell.error, texts.archive.left("all", left));
   assert.equal(commands("panel_dates").length, 1);
   assert.equal(commands("day_overview").length, 1);
 
   const one = archiving();
-  await one.shell.archiving.run({ kind: "dates", dates: ["2026-09-01"] });
+  await one.shell.archiving.run({ kind: "dates", dates: ["2026-09-01"], what: "all" });
   assert.deepEqual(one.shown, [null], "one date shows no progress");
+});
+
+test("the progress counts dates, not PDFs", () => {
+  assert.deepEqual(
+    ["outputs", "all"].map((what) => texts.archive.progress(what, "2026-12-24", 2, 3)),
+    ["Deleting output PDFs: date 2 of 3 (Thu, 24 Dec 2026)", "Deleting PDFs: date 2 of 3 (Thu, 24 Dec 2026)"],
+  );
+});
+
+test("a PDF that stayed is named with its date, and where it can be deleted then", () => {
+  const one = [{ date: "2026-12-24", file: "2-A Shoes x34.pdf" }];
+  const two = [...one, { date: "2026-12-30", file: "2-B Mirrors x12.pdf" }];
+  assert.deepEqual(
+    [texts.archive.left("outputs", one), texts.archive.left("all", one), texts.archive.left("outputs", two)],
+    [
+      "2-A Shoes x34.pdf of Thu, 24 Dec 2026 was not deleted because it is open in another program. Close it, then delete it in Cleanup.",
+      "2-A Shoes x34.pdf of Thu, 24 Dec 2026 was not deleted because it is open in another program. Close it, then delete it in the date's folder.",
+      "These PDFs were not deleted because they are open in another program: 2-A Shoes x34.pdf (Thu, 24 Dec 2026), 2-B Mirrors x12.pdf (Wed, 30 Dec 2026). Close them, then delete them in Cleanup.",
+    ],
+  );
 });
 
 test("at start the output PDFs of the dates older than the number go without a question; read-only, nothing", async () => {
@@ -161,7 +181,7 @@ test("a tick only on a date that holds a PDF; Shift ticks a range, a month tick 
   );
   assert.deepEqual(
     page.foot(),
-    { dates: 4, range: "24 Oct – 26 Nov 2026", bytes: 4 * 70 * MB },
+    { dates: 4, spans: { range: "24 Oct – 26 Nov 2026", between: null }, bytes: 4 * 70 * MB },
     "the date whose PDFs were all deleted breaks no span",
   );
   page.tick("2026-10-27", false);
@@ -258,6 +278,23 @@ test("Settings' number asks with the output PDFs question, keeps at least one da
   await page.turn(false);
   assert.deepEqual(commands("set_delete_output_pdfs_after_days").at(-1).args, { days: null });
   assert.equal(page.auto, false);
+});
+
+test("Settings: a number that could not be written says so before the reason", async () => {
+  const { shell } = archiving();
+  const refused = "Cannot use D:\\Packing\\packing-data\\app.toml: Access is denied.";
+  useBackend({
+    ...backend(),
+    archive_preview: () => ({ dates: [], pdfs: 0, bytes: 0 }),
+    set_delete_output_pdfs_after_days: () => Promise.reject(refused),
+  });
+  const page = new ArchiveAuto(shell.archiving);
+  for (const on of [true, false]) {
+    page.auto = !on;
+    await page.turn(on);
+    assert.equal(page.error, texts.archive.notSaved(refused));
+    assert.equal(page.auto, !on, "it stays as it was");
+  }
 });
 
 test("Settings: Off pressed while a typed number is still looked at stays off", async () => {

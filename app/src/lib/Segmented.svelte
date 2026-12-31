@@ -13,7 +13,8 @@
   }: {
     // What is chosen, for a screen reader.
     label: string;
-    choices: { value: T; name: string; icon?: IconName; disabled?: boolean }[];
+    // `title`: why a greyed choice is off.
+    choices: { value: T; name: string; icon?: IconName; disabled?: boolean; title?: string }[];
     value: T;
     tabs?: boolean;
     small?: boolean;
@@ -31,6 +32,7 @@
       aria-selected={tabs ? chosen : undefined}
       class:chosen
       disabled={choice.disabled}
+      title={choice.title}
       onclick={() => onChoose(choice.value)}
       >{#if choice.icon}<Icon name={choice.icon} size={16} />{/if}{choice.name}</button
     >

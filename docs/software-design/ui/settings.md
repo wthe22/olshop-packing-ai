@@ -12,9 +12,9 @@ name and a line under it) and its control at the right, then the table *Version 
 │ └───────────────────────────────────────────────────────────────────────────────────────┘ │
 │ DATA                                                                                      │
 │ │ Data folder  C:\Packing\packing-data                                  [Open] [Change] │ │
-│ │ Delete output PDFs of dates older than [ 31 ] days                         [Off] [On] │ │
-│ │ Runs each time the app starts. Deleted PDFs will be created again when you open or    │ │
-│ │ print them.                                                                           │ │
+│ │ Delete output PDFs of dates older than [ 31 ] days               [Disabled] [Enabled] │ │
+│ │ When enabled, old output PDFs are deleted each time the app starts. They will be      │ │
+│ │ created again when you open or print them.                                            │ │
 │ │ Check data                                                                     [View] │ │
 │ ABOUT                                                                                     │
 │ │ ◈ Packing v0.13 — Sorts the day's input PDFs into group PDFs to print                 │ │
@@ -34,7 +34,7 @@ name and a line under it) and its control at the right, then the table *Version 
 |---|---|---|
 | Appearance | Theme | **Light**, **Dark** or **System** (Windows' own, the default), side by side; the chosen one raised ([D-UI-8](../decisions/ui.md)) |
 | Data | Data folder | The folder of `packing-app.toml` + **Open** + **Change** |
-| Data | *Delete output PDFs of dates older than [31] days*, hint *Runs each time the app starts. Deleted PDFs will be created again when you open or print them.* | *Off* to begin with, the number 31. When on, each start deletes the output PDFs of the older dates ([cleanup](../app/archive.md#cleaning-up)). **On** keeps the number (at least 1), asks first when it would delete the output PDFs of any date now ([Cleanup](archive.md)'s question for output PDFs, [D-APP-57](../decisions/date-files.md)), deletes them, and writes `delete_output_pdfs_after_days` into the data folder's `app.toml`, so every PC on the data folder does the same ([data](../data/README.md#apptoml)); **Off** removes it. A changed number is written when the box loses focus, asking first the same way. Read-only: not changeable |
+| Data | *Delete output PDFs of dates older than [31] days*, hint *When enabled, old output PDFs are deleted each time the app starts. They will be created again when you open or print them.* | *Disabled* to begin with, the number 31. When enabled, each start deletes the output PDFs of the older dates ([cleanup](../app/archive.md#cleaning-up)). **Enabled** keeps the number (at least 1), asks first when it would delete the output PDFs of any date now ([Cleanup](archive.md)'s question for output PDFs, [D-APP-57](../decisions/date-files.md)), deletes them, and writes `delete_output_pdfs_after_days` into the data folder's `app.toml`, so every PC on the data folder does the same ([data](../data/README.md#apptoml)); **Disabled** removes it. A changed number is written when the box loses focus, asking first the same way. A write that fails is told in place of the hint: *The setting was not saved.* and the reason. Read-only: greyed (tooltip *Read-only: the data can be viewed but not changed.*) |
 | Data | *Check data*, *Reads each date's labels again and shows where the saved orders differ.* | **View** opens the [Check data](check-data.md) page ([D-APP-52](../decisions/date-files.md)) |
 | Data | *Unknown settings*, only when there is one: each key of `packing-app.toml`, `parser.toml`, `config.toml` or `app.toml` this version does not know, with its file and line, in a file of this version or older ([D-APP-34](../decisions/versions.md)); read each time Settings opens | — |
 | About | The program's name, version and what it does; then Version (`v0.13`), Built (the time the program was compiled, `2026-10-30 09:15`) and PDFium, a row each | — |

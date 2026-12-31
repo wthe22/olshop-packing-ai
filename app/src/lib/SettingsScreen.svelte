@@ -5,6 +5,7 @@
   import { untrack } from "svelte";
   import changelogText from "../../CHANGELOG.md?raw";
   import { texts } from "../texts";
+  import { startTexts } from "../startTexts";
   import { unknownKeys, type About } from "./api/start";
   import { versionSupport } from "./versionSupport";
   import { ArchiveAuto } from "./archiveAuto.svelte";
@@ -44,6 +45,8 @@
   void auto.load();
 
   const words = texts.settings;
+  // Why deleting old output PDFs is greyed.
+  const locked = $derived(access.readOnly ? startTexts.dayLine : undefined);
 
   // Read each time Settings opens, so a rules file changed meanwhile is read again.
   let unknown: string[] = $state([]);
@@ -96,6 +99,7 @@
               min="1"
               value={auto.days}
               disabled={access.readOnly}
+              title={locked}
               onblur={(event) => auto.changeDays(event.currentTarget.valueAsNumber)}
             />
             {texts.archive.days}</label
@@ -108,6 +112,7 @@
             value,
             name: value ? texts.archive.on : texts.archive.off,
             disabled: access.readOnly,
+            title: locked,
           }))}
           value={auto.auto}
           onChoose={auto.turn}

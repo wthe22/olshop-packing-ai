@@ -66,11 +66,17 @@ export function formatMonth(key: string): string {
   return monthFormat.format(new Date(`${key}-01T00:00:00`));
 }
 
+// Some dates as spans: "24–26 Nov, 28 Nov, 1–3 Dec 2026", or only the first and the last, with how
+// many dates there are `between` them, both counted; `null` where the spans name every date.
+export interface DateSpans {
+  range: string;
+  between: number | null;
+}
+
 // The dates a cleanup deletes, from `chosen` among `among` (every date that holds those PDFs, in
 // any order): each run of dates next to each other in `among` as one span, a date missing from the
-// data folder breaking none. "24–26 Nov, 28 Nov, 1–3 Dec 2026"; more than three spans, the first
-// and the last date and how many of the dates between: "2 Sep – 26 Nov 2026 (40 of 58 dates)".
-export function formatDateRuns(chosen: string[], among: string[]): string {
+// data folder breaking none; more than three spans, the first and the last date.
+export function dateSpans(chosen: string[], among: string[]): DateSpans {
   const picked = new Set(chosen);
   const all = [...new Set([...among, ...chosen])].sort();
   const runs: [string, string][] = [];
@@ -83,7 +89,7 @@ export function formatDateRuns(chosen: string[], among: string[]): string {
       open = true;
     }
   }
-  if (runs.length === 0) return "";
+  if (runs.length === 0) return { range: "", between: null };
   const year = (day: string) => day.slice(0, 4);
   const oneYear = year(runs[0][0]) === year(runs[runs.length - 1][1]);
   const day = (date: string, withYear: boolean) =>
@@ -96,8 +102,14 @@ export function formatDateRuns(chosen: string[], among: string[]): string {
   if (runs.length > 3) {
     const [first, last] = [runs[0][0], runs[runs.length - 1][1]];
     const between = all.filter((date) => date >= first && date <= last).length;
-    return `${span([first, last], true)} (${chosen.length} of ${between} dates)`;
+    return { range: span([first, last], true), between };
   }
   const parts = runs.map((run) => span(run, !oneYear));
-  return oneYear ? `${parts.join(", ")} ${year(runs[0][0])}` : parts.join(", ");
+  return { range: oneYear ? `${parts.join(", ")} ${year(runs[0][0])}` : parts.join(", "), between: null };
+}
+
+// The spans on one line, "2 Sep – 26 Nov 2026 (40 of 58 dates)" where they do not name every date.
+export function formatDateRuns(chosen: string[], among: string[]): string {
+  const { range, between } = dateSpans(chosen, among);
+  return between === null ? range : `${range} (${chosen.length} of ${between} dates)`;
 }

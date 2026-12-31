@@ -7,7 +7,7 @@ setting ([Settings](settings.md)); nothing about storage shows on the daily scre
 
 ```
 ┌ Cleanup ────────────────────────────────────────────────────────────────────────────────────────────────── [×] ┐
-│ DATES                                                                                          3.2 GB in all  │
+│ DATES                                                                                         3.2 GB in total │
 │ ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────┐ │
 │ │      DATE                 ORDERS   INPUTS  OUTPUTS    DATA   OTHER   TOTAL                                 │ │
 │ │ ▾    November 2026                                                                                         │ │
@@ -23,7 +23,7 @@ setting ([Settings](settings.md)); nothing about storage shows on the daily scre
 │ │                                    2 PDFs   0 PDFs                                                         │ │
 │ │ ▸    September 2026        9,410   480 MB   1.1 GB  4.1 MB    0 KB  1.6 GB                                 │ │
 │ ├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ │
-│ │ 1 date ticked · 26 Nov 2026 · 58 MB of PDFs               [Delete Output PDFs]  [Delete All PDFs]          │ │
+│ │ 1 date selected · 26 Nov 2026 · 58 MB of PDFs             [Delete Output PDFs]  [Delete All PDFs]          │ │
 │ └────────────────────────────────────────────────────────────────────────────────────────────────────────────┘ │
 └───────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -40,19 +40,22 @@ setting ([Settings](settings.md)); nothing about storage shows on the daily scre
   column says *All PDFs deleted* or *Output PDFs deleted* in grey.
 - **The tick** of a date with any known PDF (and not today, not damaged). **Shift**+click ticks every date
   between the last tick and this one. A month's tick ticks or clears its dates that can be ticked, and shows
-  a dash while only some are ticked. The other dates have no tick.
-- **The foot** stays in view: the dates ticked, their span and the size of their known PDFs (*1 date ticked ·
-  26 Nov 2026 · 58 MB of PDFs*), and two buttons, **Delete Output PDFs** and **Delete All PDFs**, off while
-  nothing is ticked. **Delete Output PDFs** acts on the ticked dates that hold a known output PDF; it is off
-  when none does. There is no choice to set first.
+  a dash while only some are ticked (tooltip *Select all*, or *Unselect all* once all are). The other dates have
+  no tick.
+- **The foot** stays in view: the dates ticked, their span and the size of their known PDFs (*1 date selected ·
+  26 Nov 2026 · 58 MB of PDFs*), and two buttons, **Delete Output PDFs** and **Delete All PDFs**, greyed while
+  nothing is ticked (tooltip *Select a date first*). **Delete Output PDFs** acts on the ticked dates that hold a
+  known output PDF; it is greyed when none does (tooltip *No output PDFs to delete*). There is no choice to set
+  first.
 - **The span** ([D-APP-55](../decisions/date-files.md)): dates are shown as spans, *24–26 Nov, 28 Nov,
   1–3 Dec 2026*. A span breaks only where a date that holds those PDFs is left unticked: a date missing from
   the data folder, or one with nothing to delete, breaks none. More than three spans: the first and last date
-  and how many, *2 Sep – 26 Nov 2026 (40 of 58 dates)*. The foot and the question use the same text.
+  and how many, *2 Sep – 26 Nov 2026 (40 of 58 dates)* in the question and *2 Sep – 26 Nov 2026: 40 of 58 dates
+  selected · 2.1 GB of PDFs* in the foot.
 - **The question** (a dialog):
 
 ```
-┌ Permanently delete all PDFs of 3 dates? ──────────────────────────┐
+┌ Delete output PDFs of 3 dates? ───────────────────────────────────┐
 │ ┌───────────────────────────────────────────────────────────────┐ │
 │ │ 24–26 Nov, 1 Dec 2026                                         │ │
 │ │ 78 PDFs, 42 MB                                                │ │
@@ -63,9 +66,15 @@ setting ([Settings](settings.md)); nothing about storage shows on the daily scre
 └───────────────────────────────────────────────────────────────────┘
 ```
 
-  The line above is for **Delete Output PDFs** (title *Permanently delete output PDFs of 3 dates?*). For
-  **Delete All PDFs** it reads *All PDFs will be deleted. Order data and summary will stay. If the data
+  The question above is for **Delete Output PDFs**. For **Delete All PDFs** its title is *Permanently delete all
+  PDFs of 3 dates?* and its text *All PDFs will be deleted. Order data and summary will stay. If the data
   contains errors, it can no longer be fixed automatically. Continue?* The output-PDFs question is asked when
-  Settings' number is turned on or changed and would delete output PDFs now. While it runs, a progress dialog (*2 of 3*); a file that could not be deleted is
-  named after it.
+  Settings' number is enabled or changed and would delete output PDFs now.
+- **While it runs**, a progress dialog when there is more than one date: *Deleting output PDFs: date 2 of 3 (Thu, 26
+  Nov 2026)* (*Deleting PDFs: …* for **Delete All PDFs**).
+- **A PDF that could not be deleted** is named after it: *2-A Shoes x34.pdf of Thu, 26 Nov 2026 was not deleted
+  because it is open in another program. Close it, then delete it in Cleanup.* Several: *These PDFs were not deleted
+  because they are open in another program: 2-A Shoes x34.pdf (Thu, 26 Nov 2026), …. Close them, then delete them in
+  Cleanup.* After **Delete All PDFs** it ends *… in the date's folder*, as a date whose input PDFs are gone has no
+  tick any more.
 - In read-only mode the page shows the dates and sizes only: no ticks, no foot.

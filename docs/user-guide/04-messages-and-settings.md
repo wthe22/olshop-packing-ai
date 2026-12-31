@@ -47,9 +47,9 @@ Open **More** › **Settings** in the title bar. Each row is a setting at the le
 - **Unknown settings** — shown only when `packing-app.toml`, `parser.toml`, `config.toml` or `app.toml` holds a key
   this version does not know (a typing slip such as `enabeld`, say): the file, the line and the key. The key stays
   in the file and does nothing; fix or delete it in the file if it was a slip.
-- **Delete output PDFs of dates older than** a number of days (31 to begin with) and **Off** / **On**. When
-  on, each start deletes the output PDFs of those dates; their input PDFs and orders stay, so **Open** and
-  **Print** make an output PDF again. Turning it on, or a lower number, asks first when it would delete any
+- **Delete output PDFs of dates older than** a number of days (31 to begin with), **Disabled** or **Enabled**. When
+  enabled, each start deletes the output PDFs of those dates; their input PDFs and orders stay, so **Open** and
+  **Print** make an output PDF again. Enabling it, or a lower number, asks first when it would delete any
   at once ([Cleaning up old dates](#cleaning-up-old-dates)). It is kept in the data folder's `app.toml`,
   so every PC on that folder does the same.
 - **Check data** — **View** opens the page that checks every date's orders against their labels and
@@ -90,11 +90,11 @@ yourself. `Esc` closes the page. Deleting old output PDFs on its own is a settin
 
 - **Dates** — every date, newest first, by month, with its orders and its size by part: *Inputs* and
   *Outputs* (the size, the number of PDFs small under it), *Data*, *Other* and *Total*; a folded month adds
-  them up. The data folder's size stands at the right (*3.2 GB in all*). A date whose PDFs were all deleted
+  them up. The data folder's size stands at the right (*3.2 GB in total*). A date whose PDFs were all deleted
   says *All PDFs deleted*; one whose output PDFs were deleted, *Output PDFs deleted*. A date with a PDF to
   delete has a tick: **Shift**+click ticks every date between the last tick and this one, and a month's tick
   ticks or clears its dates.
-- The foot names the dates ticked, which they are and the size of their PDFs (*1 date ticked · 26 Nov 2026 ·
+- The foot names the dates ticked, which they are and the size of their PDFs (*1 date selected · 26 Nov 2026 ·
   58 MB of PDFs*; dates apart show as *24–26 Nov, 28 Nov*), with two buttons:
 - **Delete Output PDFs** keeps the input PDFs and deletes the output PDFs. **Open** and **Print** make an
   output PDF again from its input PDFs, and Search's **Open** shows the input PDF at the order's page.
@@ -109,6 +109,7 @@ yourself. `Esc` closes the page. Deleting old output PDFs on its own is a settin
   again. Each output PDF row on the Day screen says *PDF deleted*, with no **Amend**, **Revert** or
   **+ New batch**; in Search its orders show the mark.
 - Today is never cleaned up, and neither is a date with nothing saved.
-- A PDF open in a viewer cannot be deleted: it is named and stays. The input PDFs go last, so close the viewer
-  and delete again.
+- A PDF open in a viewer cannot be deleted: it is named and stays. Close the viewer, then delete the output PDFs of
+  its date again. After **Delete All PDFs** the date may have no tick any more: then delete the PDF in the date's
+  folder (**⋯** on the date, **Open folder**).
 - More than one date shows its progress.

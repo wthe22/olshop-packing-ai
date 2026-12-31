@@ -7,7 +7,7 @@ import * as api from "./api/archive";
 import type { Progress } from "./api/progress";
 import type { Archiving } from "./archiving.svelte";
 import { access } from "./readOnly.svelte";
-import { formatDateRuns } from "../dates";
+import { dateSpans } from "../dates";
 
 export class ArchivePage {
   view = $state.raw<api.ArchivePage | null>(null);
@@ -120,7 +120,7 @@ export class ArchivePage {
   // The foot: the ticked dates, as spans, and the size of their PDFs.
   foot = () => {
     const { dates, bytes } = this.chosen("all");
-    return { dates: dates.length, range: formatDateRuns(dates, this.among("all")), bytes };
+    return { dates: dates.length, spans: dateSpans(dates, this.among("all")), bytes };
   };
 
   // **Delete Output PDFs** or **Delete All PDFs** of the ticked dates, asked first.

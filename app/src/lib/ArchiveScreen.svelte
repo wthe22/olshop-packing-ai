@@ -151,14 +151,21 @@
         </table>
         {#if !access.readOnly}
           {@const foot = shown.foot()}
+          {@const noOutputs = shown.chosen("outputs").dates.length === 0}
           <div class="foot">
             <span class="grow"
-              >{foot.dates > 0 ? words.foot(foot.dates, foot.range, formatSize(foot.bytes)) : ""}</span
+              >{foot.dates > 0 ? words.foot(foot.dates, foot.spans, formatSize(foot.bytes)) : ""}</span
             >
-            <button disabled={shown.chosen("outputs").dates.length === 0} onclick={() => shown.remove("outputs")}
-              >{words.deleteOutputs}</button
+            <button
+              disabled={noOutputs}
+              title={foot.dates === 0 ? words.noneSelected : noOutputs ? words.noOutputs : undefined}
+              onclick={() => shown.remove("outputs")}>{words.deleteOutputs}</button
             >
-            <button disabled={foot.dates === 0} onclick={() => shown.remove("all")}>{words.deleteAll}</button>
+            <button
+              disabled={foot.dates === 0}
+              title={foot.dates === 0 ? words.noneSelected : undefined}
+              onclick={() => shown.remove("all")}>{words.deleteAll}</button
+            >
           </div>
         {/if}
       </div>

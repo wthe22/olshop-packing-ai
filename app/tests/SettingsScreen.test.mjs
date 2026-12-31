@@ -13,6 +13,8 @@ import { useBackend } from "./backend.mjs";
 
 const { default: SettingsScreen } = await import("../src/lib/SettingsScreen.svelte");
 const { texts } = await import("../src/texts.ts");
+const { startTexts } = await import("../src/startTexts.ts");
+const { access } = await import("../src/lib/readOnly.svelte.ts");
 const { schemaRecord } = await import("../src/lib/changelog.ts");
 const { versionSupport } = await import("../src/lib/versionSupport.ts");
 const { default: changelogText } = await import("../CHANGELOG.md?raw");
@@ -161,6 +163,19 @@ test("Old output PDFs: a number typed while on is written when the box is left",
   await fireEvent.blur(box);
   await waitFor(() => assert.ok(calls.some((call) => call.command === "set_delete_output_pdfs_after_days")));
   assert.deepEqual(calls.find((call) => call.command === "set_delete_output_pdfs_after_days").args, { days: 45 });
+});
+
+test("Old output PDFs: read-only, the box and the choices are greyed and say why", async () => {
+  useBackend({ delete_output_pdfs_after_days: () => null, unknown_keys: () => [] });
+  access.readOnly = true;
+  draw();
+  const controls = [screen.getByRole("spinbutton"), radio(texts.archive.off), radio(texts.archive.on)];
+  assert.deepEqual(
+    controls.map((one) => [one.disabled, one.title]),
+    controls.map(() => [true, startTexts.dayLine]),
+  );
+  access.readOnly = false;
+  await waitFor(() => assert.deepEqual(controls.map((one) => one.title), ["", "", ""]));
 });
 
 test("a refused read shows its reason in place of the hint", async () => {

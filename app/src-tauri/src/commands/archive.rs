@@ -80,7 +80,7 @@ pub struct ArchivePreview {
     bytes: u64,
 }
 
-/// The date being archived, as *Archiving: 2026-10-07, 3 of 18* names it.
+/// The date being archived, as *Deleting PDFs: date 3 of 18 (Wed, 7 Oct 2026)* names it.
 #[derive(Clone, Debug, Serialize)]
 pub struct ArchiveStep {
     date: String,
@@ -280,7 +280,7 @@ pub async fn archive_preview(
     app: AppHandle,
     scope: ArchiveScope,
 ) -> Result<ArchivePreview, String> {
-    in_background(app, "the archive preview", move |_, state| {
+    in_background(app, "Reading the dates", move |_, state| {
         preview(state, &scope)
     })
     .await
@@ -289,7 +289,7 @@ pub async fn archive_preview(
 /// **Archive**, on its own thread; each date is sent as an `archive-step` event as it starts.
 #[tauri::command]
 pub async fn archive_scope(app: AppHandle, scope: ArchiveScope) -> Result<ArchiveOutcome, String> {
-    in_background(app, "the archive task", move |app, state| {
+    in_background(app, "Deleting PDFs", move |app, state| {
         let window = app.clone();
         let step = move |step: ArchiveStep| {
             let _ = window.emit("archive-step", step);
@@ -302,7 +302,7 @@ pub async fn archive_scope(app: AppHandle, scope: ArchiveScope) -> Result<Archiv
 /// The Archive page, on its own thread; each date read is told as an `archive-page-progress` event.
 #[tauri::command]
 pub async fn archive_page(app: AppHandle) -> Result<ArchivePage, String> {
-    in_background(app, "the Archive page", move |app, state| {
+    in_background(app, "Reading the dates", move |app, state| {
         page(state, |progress| {
             let _ = app.emit(PAGE_PROGRESS, progress);
         })

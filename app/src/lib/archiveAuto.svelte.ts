@@ -1,9 +1,10 @@
-// Settings › *Delete output PDFs of dates older than* (ui/settings.md): the number of days and Off /
-// On. Turning it on and a changed number ask first when they would delete any now; **Off** removes
-// the number.
+// Settings › *Delete output PDFs of dates older than* (ui/settings.md): the number of days and
+// **Disabled** / **Enabled**. Turning it on and a changed number ask first when they would delete any
+// now; **Disabled** removes the number.
 
 import * as api from "./api/archive";
 import type { Archiving } from "./archiving.svelte";
+import { texts } from "../texts";
 
 // The number the box starts with.
 export const FIRST_DAYS = 31;
@@ -31,7 +32,7 @@ export class ArchiveAuto {
     });
   };
 
-  // **Off** / **On**.
+  // **Disabled** / **Enabled**.
   turn = async (on: boolean) => {
     if (on) {
       await this.apply(this.days);
@@ -41,7 +42,7 @@ export class ArchiveAuto {
     await this.attempt(async () => {
       await api.setDeleteOutputPdfsAfterDays(null);
       this.auto = false;
-    });
+    }, texts.archive.notSaved);
   };
 
   // The number the box lost its focus with; written at once while on.
@@ -69,15 +70,16 @@ export class ArchiveAuto {
       if (mine !== this.asked) return;
       this.auto = true;
       if (archives) await this.archiving.run(scope);
-    });
+    }, texts.archive.notSaved);
   };
 
-  private attempt = async (job: () => Promise<void>) => {
+  // Do `job`; what stops it is told in `words` in place of the hint.
+  private attempt = async (job: () => Promise<void>, words = (reason: string) => reason) => {
     this.error = null;
     try {
       await job();
     } catch (e) {
-      this.error = String(e);
+      this.error = words(String(e));
     }
   };
 }
