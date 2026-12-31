@@ -33,7 +33,21 @@ say which. Where that need is not, build what fits the job and say so in the
   | Many of one kind (couriers, shops, dates, items) | A table with column heads, as Cleanup, Check data and the Stats picks: what tells the rows apart is in the columns |
   | Orders and files of a batch | Day and Sort |
   | Counts by kind (warnings, totals) | The numbers under each other (`Count`), then the words |
-- **A control the screen already has is drawn the same way again.** A second pair of arrows is the same
+- **What stands on a screen is no model by itself: whose is it?** A word, a part or a layout is the owner's
+  when the [UI log](ui-log.md) has the owner's words for it (typed as the text, chosen, corrected to, told): it
+  stays as it is, and what is built beside it follows it. Everything else is the agent's, also where the owner
+  looked at it and said nothing (the owner's words: "sometimes, at the previous dev, the words / ui slops are
+  missed. sometimes i didnt thought much of it. then it cause the next session to make reference to it and
+  continue or cause a greater slop"). Before a new part or text is made like an old one, look whose the old one
+  is: the agent's is weighed like new work, and where it is at fault both are put right and the owner is told.
+  A word the owner uses while asking for something is the idea, not the text ("the word i passed is the main
+  idea/reference, but that doesnt mean it must be literally it"): the agent picks the word by [Words](#words)
+  and says which; it is the owner's as the text when given as the text (*just say "Pages to reprint"*). So that
+  the reviewing does not go too far ("it might even change stuffs i explicitly told the agents to"): what the
+  log marks as the owner's is never changed, only asked about; the rest changes only for a fault that can be
+  named, never for another taste, shown before and after. Where the log does not say whose a thing is, it is the
+  agent's, so each choice is logged with whose it was. It costs a part the owner is used to changing.
+- **A control the screen already has, and that is good, is drawn the same way again.** A second pair of arrows is the same
   arrows, a second way to take something off is the same **×**: the title over each says what it goes through
   or removes, never another drawing (the owner's words, of *Previous* and *Next* as words under the page's **‹ ›**:
   "thats so weird. the top ui is an arrow, the bottom one is a text"; [UI log](ui-log.md#reprint), looks 13 and
@@ -316,18 +330,18 @@ message, or a run of them, that asks for changes to a screen already shown.
    has: for a message the line of what the user just did, then the title, text and buttons as shown; for labels
    the picture; for a text no picture shows, what the pointer rests on or what the user just did, then the text
    with real values in it; this page and the screen's entry in the UI log; never the code or what was meant.
-   Its model is what the owner typed or chose, and what the log shows the owner saw and kept, with the look
-   named: everything else is under review, however old. A text no picture showed was never seen (the need: at
-   Reprint's look 12 the list's old tooltips were given as accepted, and the reviewer copied their fault into
-   the new ones). A word the owner only used while asking for something (*mark as printed / unmark*) is built as
-   typed and still weighed. It first says each text back: where that is wrong against what the app really does,
+   Its model is what the log shows is the owner's ([Before building](#before-building)), given with the owner's
+   words: everything else is under review, however old and however often seen (the need: at Reprint's look 12
+   the list's old tooltips were given as accepted, and the reviewer copied their fault into the new ones). A
+   text made from a word the owner used while asking (*mark as printed / unmark*) is the agent's and is
+   reviewed, the request given beside it. It first says each text back: where that is wrong against what the app really does,
    or it cannot tell, or a reason the app knows is "not said", the text is unclear. Its fixes that take out, put
    a better-known word in or name the thing are made; a text the owner wrote or accepted is never changed on its
    word, only passed on to the owner. **What either reviewer leaves for the owner** goes into the message with
    the pictures, as it stands, never only into the UI log (the need: a reviewer said *Unmark* does not say what
    is unmarked; it was logged, and the owner found it a look later). **Under the pictures** stands a list of the
-   new or changed texts that no picture shows, where and then the text: that is how the owner meets them, and
-   how they come to be seen. The need: in 0.13 the agent found its own texts to read well six times and the
+   new or changed texts that no picture shows, where and then the text: that is how the owner meets them before
+   a build. The need: in 0.13 the agent found its own texts to read well six times and the
    owner sent them back ([UI log](ui-log.md#the-words-of-dialogs-and-messages)); the owner's words: "its better
    to have a dedicated text reviewer for text slops". It costs a longer brief, and those lines for the owner to
    read.

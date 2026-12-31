@@ -611,6 +611,26 @@ its a tooltip. no one really reads it without randomly deciding to hover over it
   ui-reviewer, on look 12's pictures, named
   the words under the arrows first; on look 15's it did not.
 
+The owner, on those rules (2026-12-31): *"the word i passed is the main idea/reference, but that doesnt mean it must be
+literally it. and sometimes, at the previous dev, the words / ui slops are missed. sometimes i didnt thought much of it. then
+it cause the next session to make reference to it and continue or cause a greater slop. this is what i dont like. but this
+is no easy fix either. if its too agressive at reviewing everything, it might even change stuffs i explicitly told the
+agents to. so for this one, what do you think"*. Of the nine faults found in Reprint: *"all of them are fine. just start a
+new session to fix them"*, and a wish: *"i want arrow buttons to work (next, prev) for the whole pdf pages, not the
+reprint"*.
+
+- The first draft of the rules had it wrong twice: a word typed in a request was "built as typed", and what the owner
+  had seen and not sent back counted as accepted. Both are out.
+- Now ([UI rules](ui-rules.md#before-building)): the question is whose a thing is, never whether the owner saw it. What
+  the log has the owner's words for is the owner's, is never changed and is the model; everything else is the agent's,
+  is reviewed, and is no reason to copy. A word in a request is the idea, and the agent picks the text. The agent's
+  proposal, taken as it was asked for an opinion; the owner can still turn it.
+- Tried again: with only the owner's own as its model the text-reviewer called *Unmark* a fault outright, with *Mark as
+  not printed* and a note to check it against *Sent*. On the whole screen it raised nothing on the labels the owner had
+  only seen (*Order or tracking ID*, both **Add**, **Print**, the heads), found the owner's words for *Search* in this log
+  by itself, and named eight of the same nine faults in the texts no picture had shown. The ui-reviewer, told the same,
+  still found look 15's arrangement right.
+
 ## A past day, told from today
 
 **What holds now.**
