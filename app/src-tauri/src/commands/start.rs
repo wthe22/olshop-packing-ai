@@ -259,7 +259,8 @@ fn explorer_command(path: &str) -> Command {
 /// Open a file with the PC's default program, or a folder as a folder in Explorer. The path is
 /// Explorer's **only** argument: Explorer parses `/select,<path>` itself and does not understand
 /// the quotes Rust puts around an argument that holds a space, so it opened *Documents* instead.
-/// A path that is not there is refused: Explorer would open its home page.
+/// A path that is not there is refused: Explorer would open its home page. Why Explorer did not start is
+/// left out: Windows' reason is about Explorer and would read as one about `path`.
 pub(crate) fn open_with_explorer(path: &str) -> Result<(), String> {
     if !Path::new(path).exists() {
         return Err(format!("Cannot open {path}: it is not there any more."));
@@ -267,7 +268,10 @@ pub(crate) fn open_with_explorer(path: &str) -> Result<(), String> {
     explorer_command(path)
         .spawn()
         .map(|_| ())
-        .map_err(|error| format!("Cannot open {path}: {error}."))
+        .map_err(|_| match Path::new(path).is_dir() {
+            true => format!("Cannot open {path}."),
+            false => format!("Cannot open {path} with the default app."),
+        })
 }
 
 #[tauri::command(async)]

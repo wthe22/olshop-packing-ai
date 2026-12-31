@@ -4,6 +4,8 @@
 
 use std::path::Path;
 
+use packing_engine::text::windows_sentence;
+
 use crate::commands::start::open_with_explorer;
 
 /// The path as given, once it names a PDF.
@@ -22,7 +24,7 @@ pub(super) fn input_bytes(path: &str) -> Result<Vec<u8>, String> {
     let file = pdf_path(path)?;
     std::fs::read(file).map_err(|error| match error.kind() {
         std::io::ErrorKind::NotFound => format!("Cannot open {path}: it is not there any more."),
-        _ => format!("Cannot open {path}: {error}."),
+        _ => format!("Cannot open {path}: {}.", windows_sentence(&error)),
     })
 }
 

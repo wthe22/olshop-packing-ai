@@ -15,6 +15,7 @@ use std::path::PathBuf;
 use jiff::civil::Date;
 use packing_batch::{RestoreOutcome, RestoreRequest, RevertedPdfs, restore};
 use packing_engine::ids::BatchId;
+use packing_engine::text::windows_sentence;
 use packing_store::{DateFolder, Day, StoreError, older_data};
 use serde::Serialize;
 use tauri::ipc::Response;
@@ -189,7 +190,13 @@ fn output_path(state: &AppState, day: &str, file: &str) -> Result<PathBuf, Strin
 
 pub(crate) fn output_bytes(state: &AppState, day: &str, file: &str) -> Result<Vec<u8>, String> {
     let path = output_path(state, day, file)?;
-    std::fs::read(&path).map_err(|error| format!("{} could not be read: {error}", path.display()))
+    std::fs::read(&path).map_err(|error| {
+        format!(
+            "Cannot open {}: {}.",
+            path.display(),
+            windows_sentence(&error)
+        )
+    })
 }
 
 /// A group PDF or summary PDF of `day` made ready to open, and its path: one that is not there
@@ -204,7 +211,9 @@ pub(crate) fn ready_to_open(
     if path.is_file() {
         return Ok((path, OpenView::Opened));
     }
-    let restored = restore_file(state, day, file)?;
+    let restored = restore_file(state, day, file).map_err(|reason| {
+        format!("{file} is not in the data folder and could not be created again. {reason}")
+    })?;
     let view = if restored.restored {
         OpenView::WrittenAgain {
             after_save: restored.errors,

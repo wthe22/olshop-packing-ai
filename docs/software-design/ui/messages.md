@@ -49,8 +49,10 @@ batch can still be saved ([D-APP-59](../decisions/app.md), [D-UI-49](../decision
 | Kind | When | Message |
 |---|---|---|
 | Stop | A file to replace or delete, or Search's export, is open in another program | **`<file>` is open in another program.** Close it and try again. Nothing was changed. |
-| Stop | Disk full or folder not writable | **Cannot use `<file>`:** `<reason>`, Windows' sentence without its error number (*Cannot use D:\…\day.toml: Access is denied.*); a new PDF, *Cannot write D:\…\1-A Sepatu.pdf: Access is denied.* |
+| Stop | Disk full or folder not writable | **Cannot use `<file>`:** `<reason>`, Windows' sentence without its error number (*Cannot use D:\…\day.toml: Access is denied.*); a new PDF, *Cannot write D:\…\1-A Sepatu.pdf: Access is denied.*; a PDF to show, *Cannot open D:\…\1-A Sepatu.pdf: Access is denied.* |
+| Stop | **Open with default app**, and Windows starts no program | **Cannot open `<file>` with the default app.** |
 | Stop | The verifier found something | The dialog of [Sort › Saving](sort.md#saving): **Save anyway** or **Cancel**. An output written again has no *anyway*: **`<file>` is not in the data folder and could not be created again: the new file did not pass the check.** `<findings>` |
+| Stop | An output PDF that is gone could not be created again for another reason on this page | **`<file>` is not in the data folder and could not be created again.** `<the reason>` |
 | Stop | The pages copied for a [reprint](reprint.md) are not the group PDF's | **The pages to print did not match `<file>`.** Nothing was printed. |
 | Note | Saved, but a file could not be moved into place | **Saved, but `<file>` is open in another program.** Close it, then complete the operation. The [card](start.md#a-change-that-did-not-finish) opens at once. |
 | Note | Saved, but the [reminders](reminders.md) could not be marked found | **Saved, but Reminders could not be updated.** `<reason>` |
@@ -58,6 +60,7 @@ batch can still be saved ([D-APP-59](../decisions/app.md), [D-UI-49](../decision
 | Stop | Another copy of the app kept writing to the data folder for a minute | **Another copy of the app** (`<computer>`, since `<10:42>`) **is still saving to the data folder, so nothing was changed.** Try again in a moment. |
 | Stop | A change of the date did not finish and waits for an answer | **The last operation on `<Wed, 30 Dec 2026>` did not finish.** Complete it first. Its [card](start.md#a-change-that-did-not-finish) opens at once. |
 | Stop | Another copy saved or reverted a batch with this batch's orders after the labels were read | **Nothing was saved: another copy of the app changed this date.** Read the labels again. |
+| Stop | Another copy saved to the date after this one read it, and this one saves to it | **Nothing was saved:** this date was changed at the same time, by another copy of the app or outside it. Try again. |
 | Stop | **Revert** or **Amend** of a batch another copy has since followed with a newer one | **Another copy of the app changed this date:** batch `<b>` is no longer the newest. |
 | Stop | **Save batch** of an amend whose batch another copy has since followed with a newer one | **Nothing was saved. Another copy of the app changed this date:** the batch being amended is no longer the newest. |
 

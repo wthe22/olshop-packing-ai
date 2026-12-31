@@ -25,7 +25,7 @@ pub enum StoreError {
     /// text says which copy, where that could be read.
     LockHeld { holder: Option<String> },
     /// Another copy of the app committed to the date after it was read: nothing was written.
-    DateChanged { path: PathBuf },
+    DateChanged,
     /// The copy of an input does not hash to what was read: the input is not stored.
     InputChanged { path: PathBuf },
 
@@ -77,7 +77,7 @@ impl fmt::Display for StoreError {
             StoreError::Damaged(damage) => write!(f, "The date's files are damaged: {damage}"),
             StoreError::Rejected(reason) => write!(f, "Nothing was saved: {reason}."),
             StoreError::FilesChanged => f.write_str(
-                "Nothing was saved: a file of this date is missing. Put it back, then try again.",
+                "Nothing was saved: a data file of this date is missing. Put it back, then try again.",
             ),
             StoreError::LockHeld { holder } => {
                 let named =
@@ -88,10 +88,8 @@ impl fmt::Display for StoreError {
                      was changed. Try again in a moment."
                 )
             }
-            StoreError::DateChanged { path } => write!(
-                f,
-                "Another copy of the app changed {} at the same time. Nothing was saved: try again.",
-                path.display()
+            StoreError::DateChanged => f.write_str(
+                "Nothing was saved: this date was changed at the same time, by another copy of the app or outside it. Try again.",
             ),
             StoreError::InputChanged { path } => {
                 write!(

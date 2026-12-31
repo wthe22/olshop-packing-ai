@@ -645,7 +645,7 @@ fn a_copy_that_read_the_date_before_another_committed_is_refused() {
     assert!(second.changed_on_disk());
     assert!(matches!(
         second.begin(mark(&second)),
-        Err(StoreError::DateChanged { .. })
+        Err(StoreError::DateChanged)
     ));
     assert!(no_change_left(&folder));
 

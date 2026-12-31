@@ -535,9 +535,12 @@ fn open_writes_a_deleted_group_pdf_again_from_the_dates_files() {
     );
     assert!(output_bytes(&state, DAY, "9 Summary.pdf").is_err());
     assert!(ready_to_open(&state, DAY, "..\\1-Z Lainnya x4.pdf").is_err());
+    let refused = ready_to_open(&state, DAY, "1 Summary.pdf").unwrap_err();
     assert!(
-        ready_to_open(&state, DAY, "1 Summary.pdf").is_err(),
-        "a file no batch wrote is not written: no summary PDF"
+        refused.starts_with(
+            "1 Summary.pdf is not in the data folder and could not be created again. "
+        ),
+        "a file no batch wrote is not written, and the message says why after the file: {refused}"
     );
 }
 

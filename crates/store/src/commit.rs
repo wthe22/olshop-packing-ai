@@ -5,7 +5,7 @@
 
 use crate::StoreError;
 use crate::date::DateFiles;
-use crate::day::{DAY_TOML, Day, texts};
+use crate::day::{Day, texts};
 use crate::reminders::mark_found;
 use crate::working::{
     Code, Operation, OperationKind, Work, check_free, keep_records, move_in, set_aside, start,
@@ -81,9 +81,7 @@ impl DateFiles {
     /// older format, which this copy does not read.
     fn check_unchanged_but(&self, work: &Work) -> Result<(), StoreError> {
         match work.migrates() {
-            true if self.changed_on_disk() => Err(StoreError::DateChanged {
-                path: self.folder.dir().join(DAY_TOML),
-            }),
+            true if self.changed_on_disk() => Err(StoreError::DateChanged),
             true => Ok(()),
             false => self.check_unchanged(),
         }
@@ -96,9 +94,7 @@ impl DateFiles {
             return Err(StoreError::Damaged(damage.clone()));
         }
         if self.changed_on_disk() {
-            return Err(StoreError::DateChanged {
-                path: self.folder.dir().join(DAY_TOML),
-            });
+            return Err(StoreError::DateChanged);
         }
         Ok(())
     }
