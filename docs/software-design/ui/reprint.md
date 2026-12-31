@@ -16,7 +16,7 @@ opens the page over it, for the open date, with the Day screen's chip: *today*, 
 │ │  1-B Spion     36    ✓   │ │  the page, drawn whole,  │ ├────────────────────┤ │
 │ │  1-Z Lainnya  402    ✓   │ │  over the whole height   │ │ Reprint pages      │ │
 │ └──────────────────────────┘ │                          │ │ [-3, 7, 11-1][Add] │ │
-│                              │                          │ │ [Prev.][Next] [Del]│ │
+│                              │                          │ │ ‹ ›       [Delete] │ │
 │                              │                          │ │ (1–3 ×) (7 ×)      │ │
 │                              │                          │ │ (11–12 ×)          │ │
 │                              │                          │ │ Delete what …      │ │
@@ -85,8 +85,8 @@ came out right, and presses **Print** again for the rest, until nothing is left.
   missing output](../app/search.md#a-missing-output)). Each page is checked against the group PDF's before the
   preview opens ([verification](../app/verification.md#what-it-checks-at-a-reprint)); one that differs prints
   nothing, and why stands under the box.
-- **Previous** and **Next** go through the pages of the list, each page of a range too, and show them, to compare
-  with the paper. From a page that is not in the list they go to the nearest one of it. They are off at the ends of the
+- **‹** and **›** over the chips, the same arrows as under **Search**, go through the pages of the list, each page of
+  a range too, and show them, to compare with the paper. From a page that is not in the list they go to the nearest one of it. They are off at the ends of the
   list. They stand, with **Delete** apart at the right, over the chips, so they do not move as chips come and go, and are there while the list
   has a page.
 - **Delete** takes the page shown off the list: it printed properly. The next page of the list is then shown. After

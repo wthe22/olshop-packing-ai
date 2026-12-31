@@ -46,7 +46,7 @@ Say a group PDF has 35 pages, and pages 7, 9, 11 and 12 did not come out, and 26
 2. Type the pages under **Reprint pages**, `7, 9, 11-12, 26-27`, and press **Add**. Each page or
    range stands under the box with a **×**.
 3. Press **Print**, then compare the paper with the pages of the list: press the first one's number to show it, and go
-   on with **Next** and **Previous**. Press **Delete** on a page that came out right; the next one is shown. The **×** takes
+   on with the **›** over the list. Press **Delete** on a page that came out right; the next one is shown. The **×** takes
    a whole range off at once.
 4. Press **Print** again for what is left, until the page says *No pages to reprint*, then close it.
 

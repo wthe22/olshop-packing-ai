@@ -68,14 +68,18 @@
             {#if list.ranges.length > 0}
               <div class="steps">
                 <button
-                  title={words.previousListed}
+                  class="icon before"
+                  title={words.previous}
+                  aria-label={words.previous}
                   disabled={list.before === null}
-                  onclick={() => list.before !== null && list.finder.show(list.before)}>{words.previous}</button
+                  onclick={() => list.before !== null && list.finder.show(list.before)}><Icon name="chevron" /></button
                 >
                 <button
-                  title={words.nextListed}
+                  class="icon"
+                  title={words.next}
+                  aria-label={words.next}
                   disabled={list.after === null}
-                  onclick={() => list.after !== null && list.finder.show(list.after)}>{words.next}</button
+                  onclick={() => list.after !== null && list.finder.show(list.after)}><Icon name="chevron" /></button
                 >
                 <!-- The next page comes under the same button: a double click deletes one, not two. -->
                 <button
@@ -216,15 +220,20 @@
   .steps {
     display: flex;
     flex: none;
-    gap: 0.5rem;
+    align-items: center;
+    gap: 0.25rem;
   }
 
-  /* The three on one line in the narrowest column. */
-  .steps button {
-    padding-inline: 0.6rem;
+  /* Its arrow, not the room around it, starts where the box starts, as the arrows of the PDF's pages. */
+  .before {
+    margin-left: -0.65rem;
   }
 
-  /* Apart from **Next**, so a press on one never hits the other. */
+  .before :global(svg) {
+    transform: rotate(180deg);
+  }
+
+  /* Apart from the arrows, so a press on one never hits the other. */
   .steps button:last-child {
     margin-left: auto;
   }

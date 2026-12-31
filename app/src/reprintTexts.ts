@@ -50,10 +50,8 @@ export const reprintTexts = {
   range,
   remove: (range: string) => `Printed properly: take ${range} off the list`,
   // Going through the list to check its pages one by one, and taking the page shown off it.
-  previous: "Previous",
-  previousListed: "Previous page in the list",
-  next: "Next",
-  nextListed: "Next page in the list",
+  previous: "Previous page in the list",
+  next: "Next page in the list",
   delete: "Delete",
   deletePage: (n: number) => `Delete page ${n}`,
   notListed: (n: number) => `Page ${n} is not in the list.`,

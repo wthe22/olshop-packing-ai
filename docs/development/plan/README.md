@@ -8,11 +8,11 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2026-12-29)
 
-- **Handoff of 2026-12-31 — for v0.13.0-alpha.12: Reprint's list gone through page by page.** **Previous**, **Next** and
-  **Delete** ([UI log](../ui-log.md#reprint), look 12). What to look at: the pictures sent in chat. Where to answer: in
+- **Handoff of 2026-12-31 — for v0.13.0-alpha.12: Reprint's list gone through page by page.** **‹**, **›** and
+  **Delete** over the chips ([UI log](../ui-log.md#reprint), looks 12 and 13). What to look at: the pictures sent in chat. Where to answer: in
   chat, with two questions: **Print** showing the first page of the list, and a mark on the chip of the page shown; a yes
   is built, a no is written into the log. Not built: the owner says when; the build takes the version to alpha.12 and
-  writes its changelog entry, under *Reprint*: `[New] Previous and Next go through the pages to reprint` and
+  writes its changelog entry, under *Reprint*: `[New] Arrows go through the pages to reprint` and
   `[New] Delete takes the page shown off the list, also out of a range`.
 - **Handoff of 2026-12-30 — v0.13.0-alpha.11: an interrupted operation opens its own screen and asks *Try again?*** What to look
   at: the pictures sent in chat. Where to answer: in chat. Not built: the owner says when.

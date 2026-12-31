@@ -318,11 +318,11 @@ from the top. The missing PDF of a row and its muted buttons are as before this 
 - The page number is a box, to jump to a page. *7-* means 7 to the end, *-3* means 1 to 3.
 - A chip is small, its **×** apart from the number so it is not pressed by mistake; the first, wider gap was too far
   apart.
-- The list is gone through page by page: **Previous**, **Next**, and **Delete** for the page shown, which goes on to
-  the next one and splits a range. After the last one the page stays.
+- The list is gone through page by page: **‹** and **›**, the same arrows as those of the PDF's pages, and **Delete**
+  for the page shown, which goes on to the next one and splits a range. After the last one the page stays.
 - Dropped: a printer for *Sent* (it looks like an action, not a status), then a clock and four other signs; a ring
   before the code (it read as a button); the pages in the card's head.
-- Accepted at look 11. Look 12's buttons wait for the owner's look, with two questions.
+- Accepted at look 11. The buttons of looks 12 and 13 wait for the owner's yes, with two questions.
 
 The owner's words (2026-12-24): *"i want to build reprint feature, v0.12. different from past implementation. the
 reprint feature will be made specially for printing errors. e.g. pdf have 35 pages, then this annoying printer
@@ -502,6 +502,14 @@ there is any left, ill just press print again and repeat until everything is don
   taken: a longer line under the chips, as the text-reviewer (SHOW) read the short one right.
 - Asked, not drawn: whether **Print** shows the first page of the list, ready for the next round (recommended); whether
   the chip of the page shown is marked, which is the reviewer's.
+
+Look 13 (2026-12-31), on the pictures of look 12: *"thats so weird. the top ui is an arrow, the bottom one is a text. fix
+it"*.
+
+- Cause: looks, the agent's fault: the same thing drawn in two ways on one screen. The agent had made the second pair
+  different on purpose, so the two are not mixed up; the title over each pair tells them apart.
+- Now: the arrows of the PDF's pages again, over the chips; **Delete** at the right end, in line with **Add** and
+  **Print**.
 
 ## A past day, told from today
 
