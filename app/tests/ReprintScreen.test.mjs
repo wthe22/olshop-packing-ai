@@ -362,6 +362,61 @@ test("the page before or after is looked at and added; a chip shows its page", a
   await waitFor(() => assert.deepEqual(viewed, [35]));
 });
 
+test("the list is gone through page by page; Delete takes the page shown off and goes to the next one", async () => {
+  const { calls, previews } = opened();
+  await fireEvent.click(listed("2-A Sepatu"));
+  await shows(1);
+  assert.equal(screen.queryByText(words.delete), null, "nothing to go through yet");
+  await add("7, 9, 30-33");
+  await shows(7);
+  assert.ok(button(words.previous).disabled);
+  await fireEvent.click(button(words.next));
+  await shows(9);
+  await fireEvent.click(button(words.next));
+  await shows(30);
+  await fireEvent.click(button(words.next));
+  await shows(31);
+  await fireEvent.click(button(words.deletePage(31)));
+  await shows(32);
+  assert.deepEqual(chips(), ["7", "9", "30", "32–33"], "the range in two");
+  await fireEvent.click(button(words.deletePage(32)), { detail: 2 });
+  assert.deepEqual(chips(), ["7", "9", "30", "32–33"], "the second press of a double click deletes no other page");
+  await fireEvent.click(button(words.previous));
+  await shows(30);
+
+  await fireEvent.click(button(words.next));
+  await fireEvent.click(button(words.next));
+  await fireEvent.click(button(words.deletePage(33)));
+  await shows(33);
+  assert.deepEqual(chips(), ["7", "9", "30", "32"]);
+  assert.ok(button(words.next).disabled, "the end of the list");
+  assert.deepEqual([button(words.deletePage(33)).disabled, button(words.deletePage(33)).title], [true, words.notListed(33)]);
+  await print();
+  await waitFor(() => assert.equal(previews.length, 1));
+  assert.deepEqual(reprints(calls)[0].pages, [7, 9, 30, 32]);
+
+  await fireEvent.click(button("7"));
+  for (const page of [7, 9, 30, 32]) await fireEvent.click(button(words.deletePage(page)));
+  assert.ok(screen.getByText(words.left(0)));
+  assert.equal(screen.queryByText(words.delete), null);
+});
+
+test("Delete is off while what is typed is not the page shown", async () => {
+  opened();
+  await fireEvent.click(listed("2-A Sepatu"));
+  await add("7, 9");
+  await shows(7);
+  await fireEvent.input(number(), { target: { value: "41" } });
+  assert.ok(button(words.deletePage(7)).disabled);
+  await fireEvent.click(button(words.next));
+  await shows(9);
+  await find("777");
+  assert.ok(button(words.deletePage(9)).disabled);
+  await fireEvent.click(button(words.previous));
+  await shows(7);
+  assert.equal(button(words.deletePage(7)).disabled, false);
+});
+
 test("pages passed over quickly are not all drawn, and no picture stands under another page's number", async () => {
   const waiting = [];
   const { calls } = opened({

@@ -17,6 +17,17 @@ export interface PageRange {
 export const pagesOf = (ranges: PageRange[]): number[] =>
   ranges.flatMap(({ first, last }) => Array.from({ length: last - first + 1 }, (_, i) => first + i));
 
+// `ranges` without `page`: of a range, what stands before it and what stands after it stay.
+export const withoutPage = (ranges: PageRange[], page: number): PageRange[] =>
+  ranges.flatMap((range) => {
+    if (page < range.first || range.last < page) return [range];
+    const rest = [
+      { first: range.first, last: page - 1 },
+      { first: page + 1, last: range.last },
+    ];
+    return rest.filter(({ first, last }) => first <= last);
+  });
+
 // The ranges typed, for a PDF of `pages` pages; or why, when one cannot be meant.
 function typedRanges(typed: string, pages: number): PageRange[] | string {
   const words = texts.reprint;

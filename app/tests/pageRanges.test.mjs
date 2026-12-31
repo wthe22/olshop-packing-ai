@@ -5,7 +5,7 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
 
-const { pagesOf, withTyped } = await import("../src/lib/pageRanges.ts");
+const { pagesOf, withTyped, withoutPage } = await import("../src/lib/pageRanges.ts");
 const { texts } = await import("../src/texts.ts");
 
 const words = texts.reprint;
@@ -43,6 +43,24 @@ test("what was in the list stays, the new ones among it", () => {
   assert.deepEqual(read("9, 30-31, 2", listed), ["2", "7", "9", "11–12", "30–31"]);
   assert.deepEqual(listed.length, 2, "the list given is not changed");
   assert.deepEqual(pagesOf(withTyped("9", 35, listed)), [7, 9, 11, 12]);
+});
+
+test("a page taken out of a range leaves what stands before it and after it", () => {
+  const ranges = [
+    { first: 7, last: 7 },
+    { first: 30, last: 35 },
+  ];
+  const without = (page, from = ranges) => withoutPage(from, page).map(({ first, last }) => words.range(first, last));
+  const cases = [
+    [7, ["30–35"]],
+    [30, ["7", "31–35"]],
+    [35, ["7", "30–34"]],
+    [32, ["7", "30–31", "33–35"]],
+    [31, ["7", "30", "32–35"]],
+    [12, ["7", "30–35"]],
+  ];
+  for (const [page, left] of cases) assert.deepEqual(without(page), left, `page ${page}`);
+  assert.deepEqual(without(12, [{ first: 11, last: 12 }]), ["11"]);
 });
 
 test("one wrong part refuses all of them, and says which", () => {

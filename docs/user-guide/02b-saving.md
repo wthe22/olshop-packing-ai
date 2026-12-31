@@ -45,7 +45,9 @@ Say a group PDF has 35 pages, and pages 7, 9, 11 and 12 did not come out, and 26
 1. Press **Reprint** at the top of the Day screen and pick the group PDF.
 2. Type the pages under **Reprint pages**, `7, 9, 11-12, 26-27`, and press **Add**. Each page or
    range stands under the box with a **×**.
-3. Press **Print** and look at the paper. Take each one that came out right off with its **×**.
+3. Press **Print**, then compare the paper with the pages of the list: press the first one's number to show it, and go
+   on with **Next** and **Previous**. Press **Delete** on a page that came out right; the next one is shown. The **×** takes
+   a whole range off at once.
 4. Press **Print** again for what is left, until the page says *No pages to reprint*, then close it.
 
 There, `30-` is page 30 to the end and `-3` is pages 1 to 3. The page numbers are those of the PDF, as the
@@ -56,7 +58,7 @@ digits, under **Search**. The picture beside it shows the page found. For a labe
 the one printed before it and press **›**. To go to a page, type its number between **‹** and **›**. Press
 **Add** beside it to put the page shown in the list; press the picture to open it in the viewer.
 
-When only part of a range came out, take the range off and type the pages that are left. Nothing is recorded: tick
+When only part of a range came out, **Delete** those pages: the rest of the range stays. Nothing is recorded: tick
 **Printed** yourself when the group is done. Closing the page, or picking another PDF, while pages are left asks
 first, and forgets them.
 

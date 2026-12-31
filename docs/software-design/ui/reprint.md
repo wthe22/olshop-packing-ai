@@ -16,10 +16,10 @@ opens the page over it, for the open date, with the Day screen's chip: *today*, 
 │ │  1-B Spion     36    ✓   │ │  the page, drawn whole,  │ ├────────────────────┤ │
 │ │  1-Z Lainnya  402    ✓   │ │  over the whole height   │ │ Reprint pages      │ │
 │ └──────────────────────────┘ │                          │ │ [-3, 7, 11-1][Add] │ │
+│                              │                          │ │ [Prev.][Next] [Del]│ │
 │                              │                          │ │ (1–3 ×) (7 ×)      │ │
 │                              │                          │ │ (11–12 ×)          │ │
-│                              │                          │ │ Press × on what    │ │
-│                              │                          │ │ printed properly.  │ │
+│                              │                          │ │ Delete what …      │ │
 │                              │                          │ ├────────────────────┤ │
 │                              │                          │ │ 6 pages    [Print] │ │
 │                              └──────────────────────────┘ └────────────────────┘ │
@@ -27,8 +27,8 @@ opens the page over it, for the open date, with the Day screen's chip: *today*, 
 ```
 
 What the owner does: picks the PDF; types the pages, or finds each by its label, its number or its neighbour,
-looks at it and adds it; presses **Print**, looks at the paper, takes off what came out right, and presses
-**Print** again for the rest, until nothing is left.
+looks at it and adds it; presses **Print**, goes through the list page by page with the paper in hand, deletes what
+came out right, and presses **Print** again for the rest, until nothing is left.
 
 - **The sizes.** The owner works in the program's window (about 1026 × 700) as often as maximized, so the page
   opens over the whole height of the window, the bar's too, and nothing in it scrolls. It has three columns with
@@ -85,10 +85,17 @@ looks at it and adds it; presses **Print**, looks at the paper, takes off what c
   missing output](../app/search.md#a-missing-output)). Each page is checked against the group PDF's before the
   preview opens ([verification](../app/verification.md#what-it-checks-at-a-reprint)); one that differs prints
   nothing, and why stands under the box.
-- **×** takes its chip off: those pages printed properly. The preview does not say what came out of the printer,
-  so only the owner takes a chip off. The next chip moves under the pointer, so the second press of a double
-  click takes nothing off. Of a range that came out in part, the owner takes the range off and types
-  what is left.
+- **Previous** and **Next** go through the pages of the list, each page of a range too, and show them, to compare
+  with the paper. From a page that is not in the list they go to the nearest one of it. They are off at the ends of the
+  list. They stand, with **Delete** apart at the right, over the chips, so they do not move as chips come and go, and are there while the list
+  has a page.
+- **Delete** takes the page shown off the list: it printed properly. The next page of the list is then shown. After
+  the last one the page shown stays, and **Delete** is off, so it never comes to stand on a page already looked at. A
+  range loses that page only: 32 deleted from *30–35* leaves *30–31* and *33–35*. It is off while the page shown is not
+  in the list, and while what is typed in **Search** or as the page number is not the page shown.
+- **×** takes its whole chip off: those pages printed properly.
+- The preview does not say what came out of the printer, so only the owner takes pages off. The next page, or the next
+  chip, comes under the pointer, so the second press of a double click on **Delete** or **×** takes nothing off.
 - The foot counts what **Print** prints, the box's pages too, *6 pages to reprint*, and at the end *No pages to
   reprint*.
 - **Leaving**, by the page's **×**, `Esc`, a click beside it or another PDF of the list, asks while a page is

@@ -49,7 +49,15 @@ export const reprintTexts = {
   add: "Add",
   range,
   remove: (range: string) => `Printed properly: take ${range} off the list`,
-  howTo: "Press × on what printed properly.",
+  // Going through the list to check its pages one by one, and taking the page shown off it.
+  previous: "Previous",
+  previousListed: "Previous page in the list",
+  next: "Next",
+  nextListed: "Next page in the list",
+  delete: "Delete",
+  deletePage: (n: number) => `Delete page ${n}`,
+  notListed: (n: number) => `Page ${n} is not in the list.`,
+  howTo: "Delete what printed properly.",
   left: (n: number) => (n === 0 ? "No pages to reprint" : `${pageCount(n)} to reprint`),
   print: "Print",
   // The dialog while the pages are made ready.

@@ -6,7 +6,7 @@ import * as dayData from "./api/day";
 import { confirmBox } from "./confirm.svelte";
 import { access } from "./readOnly.svelte";
 import { PageFinder } from "./pageFinder.svelte";
-import { pagesOf, withTyped, type PageRange } from "./pageRanges";
+import { pagesOf, withTyped, withoutPage, type PageRange } from "./pageRanges";
 import type { PickGroup, PickItem } from "./PickList.svelte";
 import type { Shell } from "./shell.svelte";
 import { texts } from "../texts";
@@ -125,8 +125,12 @@ export class ReprintState {
     return true;
   };
 
+  private pages = $derived.by(() => pagesOf(this.ranges));
   // The page shown is in the list.
-  isListed = $derived.by(() => pagesOf(this.ranges).includes(this.finder.page));
+  isListed = $derived.by(() => this.pages.includes(this.finder.page));
+  // The pages of the list next to the page shown, which itself may not be in it; null when there is none.
+  before = $derived.by(() => this.pages.filter((page) => page < this.finder.page).at(-1) ?? null);
+  after = $derived.by(() => this.pages.find((page) => page > this.finder.page) ?? null);
 
   // The preview's **Add**: the page shown.
   addShown = () => {
@@ -144,6 +148,15 @@ export class ReprintState {
   remove = (range: PageRange) => {
     this.ranges = this.ranges.filter((one) => one !== range);
     this.why = null;
+  };
+
+  // **Delete**: the page shown printed properly, and the next one of the list is shown. After the last one the
+  // page stays, so a page already looked at is never the next to be deleted.
+  removeShown = () => {
+    const { after } = this;
+    this.ranges = withoutPage(this.ranges, this.finder.page);
+    this.why = null;
+    if (after !== null) this.finder.show(after);
   };
 
   // **Print**: what is still in the box is added first, then the print preview shows every page of the

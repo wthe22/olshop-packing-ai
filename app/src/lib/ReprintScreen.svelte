@@ -1,9 +1,10 @@
 <script lang="ts">
   // Reprint (ui/reprint.md): the pages of a group PDF that did not print properly, printed again until each
   // one did. The open date's group PDFs at the left; in the middle the page shown, over the whole height; at
-  // the right a page found by its label, the box pages are typed in, a chip for each page or range with the ×
-  // that takes it off, and **Print**. Nothing here scrolls but a list too long for its room. The state is
-  // `reprint.svelte.ts`. Leaving asks first while a page is left.
+  // the right a page found by its label, the box pages are typed in, the buttons that go through the list and
+  // delete the page shown from it, a chip for each page or range with the × that takes it off, and **Print**.
+  // Nothing here scrolls but a list too long for its room. The state is `reprint.svelte.ts`. Leaving asks first
+  // while a page is left.
   import { untrack } from "svelte";
   import { texts } from "../texts";
   import DayChip from "./DayChip.svelte";
@@ -65,6 +66,25 @@
             </form>
             {#if list.why}<p class="why" role="alert">{list.why}</p>{/if}
             {#if list.ranges.length > 0}
+              <div class="steps">
+                <button
+                  title={words.previousListed}
+                  disabled={list.before === null}
+                  onclick={() => list.before !== null && list.finder.show(list.before)}>{words.previous}</button
+                >
+                <button
+                  title={words.nextListed}
+                  disabled={list.after === null}
+                  onclick={() => list.after !== null && list.finder.show(list.after)}>{words.next}</button
+                >
+                <!-- The next page comes under the same button: a double click deletes one, not two. -->
+                <button
+                  disabled={!list.isListed || list.finder.missed || list.finder.astray}
+                  title={list.isListed ? undefined : words.notListed(list.finder.page)}
+                  aria-label={words.deletePage(list.finder.page)}
+                  onclick={({ detail }) => detail < 2 && list.removeShown()}>{words.delete}</button
+                >
+              </div>
               <ul>
                 {#each list.ranges as range (range.first)}
                   {@const { first, last } = range}
@@ -140,9 +160,10 @@
     font-weight: 600;
   }
 
-  /* Room for three rows of chips, or two and why nothing was added, so **Print** stands still. */
+  /* Room for three rows of chips, or two and why nothing was added, so **Print** stands still; on a low window
+     as much of it as there is. */
   .pages {
-    min-height: 16.5rem;
+    min-height: min(18.5rem, 100cqh - 17.3rem);
     border-top: 1px solid var(--border-soft);
   }
 
@@ -191,13 +212,30 @@
     padding: 0.5rem 0;
   }
 
+  /* Over the chips, whose rows come and go: the buttons stand still while the list is gone through. */
+  .steps {
+    display: flex;
+    flex: none;
+    gap: 0.5rem;
+  }
+
+  /* The three on one line in the narrowest column. */
+  .steps button {
+    padding-inline: 0.6rem;
+  }
+
+  /* Apart from **Next**, so a press on one never hits the other. */
+  .steps button:last-child {
+    margin-left: auto;
+  }
+
   /* A chip for each page or range: its numbers, then its ×. */
   ul {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
     min-height: 0;
-    margin: 0.4rem 0;
+    margin: 0.1rem 0 0.2rem;
     padding: 0;
     overflow-y: auto;
     list-style: none;

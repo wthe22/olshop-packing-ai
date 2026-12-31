@@ -318,9 +318,11 @@ from the top. The missing PDF of a row and its muted buttons are as before this 
 - The page number is a box, to jump to a page. *7-* means 7 to the end, *-3* means 1 to 3.
 - A chip is small, its **×** apart from the number so it is not pressed by mistake; the first, wider gap was too far
   apart.
+- The list is gone through page by page: **Previous**, **Next**, and **Delete** for the page shown, which goes on to
+  the next one and splits a range. After the last one the page stays.
 - Dropped: a printer for *Sent* (it looks like an action, not a status), then a clock and four other signs; a ring
   before the code (it read as a button); the pages in the card's head.
-- Accepted at look 11; nothing waits.
+- Accepted at look 11. Look 12's buttons wait for the owner's look, with two questions.
 
 The owner's words (2026-12-24): *"i want to build reprint feature, v0.12. different from past implementation. the
 reprint feature will be made specially for printing errors. e.g. pdf have 35 pages, then this annoying printer
@@ -482,6 +484,24 @@ Look 10 (2026-12-28), on the clock: *"how about trying other icons? it still fee
 
 Look 11 (2026-12-28), on the pictures of *Sent* and the plain heads, asked whether it looks right and is to be built:
 *"okay"*. Built in 0.12.0-beta.2.
+
+Look 12 (2026-12-31), in use: *"for reprint pages, i need a next/previous button too on pages i select to reprint, so i
+can check them too. then i also want a delete button, which will automatically move to the next page in the list. if its a
+range, then it will break down the range into 2 parts if there is any remaining items. so by the end of the checking, if
+there is any left, ill just press print again and repeat until everything is done"*.
+
+- Cause: a step of the job had no control: with the paper in hand the listed pages are compared one by one, and a range
+  that came out in part had to be taken off and typed again.
+- The owner's: next and previous through the list; **Delete**, moving on to the next page; a range split in two.
+- The agent's: words on the buttons, as a second pair of **‹ ›** looked like the one that goes through the whole PDF; the
+  row over the chips, so it stands still while chips come and go; after the last page the page shown stays and
+  **Delete** is off, as going back would put it on a page just kept; the second press of a double click deletes nothing;
+  the line under the chips, now *Delete what printed properly.*, as × is no longer the only way.
+- The ui-reviewer's pass, FIX FIRST: **Delete** stood right against **Next**, now apart at the right end, under **Add**.
+  Cases it missed in the pictures, drawn and right: ten chips in a PDF of 253 pages, a page not listed, all deleted. Not
+  taken: a longer line under the chips, as the text-reviewer (SHOW) read the short one right.
+- Asked, not drawn: whether **Print** shows the first page of the list, ready for the next round (recommended); whether
+  the chip of the page shown is marked, which is the reviewer's.
 
 ## A past day, told from today
 
