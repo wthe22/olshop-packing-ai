@@ -210,7 +210,13 @@ fn the_images_that_are_not_couriers_are_written_by_their_hash() {
     let jnt = load_bundled().profiles[0].logos[0].hash.clone();
     let clash = ListEdit::NotCourier(vec![logo(&jnt, "")]);
     let error = write_list(BUNDLED_PARSER, BUNDLED_CONFIG, &clash).unwrap_err();
-    assert!(matches!(error, ListError::Check(_)), "{error:?}");
+    assert_eq!(
+        error.to_string(),
+        format!(
+            "The logo {jnt:?} is listed under both J&T Express · Default and Not couriers. Remove it from one of them."
+        ),
+        "with no line of a file never written"
+    );
 }
 
 #[test]
@@ -234,7 +240,7 @@ fn a_refused_list_says_why() {
         ),
         (
             ListEdit::ShipBy(vec![ship_by(None, "Batas Kirim", "")]),
-            ListError::NoForm("Batas Kirim".into()),
+            ListError::NoFormat("Batas Kirim".into()),
         ),
         (ListEdit::PackingList(vec![]), ListError::Empty),
         (
@@ -243,7 +249,17 @@ fn a_refused_list_says_why() {
         ),
         (
             ListEdit::OrderId(vec![id_rule(None, "", r"5\d{17", "")]),
-            ListError::BadForm(r"5\d{17".into(), "is not a valid regex".into()),
+            ListError::BadForm(
+                r"5\d{17".into(),
+                "is not a valid regex: unclosed counted repetition".into(),
+            ),
+        ),
+        (
+            ListEdit::OrderId(vec![id_rule(None, "", r"(?=5)\d{18}", "")]),
+            ListError::BadForm(
+                r"(?=5)\d{18}".into(),
+                "cannot be used: look-ahead and look-behind are not supported".into(),
+            ),
         ),
         (
             ListEdit::OrderId(vec![id_rule(None, "Order ID", r"\d*", "")]),
@@ -254,7 +270,7 @@ fn a_refused_list_says_why() {
         ),
         (
             ListEdit::OrderId(vec![id_rule(None, "Order ID", " ", "")]),
-            ListError::NoForm("Order ID".into()),
+            ListError::NoPattern("Order ID".into()),
         ),
         (
             ListEdit::NotCourier(vec![logo("not a hash", "")]),
@@ -270,19 +286,23 @@ fn a_refused_list_says_why() {
     }
 
     let said = [
-        (ListError::Empty, "Keep at least one."),
+        (ListError::Empty, "Keep at least one row."),
         (
             ListError::NoCaption("F".into()),
-            "Fill in Read after for F.",
+            "Fill in Text before in the row with F.",
         ),
-        (ListError::NoForm("C".into()), "Type what follows C."),
+        (
+            ListError::NoPattern("C".into()),
+            "Fill in Pattern for \"C\".",
+        ),
+        (ListError::NoFormat("C".into()), "Fill in Format for \"C\"."),
         (
             ListError::BadForm("F".into(), "is not a valid regex".into()),
             "The pattern F is not a valid regex.",
         ),
         (
             ListError::NotDateForm("%d".into()),
-            "%d does not read a whole date: write it as %d/%m/%Y.",
+            "The format %d does not give a whole date. Use day, month and year, like %d-%m-%Y.",
         ),
         (
             ListError::Logo(LogoFault::NotHash("x1".into())),
@@ -290,7 +310,7 @@ fn a_refused_list_says_why() {
         ),
         (
             ListError::Logo(LogoFault::NoHash("red".into())),
-            "Type the hash of the logo red.",
+            "Fill in Hash for \"red\".",
         ),
         (
             ListError::Logo(LogoFault::Twice("0123456789abcdef".into())),

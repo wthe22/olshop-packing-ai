@@ -457,7 +457,10 @@ fn a_refused_profile_says_why_and_writes_nothing() {
                 tracking_ids: vec![rule("", r"00\d{10")],
                 ..base()
             },
-            ProfileError::BadForm(r"00\d{10".into(), "is not a valid regex".into()),
+            ProfileError::BadForm(
+                r"00\d{10".into(),
+                "is not a valid regex: unclosed counted repetition".into(),
+            ),
         ),
         (
             ProfileEdit {
@@ -532,7 +535,7 @@ fn a_refused_profile_says_why_and_writes_nothing() {
         )
         .is_ok()
     );
-    // A logo of another profile's courier is refused by the file's own check.
+    // A keyword of another courier's profile is refused by the file's own check.
     let clash = ProfileEdit {
         keywords: vec!["GKS".into()],
         ..base()
@@ -545,10 +548,15 @@ fn a_refused_profile_says_why_and_writes_nothing() {
         &clash,
     )
     .unwrap_err();
-    assert!(matches!(error, ProfileError::Check(_)), "{error:?}");
+    assert!(
+        error
+            .to_string()
+            .starts_with("The keyword \"GKS\" is listed under both "),
+        "with no line of a file never written: {error}"
+    );
     assert_eq!(
         ProfileError::NoPattern("Resi".into()).to_string(),
-        "Type the tracking ID's pattern after Resi."
+        "Fill in Pattern for \"Resi\"."
     );
 }
 

@@ -149,7 +149,7 @@
           }}
         >
           <label>
-            <span>{texts.parseRules.readAfter}</span>
+            <span>{texts.parseRules.textBefore}</span>
             <input
               bind:value={caption}
               placeholder={texts.parseRules.anywhere}
@@ -157,7 +157,7 @@
               oninput={() => (formError = null)}
             />
           </label>
-          <span class="hint">{words.form.readAfter}</span>
+          <span class="hint">{words.form.textBefore}</span>
           <label>
             <span>{words.form.field}</span>
             <input class="mono" bind:value={form} spellcheck="false" oninput={() => (formError = null)} />

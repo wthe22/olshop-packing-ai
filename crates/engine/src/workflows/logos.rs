@@ -29,7 +29,7 @@ pub enum LogoFault {
 impl fmt::Display for LogoFault {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            LogoFault::NoHash(description) => write!(f, "Type the hash of the logo {description}."),
+            LogoFault::NoHash(description) => write!(f, "Fill in Hash for \"{description}\"."),
             LogoFault::NotHash(hash) => {
                 write!(f, "{hash} is not a hash: 16 characters, 0 to 9 and a to f.")
             }

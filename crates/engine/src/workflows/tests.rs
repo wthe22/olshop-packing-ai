@@ -258,14 +258,14 @@ fn every_check_names_its_line_and_column() {
             In::Parser,
             "schema = \"2.0\"\n[[couriers]]\ncode = \"J&T\"\nname = \"x\"\n".into(),
             (3, 8),
-            "lower-case",
+            "small letters",
         ),
         (
             "a courier twice",
             In::Parser,
             format!("{PARSER_HEAD}[[couriers]]\ncode = \"jnt\"\nname = \"again\"\n"),
             (6, 8),
-            "twice",
+            "two couriers have the Courier ID \"jnt\"",
         ),
         (
             "a profile naming no courier",
@@ -324,7 +324,7 @@ fn every_check_names_its_line_and_column() {
                  logos = [{{ hash = \"0123456789abcdef\" }}]\n"
             ),
             (10, 19),
-            "is given to jnt and to [not_courier]",
+            " · J&T and Not couriers. Remove it from one of them.",
         ),
         (
             "an Order ID pattern that is no regex",
@@ -345,7 +345,7 @@ fn every_check_names_its_line_and_column() {
             In::Parser,
             format!("{PARSER_HEAD}[[ship_by]]\ncaption = \"Batas\"\nformat = \"%d-%m\"\n"),
             (7, 10),
-            "format \"%d-%m\" does not read a whole date",
+            "format \"%d-%m\" does not give a whole date",
         ),
         (
             "a ship-by rule with no format",

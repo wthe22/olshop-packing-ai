@@ -722,8 +722,7 @@ Changed, the agent's:
   without *read again*, as going on needs no new read; a file added says which button to press.
 - Tooltips: a mark says *Problem* or *Warning* without its number; **Open** and **Ignore and continue** have none; the
   grey **×**, **Use** and **Save** say why.
-- Messages: a pattern refused in a box is named, without the regex library's reason, which stays for a rules file edited
-  by hand; an amend whose batch another copy changed says so in the Day screen's words; a PDF that cannot be written, in
+- Messages: a pattern refused in a box is named, with why; an amend whose batch another copy changed says so in the Day screen's words; a PDF that cannot be written, in
   Windows' words.
 - Two rows widened for the longer words: on the tracking ID's question **Try disabled profiles** takes a line of its own,
   as on the logo's; on the copies' question the first column holds *Keep batch 12's copy*. Both looked at in 1026 × 700,

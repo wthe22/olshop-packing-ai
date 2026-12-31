@@ -27,7 +27,6 @@ of every courier or profile beside it.
 ```
 ┌ Parse rules ───────────────────────────────────────────────────────────────────── [×] ┐
 │ [Couriers] [Label profiles] [Order ID] [Ship by] [Packing list]               [View] [Edit]│
-│ The names orders show. A label gets its courier from a label profile.                   │
 │ ┌──────────────────────────────────────────────────────────────────────────────────────┐│
 │ │ COURIER            COURIER ID       LABEL PROFILES                                    ││
 │ │ Gojek              gojek            (Default)                                         ││
@@ -40,11 +39,11 @@ of every courier or profile beside it.
 
 | Tab | Line under the tabs | Card |
 |---|---|---|
-| Couriers | *The names orders show. A label gets its courier from a label profile.* | **Courier**, **Courier ID** (mono, as the file and a sort rule's text write it) and **Label profiles** (a chip each profile that names it, a disabled one dashed and faint with *Disabled* as its tooltip; *None* when none), the couriers A–Z wherever the file has them |
-| Label profiles | *One for each label layout of a courier. A label gets that courier when its logo and tracking ID match.* | [The profiles' table](#the-profiles-table); with no courier yet, its one row says *No couriers yet. A label profile names one: add it on Couriers.*, *Couriers* a link that opens that tab Under the card, always, a row *Not couriers: 5 images*, *The buying channels' strips, never asked about.*, no button: they are edited in **Edit** ([Not couriers](#not-couriers)) |
-| Order ID | *Tried from the top. With Read after, the ID right after those words.* | The [rule rows](#rule-rows): **Read after**, **Pattern**, **Description** |
-| Ship by | *Tried from the top: the date right after those words, in its format: %d day, %m month, %Y year.* | The rule rows: **Read after**, **Format**, **Description**; a format that does not read a whole date is refused on **Save** |
-| Packing list | *A page headed by one of these, with no courier logo, is the shop's packing list, not a label.* | A box each heading, **×** and **+ Add** |
+| Couriers | None | **Courier**, **Courier ID** (mono, as the file and a sort rule's text write it) and **Label profiles** (a chip each profile that names it, a disabled one dashed and faint with *Disabled* as its tooltip; *None* when none), the couriers A–Z wherever the file has them |
+| Label profiles | *One for each label layout of a courier.* | [The profiles' table](#the-profiles-table); with no courier yet, its one row says *No couriers yet. Add one on Couriers.*, *Couriers* a link that opens that tab. Under the card, always, a row *Not couriers: 5 images*, *Images on labels that are not courier logos.*, no button: they are edited in **Edit** ([Not couriers](#not-couriers)) |
+| Order ID | *The patterns are tried from the top. If Text before is filled in, the ID is read right after that text.* | The [rule rows](#rule-rows): **Text before**, **Pattern**, **Description** |
+| Ship by | *The rows are tried from the top. The date is read right after the text in Text before. In Format, %d is the day, %m the month, %Y the year.* | The rule rows: **Text before**, **Format**, **Description**; a format that does not read a whole date is refused on **Save** (*The format %d-%m does not give a whole date. Use day, month and year, like %d-%m-%Y.*) |
+| Packing list | *A page with one of these headings and no courier logo is the shop's packing list, not a label.* | A box each heading, **×** and **+ Add** |
 
 Every list and table of the page shows the couriers A–Z (case ignored, numbers in number order), the
 profile form's **Courier** choice too; the file keeps its own order. The tabs keep their place while their card changes, and stay in view with **View** / **Edit** while the page scrolls, the table's column heads and the list beside a form under them. **Edit** opens the first courier or profile, as the
@@ -113,7 +112,7 @@ the screen, and the form's foot band stays at the bottom.
 ```
 │ SPX · Hemat                                                                             │
 │ ┌──────────────────┐ ┌──────────────────────────────────────────────────────────────┐ │
-│ │ J&T Express  [+] │ │ (●─) Enabled  Labels are read with it.                        │ │
+│ │ J&T Express  [+] │ │ (●─) Enabled  This profile is used to read labels.            │ │
 │ │     Default      │ │ Name   [Hemat         ]  …  the profile form                 │ │
 │ │ SPX          [+] │ │                                                              │ │
 │ │ ▌   Hemat        │ │ [Delete]               Unsaved changes  [Reset]  [Save]      │ │
@@ -145,10 +144,10 @@ under the list.
 - **+ New courier** asks the name and the ID only: no tracking ID, and no label profile comes with it
   ([D-UI-48](../decisions/ui-screens.md)). The courier goes after the others in the file; its profiles are
   added on Label profiles, a courier's **+**.
-- **Delete**, only for a courier that is written, asks *Delete Grab?* — *Orders saved with it show grab
-  instead of its name.* (with *Its 2 label profiles will also be deleted.* first when it has any) [Delete] [Cancel], then
+- **Delete**, only for a courier that is written, asks *Delete Grab?* — *Saved orders will show the ID
+  grab instead of the name Grab.* (with *Its 2 label profiles will also be deleted.* first when it has any) [Delete] [Cancel], then
   takes the courier and its profiles out of the file. It is grey while a sort rule picks the courier
-  (`courier equals`), with *Sort rule harian picks it* as its tooltip.
+  (`courier equals`), with *Used by the sort rule harian* as its tooltip.
 - **Save** writes the name; its code stays, so saved orders and sort rules keep it. A new courier stays
   open after **Save**, now written.
 
@@ -157,32 +156,32 @@ under the list.
 Whether the profile is read stands on top, apart from what it reads, as a Sort rule's switch does:
 
 ```
-│ (●─) Enabled  Labels are read with it.                                        │
+│ (●─) Enabled  This profile is used to read labels.                            │
 │───────────────────────────────────────────────────────────────────────────────│
 │ Name          [Default                           ]                            │
 │ Courier       [Gojek                           ▾ ]                            │
-│ Tracking IDs  Tried from the top. With Read after, the ID right after those … │
-│ READ AFTER          PATTERN                   DESCRIPTION                     │
+│ Tracking IDs  The patterns are tried from the top. If Text before is filled … │
+│ TEXT BEFORE         PATTERN                   DESCRIPTION                     │
 │ [Anywhere        ] [[A-Z]{2}\d{4}|\d{2}…  ] [                  ] ↑ ↓ ×        │
 │ + Add                                                                         │
-│ Keywords      Words that name the courier when the label has no image at …    │
+│ Keywords      Words that identify the courier when a label has no image at …  │
 │ [GKS                                                               ] ×        │
 │ + Add                                                                         │
-│ Logos         The logos that name it. × forgets one: the next read asks a…    │
+│ Logos         Logos that identify this courier. If you remove one, the app …  │
 │ HASH               DESCRIPTION                                                │
 │ [39b9b7b9f61d0e7f] [red J&T, 975x377 px              ] [Move to ▾] ×          │
 │ + Add                                                                         │
 │ [Delete]                                   Unsaved changes  [Reset]  [Save]   │
 ```
 
-- **The switch**: *Enabled* — *Labels are read with it.*; *Disabled* — *Labels are read as if it were not
-  there, and its logos are asked about again.* For trying a profile out. **Save** writes it with the rest.
+- **The switch**: *Enabled* — *This profile is used to read labels.*; *Disabled* — *This profile is not used to read labels. The
+  app will ask about its logos again.* For trying a profile out. **Save** writes it with the rest.
 - **Name**: unique among its courier's profiles, whatever its case, so every courier may have a *Default*.
   A new profile of a courier with none of that name starts as *Default*, and **Save** is live as it opens:
   a new one is saved as it stands, with no change first (*Unsaved changes* and **Reset** wait for one). The logo prompt's buttons show the
   courier alone when it has one profile that is on, else the courier and the name: *SPX · Hemat*.
 - **Courier**: the courier it names.
-- **Tracking IDs**: the [rule rows](#rule-rows), **Read after** empty: anywhere on the label.
+- **Tracking IDs**: the [rule rows](#rule-rows), **Text before** empty: anywhere on the label.
 - **Keywords**: words that name the courier on a label with no image at its top at all (no logo and no
   shop strip: a strip counts as an image), each matched whole and as written, a box each, **×** and
   **+ Add**. The hint says so: *Words that identify the courier when a label has no image at the top. Type
@@ -191,33 +190,38 @@ Whether the profile is read stands on top, apart from what it reads, as a Sort r
   next read asks about it again) and **+ Add** for another, typed or pasted by its hash; shown even with
   none, so a new profile can get one. *Not a hash: 16 characters, 0 to 9 and a to f* across the row under
   a box that is not one, and **Save** is grey, *Fill in or fix the boxes first* on hover; a hash is written in
-  small letters. **Move to** on each row (*Give this logo to another courier now* on hover) lists the
+  small letters. **Move to** on each row (*The move is saved at once* on hover) lists the
   other profiles that are on, as the logo prompt names them, and *Not a courier*; a choice writes
   `parser.toml` at once, the logo leaving this profile with its description and joining that one, so a
   logo answered wrongly is put right in one choice ([D-UI-53](../decisions/ui-screens.md)). Unsaved
-  changes are asked about first; a row whose hash is not one has it grey. Two couriers' profiles that are on
-  cannot hold one hash: it is refused over the foot until the other lets it go; one that is off holds it
+  changes are asked about first; a row whose hash is empty or not one has it grey, *Fill in a valid hash first* on hover. Two
+  couriers' profiles that are on cannot hold one hash: it is refused over the foot until the other lets it go (*The logo
+  "39b9b7b9f61d0e7f" is listed under both J&T Express · Default and SPX · Hemat. Remove it from one of them.*); one that is off holds it
   freely. The hash is shown only here, never in the viewed table.
-- **Delete**, only for a profile that is written, asks *Delete Gojek · Default?* — *The courier will not be deleted. The app will ask about its logos again at the next read.* [Delete] [Cancel].
+- **Delete**, only for a profile that is written, asks *Delete Gojek · Default?* — *The courier Gojek will stay. The app will ask about this profile's logos again at the next read.* (the first sentence alone for a profile with no logo) [Delete] [Cancel].
 
 ## Not couriers
 
 The images answered *Not a courier* (a buying channel's strip), opened from the end of the list beside the
-profile form, titled *Not couriers*: *Images on labels that are not courier logos. If you remove one, The app will ask about it again.*, then the same logo rows as a profile's (**Hash**, **Description**,
+profile form, titled *Not couriers*: *Images on labels that are not courier logos. If you remove one, the app will ask about it again.*, then the same logo rows as a profile's (**Hash**, **Description**,
 **×**, **+ Add**, **Move to** listing the profiles that are on) and the foot band with **Reset** and
 **Save**. Saved empty, every one is forgotten. A hash a courier's profile that is on holds is refused over
 the foot.
 
 ## Rule rows
 
-Rules tried from the top, a row each, under heads in capitals: **Read after** (empty, showing *Anywhere*:
-anywhere on the label), **Pattern** (a regex; *Not a valid regex* under it while it is not one) or **Format** (a
+Rules tried from the top, a row each, under heads in capitals: **Text before** (empty, showing *Anywhere*:
+anywhere on the label), **Pattern** (a regex; *Not a valid regex* under it while it is not one; one the back end
+cannot use is refused over the foot with the reason, *The pattern (?=JY)\d+ cannot be used: look-ahead and look-behind
+are not supported.*) or **Format** (a
 strptime date format), and **Description** (the owner's note), with **↑** **↓** to move a row, **×** to take
 it out and **+ Add** for another. A row moved or changed keeps the keys a newer copy wrote in it. An empty
-row is left out. A list that would be empty is refused over the foot: *Keep at least one.*
+row is left out. One with a box missing is refused over the foot, the box and its row named: *Fill in Pattern for
+"Resi".*, *Fill in Format for "Batas Kirim".*, *Fill in Text before in the row with %d-%m-%Y.*, and a logo's *Fill in
+Hash for "red strip".* A list that would be empty is refused too: *Keep at least one row.*
 
 Under the rows of patterns (Order ID, a profile's tracking IDs), on their columns, *Example ID* under
-**Read after**, its box under **Pattern**, and under **Description** *Paste an ID from a label to see which
+**Text before**, its box under **Pattern**, and under **Description** *Paste an ID from a label to see which
 pattern matches it.*, then *Matches the marked pattern.*, *Matches the 2 marked patterns.* or *No pattern matches
 it.*; the box of each pattern that matches is shaded green. It is never saved, and Enter in it does nothing
 ([D-UI-53](../decisions/ui-screens.md)). A description longer than its box ends in …, shown whole on

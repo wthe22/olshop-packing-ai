@@ -24,6 +24,7 @@ import { answerQuestions } from "./answers.mjs";
 
 const { default: ParseRulesScreen } = await import("../src/lib/ParseRulesScreen.svelte");
 const { texts } = await import("../src/texts.ts");
+const { startTexts } = await import("../src/startTexts.ts");
 const { access } = await import("../src/lib/readOnly.svelte.ts");
 
 const t = texts.parseRules;
@@ -62,10 +63,10 @@ test("a list is edited in its tab, written whole and in order, and a refusal sho
   await tab(t.packingList);
   await fireEvent.click(within(form()).getByRole("button", { name: t.remove }));
   await fireEvent.click(within(form()).getByRole("button", { name: cw.save }));
-  await within(form()).findByText("Keep at least one.");
+  await within(form()).findByText("Keep at least one row.");
   await fireEvent.click(within(form()).getByRole("button", { name: t.reset }));
   assert.equal(within(form()).getAllByRole("textbox").length, 1, "Reset draws the list as written");
-  assert.equal(within(form()).queryByText("Keep at least one."), null);
+  assert.equal(within(form()).queryByText("Keep at least one row."), null);
 
   await tab(t.orderId);
   await fireEvent.input(within(form()).getAllByRole("textbox", { name: t.pattern })[0], { target: { value: "5\\d{17" } });
@@ -110,7 +111,11 @@ test("read-only, the tabs work and every other button and box is off", async () 
       for (const button of screen.queryAllByRole("button").filter(free)) {
         assert.ok(button.matches(":disabled"), `${name}: ${button.textContent}`);
       }
-      for (const box of screen.queryAllByRole("textbox")) assert.ok(box.matches(":disabled"), name);
+      for (const box of screen.queryAllByRole("textbox")) {
+        assert.ok(box.matches(":disabled"), name);
+        assert.equal(box.closest("fieldset").title, startTexts.dayLine, `${name}: why its boxes are off`);
+      }
+      for (const move of screen.queryAllByRole("button", { name: t.up })) assert.equal(move.title, startTexts.dayLine);
     }
   } finally {
     access.readOnly = false;

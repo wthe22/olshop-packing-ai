@@ -57,7 +57,7 @@ Open **More** › **Settings** in the title bar. Each row is a setting at the le
   ([Checking a date's data](03-changes.md#checking-a-dates-data)).
 - The accounts and their shops are on the **Shops** page ([Shops](03-changes.md#shops)), not here.
 - How labels are read is on **More** › **Parse rules** in the title bar, a tab each: **Couriers**, A–Z with each
-  one's *Courier ID* (rename one, **Delete**, grey while a sort rule picks it; **New courier**, its name and
+  one's *Courier ID* (rename one, **Delete**, grey while a sort rule uses it; **New courier**, its name and
   its ID only, its label profiles added after); **Label profiles**, each courier with its
   profiles under it, their tracking IDs, keywords and logo counts side by side to compare (in **Edit**, a courier's **+**
   adds one; the *Enabled* switch on top, **Delete**, **Reset**); **Order ID** and **Ship by** (`%d/%m/%Y`),
@@ -65,8 +65,8 @@ Open **More** › **Settings** in the title bar. Each row is a setting at the le
   tables are viewed or edited: **View** shows them, their text free to copy; **Edit** puts the form beside
   the list of them, the next one a press away. **Save** keeps the form open; **View** goes back to the
   table; **Reset** puts the boxes back as saved. In **Edit** a profile's logos show their hash: a wrong
-  logo answer is undone with the logo's **×** (the next read asks about it again), and a logo is moved by
-  adding its hash in the other profile. **Not couriers**, at the end of the list, holds the buying
+  logo answer is undone with the logo's **×** (the next read asks about it again), and a logo is moved
+  to another profile with **Move to**. **Not couriers**, at the end of the list, holds the buying
   channels' strips the same way.
 - **About** — what the program does, its version (**v0.9.0-alpha.2**), the time it was built, the PDFium version
   and the schema version of each file the program keeps: `day.toml`, `orders.csv`, `order-contents.toml`,

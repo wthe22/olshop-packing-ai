@@ -3,7 +3,7 @@
 // The tracking-ID and Order ID questions' form (new-batch.md › The read questions): **Add pattern** and
 // **Change pattern** draft from the ID in the box, which starts on the page's guess but is what the owner
 // typed, and the line under the form says whether that ID fits. A courier's form the ID does not fit
-// is kept, the draft added beside it, so its other IDs still fit. **Read after** sends the words the ID
+// is kept, the draft added beside it, so its other IDs still fit. **Text before** sends the words the ID
 // is printed after, empty for anywhere.
 //
 // Run in `app/`: `npm test`.
@@ -44,7 +44,7 @@ const tracking = (courier, guess) => ({
 const box = () => screen.getByRole("textbox");
 // The form's own boxes, once it is open.
 const formBox = () => screen.getByRole("textbox", { name: words.form.field });
-const readAfter = () => screen.getByRole("textbox", { name: texts.parseRules.readAfter });
+const textBefore = () => screen.getByRole("textbox", { name: texts.parseRules.textBefore });
 
 afterEach(cleanup);
 
@@ -100,17 +100,17 @@ test("Use and Save say what to type while their box is empty; a pattern that is 
   assert.ok(screen.getByText(words.form.notRegex));
 });
 
-test("Read after starts empty, read anywhere, and is sent with the form", async () => {
+test("Text before starts empty, read anywhere, and is sent with the form", async () => {
   const saved = [];
   draw({ kind: "order_id", key: "o", asked: { at, file: "a.pdf", last: 1, guess: "260000ABCD1EFG" } }, async (caption, form) => {
     saved.push([caption, form]);
     return null;
   });
   await fireEvent.click(screen.getByRole("button", { name: words.addForm }));
-  assert.equal(readAfter().value, "");
-  assert.equal(readAfter().placeholder, texts.parseRules.anywhere);
+  assert.equal(textBefore().value, "");
+  assert.equal(textBefore().placeholder, texts.parseRules.anywhere);
   assert.ok(screen.getByText(words.orderId.formSaved), "where Save writes it");
-  await fireEvent.input(readAfter(), { target: { value: " No. Pesanan " } });
+  await fireEvent.input(textBefore(), { target: { value: " No. Pesanan " } });
   await fireEvent.click(screen.getByRole("button", { name: words.save }));
   assert.deepEqual(saved, [["No. Pesanan", "\\d{6}[0-9A-Z]{8}"]]);
 });
@@ -118,9 +118,9 @@ test("Read after starts empty, read anywhere, and is sent with the form", async 
 test("a form Save refuses says why until either box is changed", async () => {
   draw({ kind: "order_id", key: "o", asked: { at, file: "a.pdf", last: 1, guess: "260000ABCD1EFG" } }, async () => "Not on this label.");
   await fireEvent.click(screen.getByRole("button", { name: words.addForm }));
-  await fireEvent.input(readAfter(), { target: { value: "No. Pesanan" } });
+  await fireEvent.input(textBefore(), { target: { value: "No. Pesanan" } });
   await fireEvent.click(screen.getByRole("button", { name: words.save }));
   assert.ok(await screen.findByText("Not on this label."));
-  await fireEvent.input(readAfter(), { target: { value: "Order ID" } });
+  await fireEvent.input(textBefore(), { target: { value: "Order ID" } });
   assert.equal(screen.queryByText("Not on this label."), null, "cleared on a change");
 });

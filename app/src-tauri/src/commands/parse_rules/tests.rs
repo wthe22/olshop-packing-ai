@@ -79,11 +79,11 @@ fn the_page_shows_every_part_and_a_list_is_written_into_the_data_folder() {
     }]);
     assert_eq!(
         write_one_list(&state, &not_a_date).unwrap_err(),
-        "%d-%m does not read a whole date: write it as %d/%m/%Y."
+        "The format %d-%m does not give a whole date. Use day, month and year, like %d-%m-%Y."
     );
 
     let refused = write_one_list(&state, &ListEdit::PackingList(vec![]));
-    assert_eq!(refused.unwrap_err(), "Keep at least one.");
+    assert_eq!(refused.unwrap_err(), "Keep at least one row.");
 }
 
 #[test]

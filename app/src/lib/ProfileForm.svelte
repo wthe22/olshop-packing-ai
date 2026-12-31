@@ -143,7 +143,7 @@
 
     <span class="part">{words.trackingIds}</span>
     <span class="note">{words.trackingIdsHint}</span>
-    <RuleRows bind:rows caption={t.readAfter} value={t.pattern} regex />
+    <RuleRows bind:rows caption={t.textBefore} value={t.pattern} regex />
 
     <span class="part">{words.keywords}</span>
     <span class="note">{words.keywordsHint}</span>

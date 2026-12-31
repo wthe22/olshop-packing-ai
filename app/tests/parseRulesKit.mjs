@@ -95,7 +95,7 @@ export function backend(start = rules()) {
       (now = { ...now, profiles: now.profiles.filter((p) => !same(p, courier, name)) }),
     parse_list_write: ({ edit }) => {
       if (edit.kind === "not_courier") return (now = { ...now, not_couriers: edit.entries });
-      if (edit.entries.length === 0) throw "Keep at least one.";
+      if (edit.entries.length === 0) throw "Keep at least one row.";
       if (edit.kind === "ship_by") now = { ...now, ship_by: edit.entries };
       if (edit.kind === "order_id") now = { ...now, order_ids: edit.entries };
       return now;

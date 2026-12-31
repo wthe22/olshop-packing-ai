@@ -302,8 +302,8 @@ stands on the left, the answers on the right:
 │  │   page)    │   For this batch only. To remember it for every batch, change Parse    │
 │  │            │   rules.                                                               │
 │  │            │   [Use] [Add pattern]                                                  │
-│  │            │   Read after  [Anywhere                     ]                          │
-│  │            │               The words printed just before the ID. Leave it empty to  │
+│  │            │   Text before [Anywhere                     ]                          │
+│  │            │               The text printed just before the ID. Leave it empty to   │
 │  │            │               find the ID anywhere.                                    │
 │  │            │   Form        [\d{18}                       ]                          │
 │  │            │               Matches ZZ0000000803                                     │
@@ -322,12 +322,12 @@ stands on the left, the answers on the right:
   -.*); while the box is empty **Use** is grey, *Type the Order ID first* or *Type the tracking ID first*.
 - **Add pattern** (Order ID) opens a box for a regex that matches every Order ID of this style, drafted from the ID in
   the box (the page's token, or what the owner typed over it) and with the same *Matches …* line, for that ID,
-  as the courier form, under a *Read after* box: the words printed just before the ID, empty (*Anywhere*)
+  as the courier form, under a *Text before* box: the words printed just before the ID, empty (*Anywhere*)
   for an ID found anywhere on the label ([D-UI-53](../decisions/ui-screens.md)). **Save** adds the rule to
   `[[order_id]]` in `parser.toml` ([parser](../rules-file/parser.md)), so every such page finds its Order
-  ID at the next **Read labels**: a rule with no Read after after the last such rule, one with it last; a
-  rule the file already has (the same Read after and form) is not added twice. The line under the form
-  says where: *Save writes it into Parse rules: Order ID.* With a Read after, **Save** first reads the page
+  ID at the next **Read labels**: a rule with no Text before after the last such rule, one with it last; a
+  rule the file already has (the same Text before and form) is not added twice. The line under the form
+  says where: *Save writes it into Parse rules: Order ID.* With a Text before, **Save** first reads the page
   with the new rule; reading no Order ID there, it writes nothing and says which, in place of the
   *Matches* line, until either box is changed: *"No. Pesanan" is not printed on this label.* or *No ID that
   matches this pattern comes right after "No. Pesanan" on this label.* With the pattern's box empty **Save** is
@@ -336,10 +336,10 @@ stands on the left, the answers on the right:
   matches no form) opens that courier's form the same way, the draft of the ID in the box added after a `|` when the form does not match it, so its other
   IDs still do. It changes the first of that courier's profiles that is on, named under the box, on one
   line: *Save writes it into Parse rules: J&T Express · Default.*; a courier with no profile gets one, *Save
-  writes it into Parse rules, in a new label profile: JNE · Default.* Its rule with the same Read after
+  writes it into Parse rules, in a new label profile: JNE · Default.* Its rule with the same Text before
   (letters only, any case)
-  has its form changed; with none, the rule is added, with no Read after on top, else last. With a Read
-  after, **Save** reads the order's label with it first, and refuses as **Add pattern** does. **New courier** (tracking ID, no courier) opens the courier form. **Back** and Esc return to
+  has its form changed; with none, the rule is added, with no Text before on top, else last. With a
+  Text before, **Save** reads the order's label with it first, and refuses as **Add pattern** does. **New courier** (tracking ID, no courier) opens the courier form. **Back** and Esc return to
   the box.
 - *Which courier delivers these 3 orders?* says what the clues say (*The logo says J&T Express, the tracking ID
   matches SiCepat.*; none, *Nothing on the label shows the courier.*; two logos naming two

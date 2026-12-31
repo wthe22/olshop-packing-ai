@@ -343,7 +343,8 @@ export class ParseRulesPage {
   };
 
   deleteProfile = async (courier: string, name: string) => {
-    if (!(await confirmBox.ask(texts.profiles.askDelete(this.courierName(courier), name)))) return;
+    const logos = this.profilesOf(courier).find((profile) => profile.name === name)?.logos.length ?? 0;
+    if (!(await confirmBox.ask(texts.profiles.askDelete(this.courierName(courier), name, logos)))) return;
     if (await this.write(() => deleteProfile(courier, name))) this.reopen();
   };
 

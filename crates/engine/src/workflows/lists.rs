@@ -12,6 +12,7 @@ use std::str::FromStr;
 use toml_edit::{Array, ArrayOfTables, DocumentMut, Item, Table, Value};
 
 use super::edit::{literal, set_text, set_value};
+use super::load::load_edited;
 use super::logos::{LogoEdit, LogoFault, checked_logos, logo_values};
 use super::parser_file::form_fault;
 use super::{Workflows, WorkflowsError, load_workflows};
@@ -92,7 +93,7 @@ pub fn write_list(
         }
     }
     let written = doc.to_string();
-    let workflows = load_workflows(&written, config)?;
+    let workflows = load_edited(&written, config)?;
     Ok((written, workflows))
 }
 
@@ -123,7 +124,7 @@ fn order_id_tables(
         if pattern.is_empty() {
             match caption.is_empty() {
                 true => continue,
-                false => return Err(ListError::NoForm(caption.to_string())),
+                false => return Err(ListError::NoPattern(caption.to_string())),
             }
         }
         regex(pattern)?;
@@ -153,7 +154,7 @@ fn ship_by_tables(
         match (caption.is_empty(), format.is_empty()) {
             (true, true) => continue,
             (true, false) => return Err(ListError::NoCaption(format.to_string())),
-            (false, true) => return Err(ListError::NoForm(caption.to_string())),
+            (false, true) => return Err(ListError::NoFormat(caption.to_string())),
             (false, false) => {}
         }
         if DateFormat::new(format).is_none() {
@@ -350,8 +351,10 @@ pub enum ListError {
     NotDateForm(String),
     /// A date format with no caption before it.
     NoCaption(String),
-    /// A caption with no pattern or format after it.
-    NoForm(String),
+    /// A caption to read an Order ID after, with no pattern.
+    NoPattern(String),
+    /// A caption to read a date after, with no format.
+    NoFormat(String),
     /// A logo that cannot be written.
     Logo(LogoFault),
 }
@@ -366,16 +369,19 @@ impl fmt::Display for ListError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             ListError::Check(error) => error.fmt(f),
-            ListError::Empty => f.write_str("Keep at least one."),
+            ListError::Empty => f.write_str("Keep at least one row."),
             ListError::BadForm(form, why) => write!(f, "The pattern {form} {why}."),
             ListError::NotDateForm(format) => {
                 write!(
                     f,
-                    "{format} does not read a whole date: write it as %d/%m/%Y."
+                    "The format {format} does not give a whole date. Use day, month and year, like %d-%m-%Y."
                 )
             }
-            ListError::NoCaption(format) => write!(f, "Fill in Read after for {format}."),
-            ListError::NoForm(caption) => write!(f, "Type what follows {caption}."),
+            ListError::NoCaption(format) => {
+                write!(f, "Fill in Text before in the row with {format}.")
+            }
+            ListError::NoPattern(caption) => write!(f, "Fill in Pattern for \"{caption}\"."),
+            ListError::NoFormat(caption) => write!(f, "Fill in Format for \"{caption}\"."),
             ListError::Logo(fault) => fault.fmt(f),
         }
     }

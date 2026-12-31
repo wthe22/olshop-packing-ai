@@ -43,7 +43,7 @@ batch can still be saved ([D-APP-59](../decisions/app.md), [D-UI-49](../decision
 | Refused | On Shops, a shop name another account lists, or an account name taken | Under the box: *`<account>` already has this shop. Remove it there first.* / *Another account has this name.* |
 | Refused | On the [shop prompt](new-batch.md#the-shop-prompt), an account name that cannot be used | Above the buttons, and nothing is written: *Not saved: another account has the name "`<name>`".* / *Not saved: an account name must be 1 to 40 letters, digits, single spaces, - or _.* / *Not saved: "No account" is used for shops without an account. Use another name.* / *Not saved: `<name>` was renamed or deleted after the labels were read. Read the labels again.* |
 | Refused | A value typed that is empty or holds other than letters, digits and `-` | Under the box, and nothing is used: *An Order ID can only have letters, digits and -.* |
-| Refused | **Save** of a form with Read after that reads no ID on the label asked about | Under the form, in place of *Matches*: *"`<words>`" is not printed on this label.* or *No ID that matches this pattern comes right after "`<words>`" on this label.*; nothing is written, and it goes when either box is changed |
+| Refused | **Save** of a form with Text before that reads no ID on the label asked about | Under the form, in place of *Matches*: *"`<words>`" is not printed on this label.* or *No ID that matches this pattern comes right after "`<words>`" on this label.*; nothing is written, and it goes when either box is changed |
 
 ## Saving and reverting
 

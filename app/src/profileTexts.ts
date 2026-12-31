@@ -9,20 +9,21 @@ export const profileTexts = {
   // The switch on top of the form, and the line beside it.
   enabled: "Enabled",
   disabled: "Disabled",
-  enabledHint: "Labels are read with it.",
+  enabledHint: "This profile is used to read labels.",
   disabledHint: "This profile is not used to read labels. The app will ask about its logos again.",
   trackingIds: "Tracking IDs",
-  trackingIdsHint: "Tried from the top. With Read after, the ID right after those words.",
+  trackingIdsHint: "The patterns are tried from the top. If Text before is filled in, the ID is read right after that text.",
   keywords: "Keywords",
   keywordsHint:
     "Words that identify the courier when a label has no image at the top. Type them exactly as printed.",
   logos: "Logos",
   logosHint:
-    "Logos that identify this courier. If you remove one, The app will ask about it again.",
+    "Logos that identify this courier. If you remove one, the app will ask about it again.",
   delete: "Delete",
-  askDelete: (courier: string, name: string): Question => ({
+  // `logos`: how many the profile has.
+  askDelete: (courier: string, name: string, logos: number): Question => ({
     title: `Delete ${courier} · ${name}?`,
-    body: "The courier will not be deleted. The app will ask about its logos again at the next read.",
+    body: `The courier ${courier} will stay.${logos === 0 ? "" : " The app will ask about this profile's logos again at the next read."}`,
     warning: true,
     ok: "Delete",
   }),

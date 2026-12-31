@@ -104,7 +104,9 @@ fn a_refused_courier_says_why_and_writes_nothing() {
         // No courier is named so, but a profile is.
         (
             new("kc", "Kurir Contoh", Some(r"KC\d{10")),
-            CourierError::Profile(r"The pattern KC\d{10 is not a valid regex.".into()),
+            CourierError::Profile(
+                r"The pattern KC\d{10 is not a valid regex: unclosed counted repetition.".into(),
+            ),
         ),
         (
             new("kc", "Kurir Contoh", Some(r"KC\d*|")),
@@ -208,6 +210,6 @@ name = "Lainnya"
     );
     assert_eq!(
         CourierError::Picked("harian".into()).to_string(),
-        "Sort rule harian picks it."
+        "The sort rule harian uses this courier. Remove the courier from that rule first."
     );
 }

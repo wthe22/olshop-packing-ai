@@ -14,6 +14,7 @@ use super::couriers::{DEFAULT_PROFILE, tables};
 use super::edit::{literal, same_caption, set_text};
 use super::inline::{described, inline_of, put, spaced};
 use super::lists::set_list;
+use super::load::load_edited;
 use super::logos::{LogoEdit, LogoFault, checked_logos, logo_values};
 use super::parser_file::form_fault;
 use super::{Workflows, WorkflowsError, load_workflows};
@@ -50,7 +51,7 @@ pub fn add_profile(
     edit: &ProfileEdit,
 ) -> Result<(String, Workflows), ProfileError> {
     let written = add_profile_to(parser.to_string(), config, edit)?;
-    let workflows = load_workflows(&written, config)?;
+    let workflows = load_edited(&written, config)?;
     Ok((written, workflows))
 }
 
@@ -86,7 +87,7 @@ pub fn change_profile(
     let mut doc = DocumentMut::from_str(parser).expect("a file the rules loaded from is TOML");
     write(profile_table(&mut doc, courier, name), &edit);
     let written = doc.to_string();
-    let workflows = load_workflows(&written, config)?;
+    let workflows = load_edited(&written, config)?;
     Ok((written, workflows))
 }
 
@@ -363,11 +364,15 @@ impl fmt::Display for ProfileError {
             ProfileError::Check(error) => error.fmt(f),
             ProfileError::NoName => f.write_str("Type the profile's name."),
             ProfileError::NameTaken(name) => write!(f, "There is already a profile {name:?}."),
-            ProfileError::NoProfile(name) => write!(f, "There is no profile {name:?}."),
-            ProfileError::NoCourier(code) => write!(f, "There is no courier {code:?}."),
+            ProfileError::NoProfile(name) => {
+                write!(f, "The label profile {name:?} is no longer in Parse rules.")
+            }
+            ProfileError::NoCourier(code) => {
+                write!(f, "The courier {code:?} is no longer in Parse rules.")
+            }
             ProfileError::BadForm(pattern, why) => write!(f, "The pattern {pattern} {why}."),
             ProfileError::NoPattern(caption) => {
-                write!(f, "Type the tracking ID's pattern after {caption}.")
+                write!(f, "Fill in Pattern for \"{caption}\".")
             }
             ProfileError::Logo(fault) => fault.fmt(f),
         }

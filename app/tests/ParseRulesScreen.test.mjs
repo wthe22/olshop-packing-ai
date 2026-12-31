@@ -214,7 +214,7 @@ test("a profile's form stands beside every profile, its switch on top; Reset; Sa
   assert.equal(within(edit).queryByText(t.unsaved), null);
   assert.ok(form(), "the form stays");
 
-  const [caption] = within(edit).getAllByRole("textbox", { name: t.readAfter });
+  const [caption] = within(edit).getAllByRole("textbox", { name: t.textBefore });
   assert.equal(caption.value, "Kode Pengambilan");
   await fireEvent.click(within(edit).getAllByRole("button", { name: t.addEntry })[0]);
   const patterns = within(edit).getAllByRole("textbox", { name: t.pattern });
@@ -313,6 +313,8 @@ test("a logo is edited by its hash: forgotten with ×, added to another profile;
   await fireEvent.input(hash, { target: { value: "0123" } });
   assert.ok(within(form()).getByText(t.notHash));
   assert.equal(save.disabled, true, "not a hash: nothing to save");
+  const move = within(form()).getByRole("combobox", { name: t.moveTo });
+  assert.deepEqual([move.disabled, move.title], [true, t.moveOff], "nor to move");
   await fireEvent.input(hash, { target: { value: "0123456789abcdef" } });
   await fireEvent.click(within(hash.closest(".rows")).getByRole("button", { name: t.remove }));
   assert.equal(within(form()).queryByRole("textbox", { name: t.hash }), null);
@@ -334,7 +336,7 @@ test("a logo is edited by its hash: forgotten with ×, added to another profile;
   assert.deepEqual(sent(calls, "profile_change")[1].edit.logos, [{ hash: "0123456789abcdef", description: "red J&T" }]);
   await fireEvent.click(within(form()).getByRole("button", { name: pw.delete }));
   await waitFor(() => heading(t.profileTitle("Gojek", "Default")));
-  assert.deepEqual(asked[0], pw.askDelete("Gojek", "Old"));
+  assert.deepEqual(asked[0], pw.askDelete("Gojek", "Old", 1));
   assert.deepEqual(sent(calls, "profile_delete"), [{ courier: "gojek", name: "Old" }]);
 
   await fireEvent.click(addIn("Kurir Kilat"));

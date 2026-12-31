@@ -5,8 +5,10 @@
   // not one; a date format is checked when it is written. Under patterns, an example ID copied from a
   // label is tried on them, and the line says which fit it; it is the screen's only, never saved. A
   // row keeps its `origin`, so what the owner did not change stays as written.
+  import { startTexts } from "../startTexts";
   import { texts } from "../texts";
   import { fits } from "./courierForm";
+  import { access } from "./readOnly.svelte";
   import Icon from "./Icon.svelte";
   import type { Row } from "./ruleRows";
 
@@ -25,6 +27,8 @@
   } = $props();
 
   const t = texts.parseRules;
+  // Read-only: why a row's buttons are off, said on hover in place of what they do.
+  const locked = $derived(access.readOnly ? startTexts.dayLine : null);
   const notRegex = (entry: string) => regex && entry.trim() !== "" && fits(entry.trim(), "") === null;
 
   // An ID to try the patterns on, and the rows (from 1) whose pattern it fits whole.
@@ -59,13 +63,13 @@
     />
     <input bind:value={row.description} aria-label={t.description} title={row.description} />
     <span class="moves">
-      <button type="button" class="icon" title={t.up} aria-label={t.up} disabled={at === 0} onclick={() => move(at, -1)}
+      <button type="button" class="icon" title={locked ?? t.up} aria-label={t.up} disabled={at === 0} onclick={() => move(at, -1)}
         ><Icon name="up" size={16} /></button
       >
       <button
         type="button"
         class="icon"
-        title={t.down}
+        title={locked ?? t.down}
         aria-label={t.down}
         disabled={at === rows.length - 1}
         onclick={() => move(at, 1)}><Icon name="down" size={16} /></button
@@ -73,7 +77,7 @@
       <button
         type="button"
         class="icon"
-        title={t.remove}
+        title={locked ?? t.remove}
         aria-label={t.remove}
         onclick={() => rows.splice(at, 1)}><Icon name="close" size={16} /></button
       >
@@ -92,7 +96,6 @@
       bind:value={example}
       spellcheck="false"
       aria-label={t.example}
-      placeholder={t.example}
       onkeydown={(event) => {
         if (event.key === "Enter") event.preventDefault();
       }}
@@ -139,7 +142,7 @@
     font-size: 0.88rem;
   }
 
-  /* The example ID after + Add, on the rows' columns: its name under Read after, its box under the
+  /* The example ID after + Add, on the rows' columns: its name under Text before, its box under the
      pattern, the verdict under the description. */
   .verdict {
     grid-column: 3 / -1;

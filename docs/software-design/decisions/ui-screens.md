@@ -671,7 +671,7 @@ app:
 
 - The logo question has a button for a courier with no label profile; pressing it makes its profile
   *Default* with that logo.
-- **Add pattern** and **Change pattern** have a *Read after* box: the words printed just before the ID, empty for
+- **Add pattern** and **Change pattern** have a *Text before* box: the words printed just before the ID, empty for
   anywhere. **Change pattern** names the label profile it changes, or says it makes one.
 - A pattern's rows on Parse rules have an **Example ID** box that says which row fits it, never saved.
 - The keywords' hint says they work only on a label with no image at its top, a shop strip counting.

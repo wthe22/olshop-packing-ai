@@ -46,7 +46,7 @@
     {#if moves}
       <select
         aria-label={t.moveTo}
-        title={t.moveTitle}
+        title={isHash(row.hash) ? t.moveTitle : t.moveOff}
         disabled={!isHash(row.hash)}
         value=""
         onchange={(event) => {

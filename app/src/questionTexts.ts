@@ -62,8 +62,8 @@ export const questionTexts = {
     hint: "A regex that matches the whole ID, saved in Parse rules for every batch.",
     // The tooltip of **Save** while the box is empty.
     typeFirst: "Type a pattern first",
-    // Under the Read after box.
-    readAfter: "The words printed just before the ID. Leave it empty to find the ID anywhere.",
+    // Under the Text before box.
+    textBefore: "The text printed just before the ID. Leave it empty to find the ID anywhere.",
     fits: (token: string) => `Matches ${token}`,
     fitsNot: (token: string) => `Does not match ${token}`,
     notRegex: "Not a valid regex",

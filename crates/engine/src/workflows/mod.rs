@@ -313,7 +313,7 @@ pub struct Filter {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct WorkflowsError {
     pub file: &'static str,
-    /// From 1, as `col`; 0: the error is of the whole file, which the message names.
+    /// From 1, as `col`; 0: no line of the file has it, and the message stands alone.
     pub line: usize,
     pub col: usize,
     pub message: String,

@@ -6,9 +6,8 @@ import { count } from "./count";
 
 export const parseRulesTexts = {
   title: "Parse rules",
-  // The tabs, then the line under them and the card of each.
+  // The tabs, then the line under them, but for the couriers, and the card of each.
   couriers: "Couriers",
-  couriersHint: "The names orders show. A label gets its courier from a label profile.",
   courierHead: "Courier",
   profilesHead: "Label profiles",
   // A courier no label profile names.
@@ -16,7 +15,7 @@ export const parseRulesTexts = {
   // Drawn after a plus icon.
   newCourier: "New courier",
   profiles: "Label profiles",
-  profilesHint: "One for each label layout of a courier. A label gets that courier when its logo and tracking ID match.",
+  profilesHint: "One for each label layout of a courier.",
   profileHead: "Label profile",
   trackingHead: "Tracking ID",
   keywordsHead: "Keywords",
@@ -25,7 +24,7 @@ export const parseRulesTexts = {
   noProfile: "No label profile",
   // The label profiles' table with no courier written.
   // With no courier yet: the line, then the tab named as a link to it.
-  noCouriers: "No couriers yet. A label profile names one: add it on",
+  noCouriers: "No couriers yet. Add one on",
   noCouriersLink: "Couriers",
   // The plus on a courier's row and in the list beside a form: its name, and its tooltip.
   add: "Add",
@@ -40,7 +39,7 @@ export const parseRulesTexts = {
   // Over a label profile's form: "SPX · Hemat", or "SPX · New profile".
   profileTitle: (courier: string, name: string) => `${courier} · ${name}`,
   notCouriers: (n: number) => `Not couriers: ${count(n, "image", "images")}`,
-  notCouriersHint: "The buying channels' strips, never asked about.",
+  notCouriersHint: "Images on labels that are not courier logos.",
   // The line under the profiles in the list beside a form, and its form's title.
   notCouriersItem: "Not couriers",
   orderId: "Order ID",
@@ -57,39 +56,41 @@ export const parseRulesTexts = {
   lists: {
     order_id: {
       title: "Order ID",
-      hint: "Tried from the top. With Read after, the ID right after those words.",
+      hint: "The patterns are tried from the top. If Text before is filled in, the ID is read right after that text.",
     },
     ship_by: {
       title: "Ship by",
-      hint: "Tried from the top: the date right after those words, in its format: %d day, %m month, %Y year.",
+      hint: "The rows are tried from the top. The date is read right after the text in Text before. In Format, %d is the day, %m the month, %Y the year.",
     },
     packing_list: {
       title: "Packing list",
-      hint: "A page headed by one of these, with no courier logo, is the shop's packing list, not a label.",
+      hint: "A page with one of these headings and no courier logo is the shop's packing list, not a label.",
     },
     not_courier: {
       title: "Not couriers",
-      hint: "Images on labels that are not courier logos. If you remove one, The app will ask about it again.",
+      hint: "Images on labels that are not courier logos. If you remove one, the app will ask about it again.",
     },
   },
-  readAfter: "Read after",
-  // Beside a logo: given to another courier at once.
+  textBefore: "Text before",
+  // Beside a logo: given to another profile, or to the images that are not couriers, at once; its tooltip,
+  // and while the hash is empty or not one.
   moveTo: "Move to",
-  moveTitle: "Give this logo to another courier now",
+  moveTitle: "The move is saved at once",
+  moveOff: "Fill in a valid hash first",
   // The box under patterns: an ID from a label tried on them, never saved, and the line beside it.
   example: "Example ID",
   exampleHint: "Paste an ID from a label to see which pattern matches it.",
   // How many patterns match the example, each marked in its row.
   exampleFits: (n: number) =>
     n === 0 ? "No pattern matches it." : n === 1 ? "Matches the marked pattern." : `Matches the ${n} marked patterns.`,
-  // An empty Read after box: the pattern is looked for anywhere on the label.
+  // An empty Text before box: the pattern is looked for anywhere on the label.
   anywhere: "Anywhere",
   pattern: "Pattern",
   format: "Format",
   description: "Description",
   addEntry: "+ Add",
-  up: "Up",
-  down: "Down",
+  up: "Move up",
+  down: "Move down",
   remove: "Remove",
   notRegex: "Not a valid regex",
   // A logo's column head, and what its box says while it holds no hash.

@@ -2,7 +2,6 @@
 // couriers and the logo prompt's and the questions' *New courier* open.
 
 import type { Question } from "./lib/confirm.svelte";
-import { count } from "./count";
 
 export const courierTexts = {
   // The logo prompt's button.
@@ -21,14 +20,13 @@ export const courierTexts = {
   fitsNot: (token: string) => `Does not match ${token} on this label`,
   notRegex: "Not a valid regex",
   delete: "Delete",
-  // The tooltip of **Delete** while a sort rule picks the courier.
-  picked: (rule: string) => `Sort rule ${rule} picks it`,
+  // The tooltip of **Delete** while a sort rule uses the courier.
+  picked: (rule: string) => `Used by the sort rule ${rule}`,
   askDelete: (name: string, code: string, profiles: number): Question => ({
     title: `Delete ${name}?`,
-    body:
-      profiles === 0
-        ? `Orders saved with it show ${code} instead of its name.`
-        : `Its ${count(profiles, "label profile", "label profiles")} will also be deleted. Orders saved with it show ${code} instead of its name.`,
+    body: `${
+      profiles === 0 ? "" : `Its ${profiles === 1 ? "label profile" : `${profiles} label profiles`} will also be deleted. `
+    }Saved orders will show the ID ${code} instead of the name ${name}.`,
     warning: true,
     ok: "Delete",
   }),

@@ -106,6 +106,16 @@ pub fn load_workflows(parser: &str, config: &str) -> Result<Workflows, Workflows
     })
 }
 
+/// The rules the two texts hold, one of them as an edit makes it. A check it fails is told without its
+/// line: that text is written nowhere, so no file has the line.
+pub(super) fn load_edited(parser: &str, config: &str) -> Result<Workflows, WorkflowsError> {
+    load_workflows(parser, config).map_err(|error| WorkflowsError {
+        line: 0,
+        col: 0,
+        ..error
+    })
+}
+
 /// The keys of the two files this version does not read, each with its file: they are kept, and
 /// named for the owner to look at. A file of a newer version than this copy writes is expected to
 /// hold keys it does not know and names none.

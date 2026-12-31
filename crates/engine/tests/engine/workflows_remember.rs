@@ -95,7 +95,9 @@ fn a_file_the_rules_refuse_is_not_written() {
     let unknown = is("jne", "nobody");
     let error = remember_logo(BUNDLED_PARSER, BUNDLED_CONFIG, HASH, &unknown).unwrap_err();
     assert!(
-        error.to_string().contains("no label profile \"nobody\""),
+        error
+            .to_string()
+            .contains("\"nobody\" is no longer in Parse rules"),
         "{error}"
     );
 }
@@ -136,7 +138,12 @@ fn a_logo_moves_whole_to_another_courier_or_to_not_a_courier() {
 
     // Nothing to move, or nowhere to: an error, nothing written.
     let nowhere = move_logo(BUNDLED_PARSER, BUNDLED_CONFIG, "ffffffffffffffff", &jnt);
-    assert!(nowhere.unwrap_err().to_string().contains("no logo"));
+    assert!(
+        nowhere
+            .unwrap_err()
+            .to_string()
+            .contains("is not saved in Parse rules")
+    );
     let nobody = move_logo(&text, BUNDLED_CONFIG, HASH, &is("jnt-express", "Nobody"));
     assert!(nobody.is_err());
 }

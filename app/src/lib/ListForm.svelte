@@ -4,13 +4,15 @@
   // tried in order (`RuleRows`), the packing list a box each heading, the images that are not couriers
   // their hashes (`LogoRows`, opened from the label profiles' list). Empty rows are left out; sending
   // is the caller's, and an error it gives back is shown over the foot. Read-only, every box and button
-  // is off. The caller draws it anew after **Save** and **Reset**, which puts it back as the file has it.
+  // is off, and says why on hover. The caller draws it anew after **Save** and **Reset**, which puts it back
+  // as the file has it.
   import { untrack } from "svelte";
   import type { IdRule, ListEdit, ListKind, Logo, LogoTarget, ShipByRule } from "./api/parseRules";
   import type { LogoAnswer } from "./api/batch";
   import { fits } from "./courierForm";
   import { access } from "./readOnly.svelte";
   import { idRows, idRules, isHash, logoEntries, shipByRows, shipByRules } from "./ruleRows";
+  import { startTexts } from "../startTexts";
   import { texts } from "../texts";
   import { takeEscape } from "./escape";
   import FormFoot from "./FormFoot.svelte";
@@ -94,7 +96,7 @@
     void send();
   }}
 >
-  <fieldset class="fields" disabled={access.readOnly}>
+  <fieldset class="fields" disabled={access.readOnly} title={access.readOnly ? startTexts.dayLine : undefined}>
     {#if kind === "packing_list"}
       <ListBoxes bind:entries={words} label={t.lists[kind].title} />
     {:else if kind === "not_courier"}
@@ -103,7 +105,7 @@
     {:else}
       <RuleRows
         bind:rows
-        caption={t.readAfter}
+        caption={t.textBefore}
         value={kind === "ship_by" ? t.format : t.pattern}
         regex={kind === "order_id"}
       />

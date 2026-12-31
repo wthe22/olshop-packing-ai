@@ -189,6 +189,6 @@ after **Try disabled profiles** on a read's question sets a profile's `enabled =
 ([D-APP-65](../decisions/app.md)).
 
 **Add pattern** on the question *What is the Order ID of this page?* ([New batch](../ui/new-batch.md#the-read-questions))
-adds an `[[order_id]]` rule with the *Read after* typed as its `caption`: with none, after the last rule
+adds an `[[order_id]]` rule with the *Text before* typed as its `caption`: with none, after the last rule
 without a caption, else last; a rule with the same caption and pattern is not added twice
 ([D-APP-59](../decisions/app.md), [D-UI-53](../decisions/ui-screens.md)).

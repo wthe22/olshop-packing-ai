@@ -41,7 +41,7 @@ pub fn remember_logo(
                 .find(|table| is_profile(table, courier, name));
             match profile {
                 Some(table) => push_logo(table, hash),
-                None => return Err(no_profile(courier, name)),
+                None => return Err(no_profile(name)),
             }
         }
         LogoIs::NotCourier => {
@@ -82,13 +82,15 @@ pub fn move_logo(
         taken.get_or_insert(entry);
     }
     let Some(mut entry) = taken else {
-        return Err(fault(format!("there is no logo {hash:?}")));
+        return Err(fault(format!(
+            "The logo {hash:?} was not moved, because it is not saved in Parse rules."
+        )));
     };
     entry.decor_mut().clear();
     let table = match to {
         LogoIs::Profile { courier, name } => (tables(&mut doc, "label_profile").iter_mut())
             .find(|table| is_profile(table, courier, name))
-            .ok_or_else(|| no_profile(courier, name))?,
+            .ok_or_else(|| no_profile(name))?,
         LogoIs::NotCourier => doc
             .entry("not_courier")
             .or_insert_with(|| Item::Table(Table::new()))
@@ -134,10 +136,9 @@ fn push_logo(table: &mut Table, hash: &str) {
 }
 
 /// A label profile the answer names that the file does not hold.
-fn no_profile(courier: &CourierCode, name: &str) -> WorkflowsError {
+fn no_profile(name: &str) -> WorkflowsError {
     fault(format!(
-        "there is no label profile {name:?} of courier {:?}",
-        courier.as_str()
+        "The label profile {name:?} is no longer in Parse rules."
     ))
 }
 
@@ -147,6 +148,6 @@ fn fault(message: String) -> WorkflowsError {
         file: super::PARSER_FILE,
         line: 0,
         col: 0,
-        message: format!("{}: {message}", super::PARSER_FILE),
+        message,
     }
 }

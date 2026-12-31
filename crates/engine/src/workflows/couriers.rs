@@ -181,12 +181,14 @@ pub(super) fn code_fits(code: &str) -> bool {
             .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
 }
 
-/// The regex crate's message without the pattern and caret lines it draws above it.
+/// The regex crate's message without the pattern and caret lines it draws above it, and without a full
+/// stop at its end.
 pub(super) fn plain_error(error: &regex::Error) -> String {
     let text = error.to_string();
     text.lines()
         .find_map(|line| line.strip_prefix("error: "))
         .unwrap_or(&text)
+        .trim_end_matches('.')
         .to_string()
 }
 
@@ -234,14 +236,19 @@ impl fmt::Display for CourierError {
             CourierError::NoCode => f.write_str("Type the courier's ID."),
             CourierError::BadCode(code) => write!(
                 f,
-                "The courier ID {code:?} may hold only lower-case letters, digits and -."
+                "The Courier ID {code:?} may have only small letters, numbers and -."
             ),
             CourierError::CodeTaken(code) => {
                 write!(f, "Another courier has the ID {code:?}.")
             }
-            CourierError::NoCourier(code) => write!(f, "There is no courier {code:?}."),
+            CourierError::NoCourier(code) => {
+                write!(f, "The courier {code:?} is no longer in Parse rules.")
+            }
             CourierError::Profile(why) => f.write_str(why),
-            CourierError::Picked(rule) => write!(f, "Sort rule {rule} picks it."),
+            CourierError::Picked(rule) => write!(
+                f,
+                "The sort rule {rule} uses this courier. Remove the courier from that rule first."
+            ),
         }
     }
 }

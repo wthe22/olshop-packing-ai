@@ -67,7 +67,7 @@ test("what deletes, throws away or goes to another day warns; what changes nothi
       texts.sortRules.askDeleteRule("Default"),
       texts.sortRules.askDelete("A"),
       texts.couriers.askDelete("J&T Express", "jnt", 1),
-      texts.profiles.askDelete("J&T Express", "Default"),
+      texts.profiles.askDelete("J&T Express", "Default", 2),
     ].filter((question) => !warns(question)),
     [],
   );

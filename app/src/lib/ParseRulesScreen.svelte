@@ -45,8 +45,8 @@
   // The tabs viewed or edited; the lists are always their forms.
   const tables: Tab[] = ["couriers", "profiles"];
 
-  const hints: Record<Tab, string> = {
-    couriers: t.couriersHint,
+  // The line under the tabs; none over the couriers.
+  const hints: Partial<Record<Tab, string>> = {
     profiles: t.profilesHint,
     order_id: t.lists.order_id.hint,
     ship_by: t.lists.ship_by.hint,
@@ -77,7 +77,7 @@
       <h3>{page.profileTitle}</h3>
     {:else if page.notCouriers && page.tab === "profiles"}
       <h3>{t.notCouriersItem}</h3>
-    {:else}
+    {:else if hints[page.tab]}
       <p class="hint">{hints[page.tab]}</p>
     {/if}
 

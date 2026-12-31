@@ -14,7 +14,7 @@ use toml::Spanned;
 use super::couriers::{code_fits, plain_error};
 use super::load::File;
 use super::logos::is_hash;
-use super::{Courier, IdForm, IdRule, Logo, PARSER_SCHEMA, Profile, WorkflowsError};
+use super::{Courier, IdForm, IdRule, Logo, PARSER_SCHEMA, Profile, WorkflowsError, courier_name};
 use crate::ids::CourierCode;
 use crate::label::{Caption, DateFormat, ShipBy};
 use crate::unknown::{UnknownKey, unknown_toml_keys};
@@ -127,7 +127,7 @@ pub(super) fn read(file: &File) -> Result<Parser, WorkflowsError> {
     let couriers = file.couriers(&raw.couriers)?;
     let profiles = file.profiles(&raw.label_profile, &couriers)?;
     let not_courier_logos = file.logos(&raw.not_courier.logos)?;
-    file.each_once(&raw)?;
+    file.each_once(&raw, &couriers)?;
     let order_ids = (raw.order_id.iter())
         .map(|rule| file.id_rule(rule))
         .collect::<Result<_, _>>()?;
@@ -153,20 +153,30 @@ pub(super) fn read(file: &File) -> Result<Parser, WorkflowsError> {
     })
 }
 
-/// Why a text cannot be an ID pattern; shown in plain words that follow the pattern.
+/// What opens a look-ahead or a look-behind: the regex crate has neither, and the window's own check
+/// takes both.
+const LOOK_AROUND: [&str; 4] = ["(?=", "(?!", "(?<=", "(?<!"];
+
+/// Why a text cannot be an ID pattern; shown in words that follow the pattern.
 pub(super) enum FormFault {
-    /// No regex, with the regex crate's reason: for a file edited by hand, where it helps to find
-    /// the place.
+    LookAround,
+    /// No regex, with the regex crate's reason: the window took the pattern, so the reason is all
+    /// that says what is wrong.
     NotRegex(String),
     MatchesEmpty,
 }
 
 impl fmt::Display for FormFault {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(match self {
-            FormFault::NotRegex(_) => "is not a valid regex",
-            FormFault::MatchesEmpty => "also matches empty text, so it would match every word",
-        })
+        match self {
+            FormFault::LookAround => {
+                f.write_str("cannot be used: look-ahead and look-behind are not supported")
+            }
+            FormFault::NotRegex(why) => write!(f, "is not a valid regex: {why}"),
+            FormFault::MatchesEmpty => {
+                f.write_str("also matches empty text, so it would match every word")
+            }
+        }
     }
 }
 
@@ -177,6 +187,9 @@ impl fmt::Display for FormFault {
 pub(super) fn form_fault(source: &str) -> Option<FormFault> {
     let full = Regex::new(source).and_then(|_| Regex::new(&format!("^(?:{source})$")));
     match full {
+        Err(_) if LOOK_AROUND.iter().any(|open| source.contains(open)) => {
+            Some(FormFault::LookAround)
+        }
         Err(error) => Some(FormFault::NotRegex(plain_error(&error))),
         Ok(full) if full.is_match("") => Some(FormFault::MatchesEmpty),
         Ok(_) => None,
@@ -192,6 +205,19 @@ fn id_form(source: &str) -> IdForm {
     }
 }
 
+/// Whom a header image or a keyword names: a courier by its code, or `[not_courier]`; and the place
+/// that lists it, as the Parse rules page titles it.
+#[derive(Clone, Copy)]
+struct Owner<'a> {
+    code: &'a str,
+    place: &'a str,
+}
+
+const NOT_COURIERS: Owner<'static> = Owner {
+    code: "[not_courier]",
+    place: "Not couriers",
+};
+
 impl File<'_> {
     fn couriers(&self, raw: &[RawCourier]) -> Result<Vec<Courier>, WorkflowsError> {
         let mut couriers: Vec<Courier> = Vec::new();
@@ -200,11 +226,14 @@ impl File<'_> {
             if !code_fits(code) {
                 return Err(self.error(
                     &entry.code.span(),
-                    format!("courier code {code:?}: lower-case letters, digits and - only"),
+                    format!("the Courier ID {code:?} may have only small letters, numbers and -"),
                 ));
             }
             if couriers.iter().any(|known| known.code.as_str() == code) {
-                return Err(self.error(&entry.code.span(), format!("courier code {code:?} twice")));
+                return Err(self.error(
+                    &entry.code.span(),
+                    format!("two couriers have the Courier ID {code:?}"),
+                ));
             }
             couriers.push(Courier {
                 code: CourierCode::new(code),
@@ -280,36 +309,52 @@ impl File<'_> {
     /// A header image or a keyword given to two couriers' profiles that are on, or to one and to
     /// `[not_courier]`, would name either: refused at its second place. Twice for one courier names
     /// that courier still, and a profile that is off is as if it were not written.
-    fn each_once(&self, raw: &RawParser) -> Result<(), WorkflowsError> {
-        let mut images: Vec<(&str, &str)> = Vec::new();
-        let mut words: Vec<(&str, &str)> = Vec::new();
-        for entry in raw.label_profile.iter().filter(|entry| entry.enabled) {
-            let owner = entry.courier_code.get_ref().as_str();
+    fn each_once(&self, raw: &RawParser, couriers: &[Courier]) -> Result<(), WorkflowsError> {
+        let on: Vec<(&RawProfile, String)> = (raw.label_profile.iter())
+            .filter(|entry| entry.enabled)
+            .map(|entry| {
+                let courier = courier_name(couriers, entry.courier_code.get_ref());
+                (
+                    entry,
+                    format!("{courier} · {}", entry.name.get_ref().trim()),
+                )
+            })
+            .collect();
+        let mut images: Vec<(&str, Owner<'_>)> = Vec::new();
+        let mut words: Vec<(&str, Owner<'_>)> = Vec::new();
+        for (entry, place) in &on {
+            let owner = Owner {
+                code: entry.courier_code.get_ref(),
+                place,
+            };
             for logo in &entry.logos {
-                self.once(&mut images, &logo.hash, owner, "header image")?;
+                self.once(&mut images, &logo.hash, owner, "logo")?;
             }
             for word in &entry.keywords {
                 self.once(&mut words, word, owner, "keyword")?;
             }
         }
         for logo in &raw.not_courier.logos {
-            self.once(&mut images, &logo.hash, "[not_courier]", "header image")?;
+            self.once(&mut images, &logo.hash, NOT_COURIERS, "logo")?;
         }
         Ok(())
     }
 
     fn once<'r>(
         &self,
-        seen: &mut Vec<(&'r str, &'r str)>,
+        seen: &mut Vec<(&'r str, Owner<'r>)>,
         value: &'r Spanned<String>,
-        owner: &'r str,
+        owner: Owner<'r>,
         what: &str,
     ) -> Result<(), WorkflowsError> {
         let text = value.get_ref().trim();
         match seen.iter().find(|(known, _)| *known == text) {
-            Some((_, first)) if *first != owner => Err(self.error(
+            Some((_, first)) if first.code != owner.code => Err(self.error(
                 &value.span(),
-                format!("{what} {text:?} is given to {first} and to {owner}"),
+                format!(
+                    "The {what} {text:?} is listed under both {} and {}. Remove it from one of them.",
+                    first.place, owner.place
+                ),
             )),
             Some(_) => Ok(()),
             None => {
@@ -348,8 +393,7 @@ impl File<'_> {
             self.error(
                 &format.span(),
                 format!(
-                    "format {source:?} does not read a whole date: write it as strptime does, as \
-                     %d/%m/%Y"
+                    "format {source:?} does not give a whole date: use day, month and year, like %d-%m-%Y"
                 ),
             )
         })
@@ -362,14 +406,7 @@ impl File<'_> {
         };
         let source = rule.pattern.get_ref();
         if let Some(fault) = form_fault(source) {
-            let why = match &fault {
-                FormFault::NotRegex(why) => format!(": {why}"),
-                FormFault::MatchesEmpty => String::new(),
-            };
-            return Err(self.error(
-                &rule.pattern.span(),
-                format!("pattern {source:?} {fault}{why}"),
-            ));
+            return Err(self.error(&rule.pattern.span(), format!("pattern {source:?} {fault}")));
         }
         Ok(IdRule {
             caption,
