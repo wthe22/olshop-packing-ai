@@ -13,7 +13,7 @@ use serde_json::{Value, json};
 use testkit::{TempDir, input_sha};
 
 use super::*;
-use crate::commands::day::{GroupMark, Mark, mark, overview, revert};
+use crate::commands::day::{GroupMark, Mark, mark, overview};
 use crate::commands::start::{start_information, use_folder};
 use crate::{READ_ONLY, settings, testing};
 
@@ -144,12 +144,12 @@ fn a_reverted_order_is_named_to_look_for_and_found_on_the_date_before() {
     let (_program, state) = saved_on("reminders-revert", &[SIXTH, SEVENTH]);
     add(&state, ONE, "Check it.", made()).unwrap();
     look(&state, &[ONE.into()]).unwrap();
-    revert(&state, "2026-10-07", BatchId::FIRST, None).unwrap();
+    testing::revert_shown(&state, "2026-10-07", BatchId::FIRST, None).unwrap();
     let shown = lines(listed(&state));
     assert_eq!(shown[0]["place"], json!({ "kind": "not_there" }));
     let looked = lines(look(&state, &[ONE.into()]));
     assert_eq!(found_on(&looked[0]), "2026-10-06");
-    revert(&state, "2026-10-06", BatchId::FIRST, None).unwrap();
+    testing::revert_shown(&state, "2026-10-06", BatchId::FIRST, None).unwrap();
     let looked = lines(look(&state, &[ONE.into()]));
     assert_eq!(looked[0]["place"], json!({ "kind": "not_found" }));
     assert_eq!(looked[0]["notes"], "Check it.");

@@ -66,6 +66,8 @@ export class Shell {
   // window title is set from the same one-place text on the Rust side at start.
   version = $state("");
   overview = $state.raw<dayData.DayOverview | null>(null);
+  // The date could not be read, so there is nothing to wait for.
+  overviewFailed = $state(false);
   about = $state<start.About | null>(null);
   // The side panel: the dates of the data folder, its open months read. It is shown at every start.
   readonly panelList = new PanelList(() => [this.today, this.day], (error) => (this.error = error));
@@ -160,13 +162,16 @@ export class Shell {
       const overview = await dayData.dayOverview(day);
       if (day === this.day) this.setOverview(overview);
     } catch (e) {
-      if (day === this.day) this.error = String(e);
+      if (day !== this.day) return;
+      this.error = String(e);
+      this.overviewFailed = true;
     }
   };
 
   // The date on the screen; `null` from the moment another opens until it is read.
   private setOverview(overview: dayData.DayOverview | null) {
     this.overview = overview;
+    this.overviewFailed = false;
     access.date = overview?.files.read_only ?? false;
     access.archived = overview?.archived ?? false;
   }

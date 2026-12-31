@@ -703,6 +703,12 @@ fresh one.
   message's second ending, *in the date's folder*, went with it.
 - **Cancel amend** on the Sort screen still asks nothing: told to the owner, not changed.
 
+**The bug review before the stable version** (2026-12-31, *"sure you can do more checks"*): three reviewers read the saving, the
+reading and the window. What the owner sees of the fixes, the agent's, not looked at yet: a screen opened while labels are read
+stays open when the read ends; two messages, read by the text-reviewer: *Batch 2 was not reverted: another copy of the app
+changed it. Check the batch, then try again.* and *Nothing was saved: a newer version of the app changed this date. Update the
+app, then try again.*
+
 **Day.**
 
 Changed, the agent's:

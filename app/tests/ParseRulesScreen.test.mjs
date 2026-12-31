@@ -145,7 +145,7 @@ test("the profiles' table: each courier over its profiles, a tracking ID as its 
   assert.equal(profileRow("J&T Express", "Default").querySelector("td.ids .caption"), null, "read anywhere");
   assert.deepEqual(
     [...gojek.querySelectorAll(".chip")].map((chip) => chip.textContent),
-    ["GKS"],
+    ["GKS", "GKS"],
   );
   assert.equal(profileRow("J&T Express", "Default").querySelector("td.num").textContent, "1", "its logos counted");
   assert.ok(within(profileRow("Gojek", "Old")).getByText(t.disabled));
@@ -256,7 +256,7 @@ test("a profile's form stands beside every profile, its switch on top; Reset; Sa
       enabled: false,
       logos: [],
       tracking_ids: [rule(null, "", "GK\\d{8}"), rule(0, "Kode Pengambilan", "[A-Z]{2}\\d{4}", "pickup code")],
-      keywords: ["GKS"],
+      keywords: ["GKS", "GKS"],
     },
   });
   assert.equal(within(form()).getByRole("textbox", { name: pw.name }).value, "App", "Save keeps the form open on it");

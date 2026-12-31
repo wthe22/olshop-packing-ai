@@ -22,13 +22,14 @@ use super::views::{PlanEdit, PlanView, ReadResult, SaveResultView};
 use super::{amend_start, checked, plan_view, sort_rules_of};
 use crate::commands::day::check::{check_with_labels, fix, migrate_one};
 use crate::commands::day::{
-    GroupMark, Mark, OpenView, mark, output_bytes, overview, ready_to_open, revert,
+    GroupMark, Mark, OpenView, ShownBatch, mark, output_bytes, overview, ready_to_open, revert,
 };
 use crate::commands::panel::panel;
 use crate::commands::rules::{
     RuleCardInput, check, new_rule, renamed, rule_card, rules_view, save_card, switched,
 };
 use crate::commands::start::{start_information, use_folder};
+use crate::testing::revert_shown;
 use crate::{AppState, settings};
 
 const DAY: &str = "2026-10-08";
@@ -232,9 +233,20 @@ fn sent_printed_amend_and_revert_commit_the_date() {
     assert_eq!(amended["batches"][0]["pdfs"][0]["printed"], false);
     assert_eq!(amended["batches"][0]["pdfs"][0]["sent"], Value::Null);
 
-    assert!(revert(&state, DAY, BatchId::new(2), None).is_err());
+    assert!(revert_shown(&state, DAY, BatchId::new(2), None).is_err());
+    let earlier = ShownBatch {
+        batch: BatchId::new(1),
+        saved_at: "2026-10-07T09:00:00+07:00".into(),
+    };
+    let refused = revert(&state, DAY, &earlier, None).unwrap_err();
+    assert!(refused.contains("Batch 1 was not reverted"), "{refused}");
+    assert_eq!(
+        day(&state),
+        amended,
+        "an amend made since is not reverted unseen"
+    );
     let picked = state.program().join("kept");
-    let kept = revert(&state, DAY, BatchId::new(1), Some(picked.clone())).unwrap();
+    let kept = revert_shown(&state, DAY, BatchId::new(1), Some(picked.clone())).unwrap();
     let folder = PathBuf::from(kept.folder.unwrap());
     assert_eq!(
         folder.parent(),

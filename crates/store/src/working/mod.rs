@@ -19,6 +19,8 @@ use crate::StoreError;
 use crate::day::{Day, texts};
 use crate::files::{files_in, folders_in, write_replacing};
 
+use self::unfinished::has_switched;
+
 pub use operation::{
     Check, CheckedAccount, CopyIn, MakePdf, Operation, OperationKind, PdfSource, Records,
 };
@@ -145,8 +147,12 @@ impl Work {
     }
 
     /// Give the change up before its switch: the files it set aside put back, an undo's copies
-    /// taken away, the working folder deleted.
+    /// taken away, the working folder deleted. A change past its switch is saved, also when Windows
+    /// said the rename failed: its working folder stays, to be finished.
     pub(crate) fn give_up(&self) -> Result<(), StoreError> {
+        if has_switched(&self.dir) {
+            return Ok(());
+        }
         put_back(&self.dir, &self.date_dir)?;
         match &self.copy_out_to {
             Some(folder) => remove_copies(folder, &self.remove),

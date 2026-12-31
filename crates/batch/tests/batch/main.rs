@@ -17,10 +17,10 @@ use packing_batch::{
 use packing_engine::account_questions::ShopQuestion;
 use packing_engine::accounts::{Account, ShopAccount, add_shop};
 use packing_engine::accounts::{NO_ACCOUNT, account_of_shop};
-use packing_engine::copies::Given;
+use packing_engine::copies::{Given, PageAt, PageLeftOut};
 use packing_engine::ids::{BatchId, OrderId};
 use packing_engine::record::BatchSaved;
-use packing_engine::repeats::LeftOutBecause;
+use packing_engine::repeats::{Choices, LeftOutBecause};
 use packing_engine::workflows::{SortRule, Workflows, load_bundled};
 use packing_pdf::summary_order::SummaryOrder;
 use packing_pdf::worker::PdfWorker;
@@ -320,6 +320,118 @@ fn an_amend_saves_the_newest_batch_again_under_its_number() {
     assert!(live.printed.is_empty(), "an amend starts its ticks empty");
     assert!(live.sent.is_empty(), "and its sent marks");
     assert!(day.output(GROUP_FILE).is_file());
+}
+
+/// The newest batch of `day` read again from the date's folder, as **Amend** does.
+fn read_amend(day: &Day) -> Draft {
+    let amend = amend(&day.folder, day.files.day(), &day.workflows).unwrap();
+    let paths: Vec<PathBuf> = amend.files.iter().map(|f| f.path.clone()).collect();
+    let mut draft = day.read(&paths, &amend.rule, Some(amend.batch)).unwrap();
+    let record = day.files.day().live[&amend.batch].saved.clone();
+    draft.keep_as_recorded(&record).unwrap();
+    draft
+}
+
+#[test]
+fn an_amend_is_refused_once_another_copy_saved_the_same_batch_again() {
+    let mut day = day("batch-two-amends");
+    let draft = day.read_inputs().unwrap();
+    saved(day.save(&draft, false));
+    let mine = read_amend(&day);
+    let mut theirs = read_amend(&day);
+    theirs.take_off(1, &day.workflows).unwrap();
+    saved(day.save(&theirs, false));
+    let after = day.files.day().clone();
+
+    let refused = day.try_save(&mine, false);
+    assert!(
+        matches!(refused, Err(BatchError::DateChanged)),
+        "the batch it redoes is not the one it read: {refused:?}"
+    );
+    assert_eq!(day.files.day(), &after);
+
+    set_printed(&mut day.files, BatchId::new(1), "Z", true).unwrap();
+    let again = read_amend(&day);
+    set_printed(&mut day.files, BatchId::new(1), "Z", false).unwrap();
+    saved(day.save(&again, false));
+}
+
+#[test]
+fn an_order_picked_over_the_one_an_earlier_batch_saved_stays_in_its_batch_when_amended() {
+    let mut day = day("batch-amend-picked");
+    let draft = day.read_inputs().unwrap();
+    saved(day.save(&draft, false));
+
+    let rule = day.workflows.sort_rule("default").unwrap().clone();
+    let path = testdata("labels-changed.pdf");
+    let mut changed = day.read(&[path], &rule, None).unwrap();
+    changed.answer_accounts(day.accounts.clone());
+    let repeat = changed.orders.repeats[0].clone();
+    assert_eq!(
+        repeat.saved,
+        Some(BatchId::new(1)),
+        "batch 1 printed it otherwise"
+    );
+    let copy = &changed.copies[repeat.copies[0]];
+    let at = PageAt {
+        input: copy.input,
+        page: copy.page_start,
+    };
+    changed
+        .choose(Choices {
+            by_hand: [(repeat.order_id.clone(), Some(at))].into(),
+        })
+        .unwrap();
+    let second = saved(day.save(&changed, false)).record;
+    assert_eq!(second.orders.len(), 1);
+
+    let again = read_amend(&day);
+    let kept: Vec<_> = (again.orders.kept.iter())
+        .map(|&copy| &again.copies[copy].order_id)
+        .collect();
+    assert_eq!(kept, [&repeat.order_id]);
+    assert_eq!(saved(day.save(&again, false)).record.orders, second.orders);
+}
+
+#[test]
+fn a_picked_copy_stays_picked_when_a_page_before_it_becomes_an_order() {
+    let day = day("batch-pick-moves");
+    let rule = day.workflows.sort_rule("default").unwrap().clone();
+    let files = [
+        "labels-problems.pdf",
+        "labels-repeat-1.pdf",
+        "labels-changed.pdf",
+    ];
+    let paths: Vec<PathBuf> = files.iter().map(|name| testdata(name)).collect();
+    let mut draft = day.read(&paths, &rule, None).unwrap();
+    let repeat = (draft.orders.repeats.iter())
+        .find(|repeat| repeat.difference.is_some())
+        .expect("an order whose copies differ")
+        .clone();
+    let picked = draft.copies[*repeat.copies.last().unwrap()].clone();
+    let at = PageAt {
+        input: picked.input,
+        page: picked.page_start,
+    };
+    draft
+        .choose(Choices {
+            by_hand: [(repeat.order_id.clone(), Some(at))].into(),
+        })
+        .unwrap();
+    let unread = (draft.left_out_pages.iter())
+        .find(|left| left.at.input < picked.input && left.reason == PageLeftOut::NoOrderId)
+        .expect("a page with no Order ID before it")
+        .at;
+    draft
+        .given
+        .order_ids
+        .insert(unread, OrderId::new("580000000000000999"));
+    draft.reclassify(&day.workflows).unwrap();
+    let kept = (draft.orders.kept.iter())
+        .map(|&copy| &draft.copies[copy])
+        .find(|copy| copy.order_id == repeat.order_id)
+        .unwrap();
+    assert_eq!((kept.input, kept.page_start), (at.input, at.page));
 }
 
 #[test]

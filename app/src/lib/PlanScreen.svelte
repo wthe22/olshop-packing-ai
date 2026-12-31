@@ -147,7 +147,14 @@
       <span class="sub">·</span>
       <label class="rule">
         {texts.plan.sortRule}:
-        <select value={view.sort_rule} onchange={(event) => chooseRule(event.currentTarget.value)}>
+        <select
+          value={view.sort_rule}
+          onchange={async ({ currentTarget }) => {
+            await chooseRule(currentTarget.value);
+            // A rule the back end refused goes back.
+            currentTarget.value = view.sort_rule;
+          }}
+        >
           {#each ruleChoices(view) as rule (rule)}
             <option value={rule}>{rule}</option>
           {/each}

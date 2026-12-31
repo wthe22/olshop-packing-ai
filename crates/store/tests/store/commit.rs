@@ -76,6 +76,11 @@ pub fn amend_until(folder: &DateFolder, stop: Stop) -> Day {
 
 /// [`amend_until`], the check's `findings` kept with the batch as *Save anyway* keeps them.
 pub fn amend_noting(folder: &DateFolder, stop: Stop, findings: Vec<SavedFinding>) -> Day {
+    amend_work(folder, stop, findings).1
+}
+
+/// [`amend_noting`], with the change's working folder.
+fn amend_work(folder: &DateFolder, stop: Stop, findings: Vec<SavedFinding>) -> (Work, Day) {
     let files = read(folder);
     let operation = save_operation(&files, &amended(), true);
     let mut next = operation.next_day().unwrap();
@@ -116,7 +121,7 @@ pub fn amend_noting(folder: &DateFolder, stop: Stop, findings: Vec<SavedFinding>
             fs::rename(work.dir().join(file), dir.join(file)).unwrap();
         }
     }
-    next
+    (work, next)
 }
 
 /// The one change left in the data folder.
@@ -174,6 +179,18 @@ fn a_change_stopped_at_each_step_is_resumed_whole() {
         }
         opens_as(&folder, &next, "two", &format!("{stop:?}"));
     }
+}
+
+/// Windows can say the rename of `day.toml` failed after it did it: the change is saved then.
+#[test]
+fn a_change_given_up_after_its_switch_stays_to_be_finished() {
+    let (_data, folder) = saved_date("given-up-switched");
+    let (work, next) = amend_work(&folder, Stop::Switched, Vec::new());
+    read(&folder).discard(work).unwrap();
+    let change = left(&folder);
+    assert!(change.switched && change.resume.is_ok());
+    finish_unfinished(folder.data_dir(), &change.name).unwrap();
+    opens_as(&folder, &next, "two", "finished");
 }
 
 #[test]
@@ -540,6 +557,30 @@ fn a_kept_for_speed_file_deleted_is_named_and_written_again_by_the_next_change()
         fs::read_to_string(folder.dir().join(SUMMARY_TOML)).unwrap(),
         summary
     );
+}
+
+#[test]
+fn a_date_of_a_newer_minor_version_is_read_and_never_written() {
+    let versions = [
+        (DAY_TOML, "schema = \"4.0\"", "schema = \"4.1\""),
+        (PAGES_CSV, ",schema:1.0", ",colour,schema:1.1"),
+        (ORDER_CONTENTS_CSV, ",schema:1.0", ",schema:1.2"),
+        (PROBLEMS_TOML, "schema = \"1.0\"", "schema = \"1.1\""),
+    ];
+    for (file, ours, newer) in versions {
+        let (_data, folder) = saved_date(&format!("newer-{file}"));
+        let before = read(&folder).day().clone();
+        rewrite(&folder, file, |text| {
+            assert!(text.contains(ours), "{file}");
+            text.replacen(ours, newer, 1)
+        });
+        let files = read(&folder);
+        assert!(files.damage().is_none(), "{file}: {:?}", files.damage());
+        assert_eq!(files.day(), &before, "{file} reads as before");
+        let refused = files.begin(mark(&files));
+        assert!(matches!(refused, Err(StoreError::SavedByNewer)), "{file}");
+        assert!(no_change_left(&folder), "{file}");
+    }
 }
 
 #[test]

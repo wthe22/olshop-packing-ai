@@ -17,7 +17,7 @@ use packing_batch::{RestoreOutcome, RestoreRequest, RevertedPdfs, restore};
 use packing_engine::ids::BatchId;
 use packing_engine::text::windows_sentence;
 use packing_store::{DateFolder, Day, StoreError, older_data};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use tauri::ipc::Response;
 use tauri::{AppHandle, State};
 
@@ -111,18 +111,34 @@ pub struct RevertView {
     after_save: Vec<String>,
 }
 
-/// Revert `batch`, its PDFs first copied into a new folder of `save_to` when the owner picked one.
+/// The batch a **Revert** was pressed on, as the Day screen showed it.
+#[derive(Clone, Debug, Deserialize)]
+pub struct ShownBatch {
+    pub(crate) batch: BatchId,
+    /// When it was saved: another copy of the app may have amended it since.
+    pub(crate) saved_at: String,
+}
+
+/// Revert the batch `shown`, its PDFs first copied into a new folder of `save_to` when the owner picked
+/// one.
 pub(crate) fn revert(
     state: &AppState,
     day: &str,
-    batch: BatchId,
+    shown: &ShownBatch,
     save_to: Option<PathBuf>,
 ) -> Result<RevertView, String> {
+    let batch = shown.batch;
     let date = date_of(day)?;
     let pdfs = save_to.map_or(RevertedPdfs::Discard, RevertedPdfs::Save);
     state.write_day(date, |open| {
         open.not_archived()?;
         check_newest(open.files.day(), batch)?;
+        if open.files.day().live[&batch].modify_time.to_string() != shown.saved_at {
+            return Err(format!(
+                "Batch {batch} was not reverted: another copy of the app changed it. Check the \
+                 batch, then try again."
+            ));
+        }
         let reverted =
             packing_batch::revert(&mut open.files, pdfs).map_err(|error| error.to_string())?;
         open.outputs.retain(|missing| missing.batch != batch);
@@ -252,17 +268,17 @@ pub async fn set_printed(
     .await
 }
 
-/// *Revert* `batch`, which must still be the newest, its PDFs saved into a folder the owner picked or
+/// *Revert* the batch `shown`, which must still be the newest and as it was shown, its PDFs saved into a folder the owner picked or
 /// discarded. A file open in a PDF viewer stops it with the file named, and the date is as before.
 #[tauri::command]
 pub async fn revert_last(
     app: AppHandle,
     day: String,
-    batch: BatchId,
+    shown: ShownBatch,
     save_to: Option<PathBuf>,
 ) -> Result<RevertView, String> {
     in_background(app, "the revert task", move |_, state| {
-        revert(state, &day, batch, save_to)
+        revert(state, &day, &shown, save_to)
     })
     .await
 }

@@ -207,6 +207,7 @@ export const groupPdf = (group: string, more: Partial<GroupPdfView> = {}): Group
 export const batchView = (batch: number, more: Partial<BatchView> = {}): BatchView => ({
   batch,
   time: "09:14",
+  saved_at: "2026-10-07T09:14:05+07:00",
   sort_rule: "Default",
   files: 1,
   orders: 6,

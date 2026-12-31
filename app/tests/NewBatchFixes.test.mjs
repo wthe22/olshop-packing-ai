@@ -127,11 +127,20 @@ test("Fix on changed orders opens the pick; a pick is sent at once and waits for
     },
   });
   const picked = { ...lastRead, repeats: [{ ...changed, kept: null, picked: true }], report: { summary: [], files: [] } };
-  const calls = useBackend({ pick_copy: () => picked });
+  let refuse = true;
+  const calls = useBackend({
+    pick_copy: () => {
+      if (refuse) throw "The date could not be read.";
+      return picked;
+    },
+  });
   inWindow();
   renderScreen({ files: [file("a.pdf"), file("b.pdf")], lastRead, draftOpen: true });
   await press(found.fix);
   await screen.findByText(found.picksTitle(1));
+  await fireEvent.click(screen.getByLabelText(texts.repeats.leaveOut));
+  await screen.findByText("The date could not be read.");
+  refuse = false;
   assert.equal(
     screen.getAllByRole("radio").some((radio) => radio.checked),
     false,

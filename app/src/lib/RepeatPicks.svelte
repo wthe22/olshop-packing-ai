@@ -34,6 +34,8 @@
 
 <Dialog title={texts.findings.picksTitle(differing.length)} width="46rem">
   <p class="help">{words.changedHelp}</p>
+  <!-- A pick the back end refused goes back: the choices are drawn again with its error. -->
+  {#key error}
   {#each differing as order (order.order_id)}
     <fieldset class="order" disabled={busy}>
       <legend
@@ -79,6 +81,7 @@
       {/if}
     </fieldset>
   {/each}
+  {/key}
   {#if error}<p class="refused">{error}</p>{/if}
   <div class="foot">
     <button disabled={busy} onclick={onClose}>{texts.findings.close}</button>

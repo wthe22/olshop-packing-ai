@@ -118,7 +118,8 @@ fn look(data_dir: &Path, name: &str) -> Result<Option<Unfinished>, StoreError> {
     }))
 }
 
-fn has_switched(dir: &Path) -> bool {
+/// Whether the change in `dir` is past its switch: its `day.toml` is the date's now.
+pub(super) fn has_switched(dir: &Path) -> bool {
     !dir.join(DAY_TOML).exists() && dir.join(REPLACED).join(DAY_TOML).is_file()
 }
 

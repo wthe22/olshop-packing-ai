@@ -257,6 +257,17 @@ fn today_an_unfinished_date_a_date_without_a_batch_and_a_damaged_one_are_not_arc
 }
 
 #[test]
+fn output_pdfs_that_cannot_be_made_again_are_not_deleted_on_their_own() {
+    let (_data, folder) = saved_date("archive-input-missing");
+    commit_batch(&folder, second(), false, "second");
+    let looked = || look_at_date(&folder, TODAY).unwrap();
+    assert_eq!(looked().outputs.err(), Some(NotArchivable::InputMissing));
+    assert!(looked().all.is_ok(), "all its PDFs can still be deleted");
+    input_file(&folder, 2);
+    assert_eq!(looked().outputs.unwrap().pdfs.len(), 4);
+}
+
+#[test]
 fn a_date_is_archived_when_none_of_its_live_inputs_is_there() {
     let data = testkit::TempDir::new("archived-table");
     let dir = data.path();

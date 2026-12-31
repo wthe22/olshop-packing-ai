@@ -118,7 +118,7 @@ test("the file and printed commands reach the back end", async () => {
     { group: "A", name: "Sepatu", file: "2-A Sepatu x2.pdf", orders: 2, contents: 1, printed: false, problem: null },
     { group: "B", name: "Spion", file: "2-B Spion x2.pdf", orders: 2, contents: 1, printed: true, problem: "missing" },
   ];
-  const row = { batch: 2, time: "09:00", sort_rule: "default", files: 2, orders: 4, left_out: [], left_out_pages: [], inputs_missing: [], inputs_changed: [], pdfs, summary: "2 summary.pdf", warnings: [], errors: [], folder: "C:/Data/Toko Contoh/2026-10-07/output" };
+  const row = { batch: 2, time: "09:00", saved_at: "2026-10-07T09:00:12+07:00", sort_rule: "default", files: 2, orders: 4, left_out: [], left_out_pages: [], inputs_missing: [], inputs_changed: [], pdfs, summary: "2 summary.pdf", warnings: [], errors: [], folder: "C:/Data/Toko Contoh/2026-10-07/output" };
   const show = () => (shell.overview = dayOverview([row], { day: "2026-10-07" }));
   const ticks = () => shell.overview.batches[0].pdfs.map((pdf) => pdf.printed);
   show();
@@ -151,11 +151,12 @@ test("the file and printed commands reach the back end", async () => {
   shell.savedMessage = null;
   await shell.outputs.revert(row);
   assert.equal(shell.savedMessage, null, "discarded, there is no folder to name");
+  const shown = { batch: 2, saved_at: row.saved_at };
   assert.deepEqual(
     calls.filter((call) => call.command === "revert_last").map((call) => call.args),
     [
-      { day: "2026-10-07", batch: 2, saveTo: "D:/Kept" },
-      { day: "2026-10-07", batch: 2, saveTo: null },
+      { day: "2026-10-07", shown, saveTo: "D:/Kept" },
+      { day: "2026-10-07", shown, saveTo: null },
     ],
   );
   assert.equal(calls.filter((call) => call.command === "day_overview").length, before + 2, "the day is recounted");
@@ -217,6 +218,7 @@ test("a command that fails while loading shows the error and still opens the day
   assert.equal(partial.about, null);
   assert.equal(partial.overview, null);
   assert.equal(partial.error, "pdfium is missing", "the last failure is the one shown");
+  assert.equal(partial.overviewFailed, true, "the Day screen does not say Loading, also with the error closed");
 
   // A program's folder that cannot be used leaves the start prompt as it was.
   const stuck = new Shell();

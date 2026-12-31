@@ -135,7 +135,7 @@
             day={shell.day}
             today={shell.today}
             overview={shell.overview}
-            failed={shell.error !== null}
+            failed={shell.overviewFailed}
             dataFolder={shell.dataFolder}
             saved={shell.savedMessage}
             amending={shell.batch.amending}

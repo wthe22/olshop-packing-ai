@@ -53,6 +53,12 @@ impl Schema {
         found.major == self.major && found.minor < self.minor
     }
 
+    /// Whether `found` is of this copy's X but a higher Y: it reads, and may hold what this copy passes
+    /// over, so this copy never writes it again.
+    pub fn is_ahead(self, found: Schema) -> bool {
+        found.major == self.major && found.minor > self.minor
+    }
+
     /// Every lower Y of this X, oldest first: `3.0` of `3.1`.
     pub fn behind(self) -> Vec<Schema> {
         (0..self.minor)

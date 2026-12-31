@@ -348,7 +348,7 @@ pub fn pick_copy(state: State<'_, AppState>, pick: Pick) -> Result<ReadResult, S
 pub(crate) fn picked(state: &AppState, pick: &Pick) -> Result<ReadResult, String> {
     let (_, workflows) = settings::workflows(state.program())?;
     state.with_draft(|open| {
-        let choices = pick.applied_to(&open.draft.choices);
+        let choices = pick.applied_to(&open.draft)?;
         open.draft
             .choose(choices)
             .map_err(|error| error.to_string())?;

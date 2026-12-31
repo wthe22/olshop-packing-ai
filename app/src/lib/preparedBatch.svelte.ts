@@ -109,7 +109,6 @@ export class PreparedBatch {
         this.redo = begin.batch;
         this.open = true;
         shell.savedMessage = null;
-        shell.overlay = null;
         shell.screen = "plan";
       }
     } catch (e) {
@@ -162,11 +161,10 @@ export class PreparedBatch {
   };
 
   // A read ended, or the batch goes on as it now is: the read the file list and the Sort screen
-  // show, the draft open.
+  // show, the draft open. A screen opened over it meanwhile stays, with what is typed in it.
   onPlan = (result: api.ReadResult) => {
     this.read = result;
     this.open = true;
-    this.shell.overlay = null;
     this.shell.screen = "new-batch";
   };
 

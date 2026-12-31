@@ -66,6 +66,8 @@ export interface AccountOrders {
 export interface BatchView {
   batch: number;
   time: string;
+  // The whole time of its newest save, which a **Revert** gives back.
+  saved_at: string;
   sort_rule: string;
   files: number;
   orders: number;
@@ -181,16 +183,16 @@ export const reprintPdf = (day: string, file: string, pages: number[]): Promise<
 export const setSent = (day: string, batch: number, group: string, sent: boolean): Promise<string[]> =>
   invoke("set_sent", { day, batch, group, sent });
 
-// *Revert* `batch`, the newest; one that is no longer the newest (another copy of the app saved
-// since) is refused. A file open in a PDF viewer stops it with the file named.
+// *Revert* the batch `shown`, the newest; one that is no longer the newest, or was amended since it was
+// shown (by another copy of the app), is refused. A file open in a PDF viewer stops it with the file named.
 // The batch's PDFs are copied into a new folder of `saveTo`, or discarded when it is `null`; the new
 // folder, when there is one, and what failed after the revert was saved.
 export const revertLast = (
   day: string,
-  batch: number,
+  { batch, saved_at }: BatchView,
   saveTo: string | null,
 ): Promise<{ folder: string | null; after_save: string[] }> =>
-  invoke("revert_last", { day, batch, saveTo });
+  invoke("revert_last", { day, shown: { batch, saved_at }, saveTo });
 
 // *Check*: the date's orders that a batch of the 7 dates before saved; nothing is kept.
 export const checkDayBefore = (day: string): Promise<EarlierView[]> => invoke("check_day_before", { day });

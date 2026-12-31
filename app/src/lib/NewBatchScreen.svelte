@@ -125,7 +125,7 @@
   // The files listed that the batch does not hold, added since the read: going on waits for **Read
   // labels**, as it does with none of the batch's listed.
   const unread = $derived(opened === null || reading ? 0 : paths.filter((path) => !inBatch(path)).length);
-  const canGo = $derived(unread === 0 && paths.some(inBatch));
+  const canGo = $derived(unread === 0 && !busy && paths.some(inBatch));
   const findings = $derived(shown ? findingsOf(shown) : []);
   const states = $derived(shown ? findingStates(findings, shown, paths, reading ? null : latest) : new Map());
   const numbers = $derived(fileNumbers(shownPaths, paths, added));
@@ -329,8 +329,8 @@
     }
     onPlan(result);
     const savedBefore = (result.earlier?.length ?? 0) > 0;
-    // A PDF dropped while the others were read is not in the batch.
-    const dropped = files.some((file) => !result.inputs.some((input) => input.path === file.path));
+    // A PDF dropped while the others were read is not in the batch; one still looked at is not listed yet.
+    const dropped = busy || files.some((file) => !result.inputs.some((input) => input.path === file.path));
     if (!failed && !savedBefore && !dropped && findingsOf(result).length === 0) onContinue();
   }
 

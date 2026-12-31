@@ -90,7 +90,7 @@ Settings. Nothing about it shows on the daily screens.
   was changed.* and why. **Check all**, **Check**, **Name** and every **Fix**
   are off while a check, a fix or a naming runs; during a check their tooltip is *Not available while checking*. With
   no date saved, **Check all** is off: *There are no saved dates yet*. No date is read that the owner did not press **Check**,
-  **Check all** or **Fix** for.
+  **Check all** or **Fix** for. Closing the page during **Fix all** leaves the dates after the one being fixed.
 - **The foot** stays in view while there is something to fix: *3 dates to fix* and **Fix all**.
 - The results last while the page is open; nothing about them is stored.
 - In read-only mode the page checks, but offers no **Fix**.

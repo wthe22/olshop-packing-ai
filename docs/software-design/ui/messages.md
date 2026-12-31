@@ -60,9 +60,11 @@ batch can still be saved ([D-APP-59](../decisions/app.md), [D-UI-49](../decision
 | Stop | An input an amend or a missing output needs is missing | **`<file>`, an input of `<date>`, is missing.** It cannot be used. |
 | Stop | Another copy of the app kept writing to the data folder for a minute | **Another copy of the app** (`<computer>`, since `<10:42>`) **is still saving to the data folder, so nothing was changed.** Try again in a moment. |
 | Stop | A change of the date did not finish and waits for an answer | **The last operation on `<Wed, 30 Dec 2026>` did not finish.** Complete it first. Its [card](start.md#a-change-that-did-not-finish) opens at once. |
-| Stop | Another copy saved or reverted a batch with this batch's orders after the labels were read | **Nothing was saved: another copy of the app changed this date.** Read the labels again. |
+| Stop | Another copy saved or reverted a batch with this batch's orders, or amended the batch being amended, after the labels were read | **Nothing was saved: another copy of the app changed this date.** Read the labels again. |
 | Stop | Another copy saved to the date after this one read it, and this one saves to it | **Nothing was saved:** this date was changed at the same time, by another copy of the app or outside it. Try again. |
 | Stop | **Revert** or **Amend** of a batch another copy has since followed with a newer one | **Another copy of the app changed this date:** batch `<b>` is no longer the newest. |
+| Stop | **Revert** of a batch another copy has amended since the Day screen showed it; the screen then shows it as it is | **Batch `<b>` was not reverted: another copy of the app changed it.** Check the batch, then try again. |
+| Stop | A change of a date whose files a newer version of the app saved | **Nothing was saved: a newer version of the app changed this date.** Update the app, then try again. |
 | Stop | **Save batch** of an amend whose batch another copy has since followed with a newer one | **Nothing was saved. Another copy of the app changed this date:** the batch being amended is no longer the newest. |
 
 

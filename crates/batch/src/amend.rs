@@ -2,8 +2,8 @@
 //! in the recorded order, with the sort rule of the batch's name as it is now, else the batch's own
 //! snapshot — and, once read, each repeat's copy kept as the record has it.
 
-use packing_engine::copies::{Given, PageAt};
-use packing_engine::ids::BatchId;
+use packing_engine::copies::{Copy, Given, PageAt};
+use packing_engine::ids::{BatchId, OrderId, PdfId};
 use packing_engine::record::{BatchSaved, LabelSortRule, LeftOutReason};
 use packing_engine::rules::parse_filter;
 use packing_engine::workflows::{Filter, GroupRule, SortRule, Workflows};
@@ -128,7 +128,8 @@ pub(crate) fn snapshot_rule(snapshot: &LabelSortRule) -> Result<SortRule, BatchE
 }
 
 impl Draft {
-    /// For each repeat `record` left out, keep the copy it kept, where that copy was read again.
+    /// For each repeat of `record`, keep the copy it kept, where that copy was read again. An order kept
+    /// over the one another batch of the date saved can have that one copy only, so none is left out.
     pub fn keep_as_recorded(&mut self, record: &BatchSaved) -> Result<(), BatchError> {
         let pdf_of = |input: usize| {
             record
@@ -137,15 +138,33 @@ impl Draft {
                 .find(|known| known.sha256 == self.files[input].sha256)
                 .map(|known| known.pdf)
         };
+        let read_at = |order: &OrderId, pdf: PdfId, page_start: u16| {
+            (self.copies.iter())
+                .find(|copy| {
+                    copy.order_id == *order
+                        && copy.page_start == page_start
+                        && pdf_of(copy.input) == Some(pdf)
+                })
+                .map(Copy::first_page)
+        };
         let mut choices = self.choices.clone();
+        for repeat in self
+            .orders
+            .repeats
+            .iter()
+            .filter(|repeat| repeat.saved.is_some())
+        {
+            let kept = (record.orders.iter())
+                .find(|order| order.order_id == repeat.order_id)
+                .and_then(|order| read_at(&order.order_id, order.pdf, order.page_start));
+            if kept.is_some() {
+                choices.by_hand.insert(repeat.order_id.clone(), kept);
+            }
+        }
         for left in &record.left_out {
             let kept = match left.reason {
                 LeftOutReason::Repeat { pdf, page_start } => {
-                    match self.copies.iter().position(|copy| {
-                        copy.order_id == left.order_id
-                            && copy.page_start == page_start
-                            && pdf_of(copy.input) == Some(pdf)
-                    }) {
+                    match read_at(&left.order_id, pdf, page_start) {
                         Some(kept) => Some(kept),
                         None => continue,
                     }

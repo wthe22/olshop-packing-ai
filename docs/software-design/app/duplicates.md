@@ -65,6 +65,10 @@ At most one copy of each repeated order stays in a batch; the app never writes t
 order saved earlier is compared on its tracking ID, courier and page count, which the date's `pages.csv`
 holds.
 
+A pick names its copy by file and page, so it stays that copy's when an Order ID given later makes another page an
+order. **Amend**, **View** and Check data keep the copy each order of the batch was saved with, also an order
+picked over the one an earlier batch of the date saved.
+
 ## What the plan receives, and what is stored
 
 Each order with **one** copy's pages and **one** copy's item lines; the `Qty Total` check runs on that

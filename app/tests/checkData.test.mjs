@@ -395,6 +395,20 @@ test("closing the page stops its check after the date being read", async () => {
   assert.deepEqual(commands("check_date"), ["2026-11-23"]);
 });
 
+test("closing the page stops a Fix after the date being checked again", async () => {
+  let page;
+  const { shell, commands } = checking((day) => {
+    if (page.fixing && day === "2026-11-23") page.stop();
+  });
+  page = new CheckDataPage(shell);
+  await page.load();
+  await page.check();
+  answerQuestions(() => true);
+  await page.fix(page.toFix());
+  assert.deepEqual([commands("fix_date"), commands("migrate_day")], [["2026-11-23"], []]);
+  assert.deepEqual(page.toFix(), ["2026-10-26"], "the dates left can still be fixed");
+});
+
 test("a page that reads differently unfolds its date with a line each, and offers no Fix of its own", async () => {
   useBackend({
     ...backend(),

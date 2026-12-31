@@ -39,6 +39,39 @@ test("a PDF added while the others are read keeps the batch on the list: it is n
   assert.equal(statusOf("late.pdf"), found.notRead);
 });
 
+test("a PDF still looked at when the read ends keeps the batch on the list, and is listed there", async () => {
+  let finish;
+  let looked;
+  useBackend({
+    "plugin:dialog|open": () => ["C:/labels/late.pdf"],
+    check_files: () => new Promise((resolve) => (looked = () => resolve([file("late.pdf")]))),
+    read_labels: () => new Promise((resolve) => (finish = resolve)),
+    discard_draft: () => null,
+  });
+  inWindow();
+  let listed = [file("a.pdf")];
+  const view = renderScreen({
+    files: listed,
+    onFiles: (files) => {
+      listed = files;
+      view.rerender({ files });
+    },
+    onPlan: (read) => view.rerender({ lastRead: read, draftOpen: true }),
+  });
+  // Chosen, then the read started before the file was looked at: the order a drop during a read gives.
+  screen.getByRole("button", { name: texts.newBatch.addFiles }).click();
+  await waitFor(() => assert.ok(looked));
+  await press(texts.newBatch.read);
+  await waitFor(() => assert.ok(finish));
+  finish(readOf(["a.pdf"]));
+  const next = await screen.findByRole("button", { name: found.continue });
+  assert.equal(next.disabled, true);
+  looked();
+  await waitFor(() => assert.equal(listed.length, 2));
+  assert.equal(statusOf("late.pdf"), found.notRead);
+  assert.equal(next.disabled, true, "late.pdf is read first");
+});
+
 test("the screen left while it reads takes nothing of a read that still ends", async () => {
   let finish;
   useBackend({

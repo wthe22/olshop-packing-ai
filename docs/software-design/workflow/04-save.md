@@ -46,7 +46,8 @@ inputs and the outputs there: V2–V5 of [verification](../app/verification.md).
    file Windows refuses to move (a viewer has it open) stops the save: the files moved go back, and the
    message names the file to close.
 3. **Rename the working `day.toml` over `day.toml`.** This is the switch: before it nothing is saved,
-   after it the batch is saved.
+   after it the batch is saved. When Windows says the rename failed and it was done all the same, the batch
+   is saved too: its working folder stays, and the next start asks to finish it.
 
 **Keeps:** I6, I7, I8 — one rename, the files written whole.
 

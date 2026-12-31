@@ -109,7 +109,9 @@ Several copies of the app — on one PC, or on several PCs that share the data f
   is taken from the files as they are on disk.
 - **A save** whose orders another copy saved or reverted after the labels were read stops: *read the
   labels again*. Another copy's batch with other orders only moves this one to the next number.
-- **Revert** and **Amend** name the batch the Day screen showed; one that is no longer the newest is refused.
+- **Revert** and **Amend** name the batch the Day screen showed; one that is no longer the newest is refused. So
+  is a **Revert** of a batch amended since it was shown, and the save of an amend whose batch was amended since
+  its labels were read.
 - **The window looks** each time it gets the focus (`data_changes`): the Day screen reads its date again when
   `day.toml` changed, or when it was opened while another copy wrote; the panel reads its list again when a
   date came or went or its `day.toml` changed, and each such date's summary is read again (only each

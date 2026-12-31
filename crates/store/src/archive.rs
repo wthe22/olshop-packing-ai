@@ -88,6 +88,8 @@ pub enum NotArchivable {
     Damaged,
     /// *Delete Output PDFs*: it holds no known output PDF.
     NoOutputs,
+    /// *Delete Output PDFs*: an input PDF is missing, so its outputs cannot be made again.
+    InputMissing,
 }
 
 impl fmt::Display for NotArchivable {
@@ -101,6 +103,9 @@ impl fmt::Display for NotArchivable {
             NotArchivable::Archived => "its PDFs were deleted already",
             NotArchivable::Damaged => "its files are damaged",
             NotArchivable::NoOutputs => "it holds no output PDF",
+            NotArchivable::InputMissing => {
+                "one of its input PDFs is missing, so its output PDFs cannot be made again"
+            }
         })
     }
 }
@@ -201,15 +206,17 @@ pub fn look_at_date(folder: &DateFolder, today: Date) -> Result<DateLook, StoreE
         pdfs,
         live_inputs: live_inputs.clone(),
     };
+    let input_missing = (live_inputs.iter()).any(|name| inputs.iter().all(|pdf| pdf.name != *name));
     let mut every: Vec<PdfFile> = outputs.iter().chain(&inputs).cloned().collect();
     every.sort_by_key(|pdf| live_inputs.contains(&pdf.name));
     Ok(DateLook {
         orders,
         sizes,
         all: Ok(plan(every)),
-        outputs: match outputs.is_empty() {
-            true => Err(NotArchivable::NoOutputs),
-            false => Ok(plan(outputs)),
+        outputs: match (outputs.is_empty(), input_missing) {
+            (true, _) => Err(NotArchivable::NoOutputs),
+            (false, true) => Err(NotArchivable::InputMissing),
+            (false, false) => Ok(plan(outputs)),
         },
     })
 }

@@ -60,7 +60,7 @@
               {/each}
             </td>
             <td>
-              {#each profile.keywords as word (word)}<span class="chip">{word}</span>{:else}<span class="muted"
+              {#each profile.keywords as word, at (at)}<span class="chip">{word}</span>{:else}<span class="muted"
                   >{t.none}</span
                 >{/each}
             </td>

@@ -121,7 +121,8 @@ An amend leaves its own batch out of *saved earlier today*.
 | Pages left out | Kept as their rows in `pages.csv`, in no group, their reason in `problems.toml`; listed on the Day card by file and page, to print by hand from the input PDF (alpha.12) |
 | An input file changed or gone since the read | The save stops, nothing saved: read the labels again ([step 11](04-save.md#11-begin-and-store-the-inputs)) |
 | Another copy of the app saved or reverted a batch of the date meanwhile | Refused: read the labels again |
-| An amend whose batch is no longer the newest | Refused |
+| An amend or a revert whose batch is no longer the newest, or was amended by another copy of the app after it was read or shown | Refused |
+| A change of a date whose files a newer version of the app saved, in a format this copy reads in part (a higher `Y`) | Refused: update the app. The date still shows |
 | The disk fails partway | Nothing half-saved: the change is resumed or discarded whole ([failure model](04-save.md#failure-model-in-one-table)) |
 
 ## Reminders ([Reminders](../ui/reminders.md))

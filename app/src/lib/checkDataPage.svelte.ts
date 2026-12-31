@@ -190,6 +190,7 @@ export class CheckDataPage {
   // were checked already, so the line counts on from them.
   private checkDates = async (dates: string[], before = 0) => {
     this.stopping = false;
+    this.error = null;
     const day = dates.length === 1 && before === 0 ? dates[0] : null;
     const all = before + dates.length;
     this.progress = { done: before, all, day };
@@ -285,6 +286,7 @@ export class CheckDataPage {
     if (access.readOnly || this.busy() || dates.length === 0) return;
     if (!(await confirmBox.ask(texts.check.askFix(dates.length, formatShortDay(dates[0]))))) return;
     this.fixing = true;
+    this.stopping = false;
     this.shell.error = null;
     try {
       await this.fixAll(dates);
@@ -313,6 +315,8 @@ export class CheckDataPage {
       }
       this.fixed = [...this.fixed, date];
       await this.checkOne(date);
+      // The page closed meanwhile: the dates left stay as they are.
+      if (this.stopping) break;
     }
   };
 

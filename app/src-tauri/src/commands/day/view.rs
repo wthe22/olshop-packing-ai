@@ -132,6 +132,8 @@ pub struct BatchView {
     batch: BatchId,
     /// `HH:MM` of its newest save.
     time: String,
+    /// The whole time of it, which a **Revert** gives back.
+    saved_at: String,
     sort_rule: String,
     files: usize,
     orders: usize,
@@ -295,6 +297,7 @@ fn batch_view(day: &OpenDay, batch: BatchId, live: &LiveBatch, workflows: &Workf
     BatchView {
         batch,
         time: live.modify_time.zoned().strftime("%H:%M").to_string(),
+        saved_at: live.modify_time.to_string(),
         sort_rule: saved.sort_rule.name.clone(),
         files: saved.inputs.len(),
         orders: saved.orders.len(),

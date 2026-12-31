@@ -67,12 +67,16 @@ impl DateFiles {
         })
     }
 
-    /// No damage, no commit of another copy since the read, and none of `pages.csv`,
-    /// `order-contents.csv` and `problems.toml` missing: a write of the date may go ahead.
+    /// No damage, no commit of another copy since the read, none of `pages.csv`,
+    /// `order-contents.csv` and `problems.toml` missing, and no file of a newer version of the app: a
+    /// write of the date may go ahead.
     pub fn check_writable(&self) -> Result<(), StoreError> {
         self.check_unchanged()?;
         if !self.writable() {
             return Err(StoreError::FilesChanged);
+        }
+        if self.newer {
+            return Err(StoreError::SavedByNewer);
         }
         Ok(())
     }

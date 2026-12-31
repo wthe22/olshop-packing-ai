@@ -90,7 +90,7 @@ fn a_repeat_keeps_its_first_copy_or_the_one_picked() {
         (
             "the second picked",
             Choices {
-                by_hand: BTreeMap::from([(id(2), Some(2))]),
+                by_hand: BTreeMap::from([(id(2), Some(copies[2].first_page()))]),
             },
             2,
             1,
@@ -98,7 +98,7 @@ fn a_repeat_keeps_its_first_copy_or_the_one_picked() {
         (
             "the first picked",
             Choices {
-                by_hand: BTreeMap::from([(id(2), Some(1))]),
+                by_hand: BTreeMap::from([(id(2), Some(copies[1].first_page()))]),
             },
             1,
             2,
@@ -152,17 +152,11 @@ fn a_choice_that_leaves_out_every_order_is_refused() {
 fn a_pick_of_another_orders_copy_is_refused() {
     let copies = [copy(1, 0, 1, 10), copy(1, 0, 2, 10), copy(2, 1, 1, 20)];
     let not_a_copy = Choices {
-        by_hand: BTreeMap::from([(id(1), Some(2))]),
+        by_hand: BTreeMap::from([(id(1), Some(copies[2].first_page()))]),
     };
     let error = sort_out(&copies, &BTreeMap::new(), &not_a_copy).unwrap_err();
-    assert_eq!(
-        error,
-        ChoiceError::NotACopy {
-            order_id: id(1),
-            copy: 2
-        }
-    );
-    assert!(error.to_string().contains("copy 2 is not a copy"));
+    assert_eq!(error, ChoiceError::NotACopy { order_id: id(1) });
+    assert!(error.to_string().contains("not a copy of order"));
 }
 
 #[test]
@@ -202,7 +196,7 @@ fn an_order_saved_earlier_with_another_label_keeps_none_until_the_owner_saves_it
     let pick = |copy| Choices {
         by_hand: BTreeMap::from([(id(1), copy)]),
     };
-    let again = sort_out(&copies, &saved, &pick(Some(0))).unwrap();
+    let again = sort_out(&copies, &saved, &pick(Some(copies[0].first_page()))).unwrap();
     assert_eq!((again.kept, again.left_out), (vec![0, 1], vec![]));
     let kept_there = sort_out(&copies, &saved, &pick(None)).unwrap();
     assert_eq!(kept_there.left_out, [saved_earlier(0)]);

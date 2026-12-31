@@ -208,6 +208,7 @@ test("a click on a card opens its details; a drag or a double click selects its 
   assert.equal(search.isTraced(second), false, "a double click undoes its first click");
   search.clickCard(second, 3, true);
   assert.equal(search.isTraced(second), false, "a triple click changes nothing");
+  assert.equal(search.isTraced({ ...first, batch: first.batch + 1 }), false, "the order's card of another batch stays closed");
   search.clickCard(first, 2, true);
   assert.equal(search.isTraced(first), true, "a second click on another card's double click undoes nothing");
   search.clickCard(first, 1, false);

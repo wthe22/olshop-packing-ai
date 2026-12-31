@@ -78,6 +78,20 @@ test("Use off skips the group for this batch", async () => {
   );
 });
 
+test("a sort rule the back end refuses goes back to the one in use", async () => {
+  useBackend({
+    choose_rule: () => {
+      throw new Error("There is no sort rule.");
+    },
+  });
+  const plan = planView([planRow(0, "SN")]);
+  draw({ read: read({ plan: { ...plan, sort_rules: [plan.sort_rule, "Sore"] } }) });
+  const list = screen.getByRole("combobox");
+  await fireEvent.change(list, { target: { value: "Sore" } });
+  await waitFor(() => assert.ok(screen.getByText(/There is no sort rule/)));
+  await waitFor(() => assert.equal(list.value, plan.sort_rule));
+});
+
 test("a change the back end refuses is named above the table", async () => {
   useBackend({
     plan: () => {

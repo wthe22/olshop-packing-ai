@@ -21,6 +21,9 @@ pub enum StoreError {
     /// `pages.csv`, `order-contents.csv` or `problems.toml` is missing: nothing is written to the
     /// date until it is back.
     FilesChanged,
+    /// A file of the date is of a newer minor version: it reads, and a write would drop what this
+    /// copy does not know.
+    SavedByNewer,
     /// Another copy of the app kept writing to the data folder longer than a write waits; the
     /// text says which copy, where that could be read.
     LockHeld { holder: Option<String> },
@@ -78,6 +81,10 @@ impl fmt::Display for StoreError {
             StoreError::Rejected(reason) => write!(f, "Nothing was saved: {reason}."),
             StoreError::FilesChanged => f.write_str(
                 "Nothing was saved: a data file of this date is missing. Put it back, then try again.",
+            ),
+            StoreError::SavedByNewer => f.write_str(
+                "Nothing was saved: a newer version of the app changed this date. Update the app, \
+                 then try again.",
             ),
             StoreError::LockHeld { holder } => {
                 let named =

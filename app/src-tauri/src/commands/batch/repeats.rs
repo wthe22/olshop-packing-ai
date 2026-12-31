@@ -4,7 +4,7 @@
 
 use packing_batch::Draft;
 use packing_engine::ids::{BatchId, CourierCode, OrderId};
-use packing_engine::repeats::{Choices, Difference};
+use packing_engine::repeats::{ChoiceError, Choices, Difference};
 use packing_engine::workflows::{Courier, courier_name};
 use serde::{Deserialize, Serialize};
 
@@ -63,11 +63,19 @@ pub struct Pick {
 }
 
 impl Pick {
-    /// The draft's choices with this pick in.
-    pub(super) fn applied_to(&self, choices: &Choices) -> Choices {
-        let mut next = choices.clone();
-        next.by_hand.insert(OrderId::new(&self.order_id), self.copy);
-        next
+    /// The choices of `draft` with this pick in; refused when it has no such copy.
+    pub(super) fn applied_to(&self, draft: &Draft) -> Result<Choices, String> {
+        let order_id = OrderId::new(&self.order_id);
+        let at = match self.copy {
+            None => None,
+            Some(copy) => match draft.copies.get(copy) {
+                Some(copy) => Some(copy.first_page()),
+                None => return Err(ChoiceError::NotACopy { order_id }.to_string()),
+            },
+        };
+        let mut next = draft.choices.clone();
+        next.by_hand.insert(order_id, at);
+        Ok(next)
     }
 }
 

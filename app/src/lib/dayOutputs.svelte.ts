@@ -109,12 +109,14 @@ export class DayOutputs {
     if (answer === "ok" && saveTo === null) return;
     this.shell.error = null;
     try {
-      const { folder, after_save } = await dayData.revertLast(this.shell.day, row.batch, saveTo);
+      const { folder, after_save } = await dayData.revertLast(this.shell.day, row, saveTo);
       await Promise.all([this.shell.refreshOverview(), this.shell.refreshPanel()]);
       if (folder) this.shell.showSaved(texts.day.revertSaved(row.batch, folder));
       this.shell.showAfterSave(after_save);
     } catch (e) {
       this.shell.error = String(e);
+      // Another copy of the app may have changed the batch: it shows as it is now.
+      await this.shell.refreshOverview();
     }
   };
 

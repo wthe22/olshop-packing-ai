@@ -218,6 +218,11 @@ test("leaving an open batch asks before dropping it, and a refused answer stays"
   assert.equal(open.overlay, "settings", "an overlay opens over the batch without asking");
   assert.equal(confirmations.length, 0);
 
+  // A read that ends under the open screen leaves it, with what is typed in it.
+  open.batch.onPlan(read());
+  assert.equal(open.overlay, "settings");
+  open.screen = "plan";
+
   await open.openDate("2026-10-06");
   assert.equal(confirmations[0], texts.day.askDiscardDraft);
   assert.equal(open.screen, "plan", "the refused answer changes nothing");

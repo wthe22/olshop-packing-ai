@@ -35,7 +35,13 @@ The status block holds the handoffs since the last release, newest first. A rele
   drops the files listed`; under *Search*: `[Fixed] A cancelled export keeps the file that was there` and `[Improved] One word,
   Variant, for what the platform calls Variation`; under *Sort rules*: `[Improved] Cancel asks before it drops changes`; under
   *Whole app*: `[Fixed] Delete All PDFs while a PDF is open leaves the date ready to be cleaned up again`. The other questions
-  of alpha.12's list wait for the owner.
+  of alpha.12's list wait for the owner. From the bug review before the stable version, also for alpha.13: under *New batch*:
+  `[Fixed] Amend keeps an order picked over the one an earlier batch of the date saved`, `[Fixed] A picked copy stays picked
+  when an Order ID is typed on another page`, `[Fixed] A PDF dropped just as a read ends is no longer lost`; under *Day*:
+  `[Fixed] An amend or a revert is refused when the other PC amended the same batch meanwhile`; under *Whole app*: `[Fixed] A
+  screen opened while labels are read stays open when the read ends`, `[Fixed] A date saved by a newer version is never written
+  over`, `[Fixed] Delete Output PDFs keeps PDFs that cannot be made again`; under *Search*: `[Fixed] An order in two batches of a
+  date opens one card at a time`; under *Parse rules*: `[Fixed] A keyword typed twice no longer breaks the label profiles`.
 - **Handoff of 2026-12-31 — v0.13.0-alpha.12: Reprint gone through page by page, and clearer texts.** Built at the owner's
   *"then build exe and send it here"*. What to try: in **Reprint**, **‹**, **›** and **×** over the chips, the arrows with a
   bar to the first and the last page, the keys ← and → after a click outside the boxes, **Add** at its new place beside the

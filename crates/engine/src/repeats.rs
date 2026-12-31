@@ -9,7 +9,7 @@
 use std::collections::BTreeMap;
 use std::fmt;
 
-use crate::copies::Copy;
+use crate::copies::{Copy, PageAt};
 use crate::ids::{BatchId, CourierCode, OrderId, TrackingId};
 use crate::record::SavedOrder;
 
@@ -81,11 +81,12 @@ impl SavedCopy {
     }
 }
 
-/// The copy the owner picked for a repeated order, by the order; `None` there leaves out every copy
-/// of the order. A repeat not picked keeps its first copy.
+/// The copy the owner picked for a repeated order, by the order: its first page, which stays its own
+/// when other pages become copies; `None` there leaves out every copy of the order. A repeat not
+/// picked keeps its first copy.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Choices {
-    pub by_hand: BTreeMap<OrderId, Option<usize>>,
+    pub by_hand: BTreeMap<OrderId, Option<PageAt>>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -136,7 +137,7 @@ impl Orders {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ChoiceError {
     /// The copy chosen by hand is not a copy of that order.
-    NotACopy { order_id: OrderId, copy: usize },
+    NotACopy { order_id: OrderId },
     /// The choices leave out every order of the batch.
     NothingKept,
 }
@@ -144,8 +145,8 @@ pub enum ChoiceError {
 impl fmt::Display for ChoiceError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            ChoiceError::NotACopy { order_id, copy } => {
-                write!(f, "copy {copy} is not a copy of order {order_id}")
+            ChoiceError::NotACopy { order_id } => {
+                write!(f, "The copy picked is not a copy of order {order_id}.")
             }
             ChoiceError::NothingKept => write!(
                 f,
@@ -162,10 +163,14 @@ pub fn sort_out(
     choices: &Choices,
 ) -> Result<Orders, ChoiceError> {
     let mut by_order: Vec<(OrderId, Vec<usize>)> = Vec::new();
+    let mut place: BTreeMap<&OrderId, usize> = BTreeMap::new();
     for (index, copy) in copies.iter().enumerate() {
-        match by_order.iter_mut().find(|(id, _)| *id == copy.order_id) {
-            Some((_, list)) => list.push(index),
-            None => by_order.push((copy.order_id.clone(), vec![index])),
+        match place.get(&copy.order_id) {
+            Some(&at) => by_order[at].1.push(index),
+            None => {
+                place.insert(&copy.order_id, by_order.len());
+                by_order.push((copy.order_id.clone(), vec![index]));
+            }
         }
     }
     let mut kept = Vec::new();
@@ -201,14 +206,19 @@ pub fn sort_out(
     }
     for repeat in &repeats {
         let keep = match choices.by_hand.get(&repeat.order_id) {
-            Some(&None) => None,
-            Some(&Some(copy)) if repeat.copies.contains(&copy) => Some(copy),
-            Some(&Some(copy)) => {
-                return Err(ChoiceError::NotACopy {
-                    order_id: repeat.order_id.clone(),
-                    copy,
-                });
-            }
+            Some(None) => None,
+            Some(Some(at)) => match repeat
+                .copies
+                .iter()
+                .find(|&&copy| copies[copy].first_page() == *at)
+            {
+                Some(&copy) => Some(copy),
+                None => {
+                    return Err(ChoiceError::NotACopy {
+                        order_id: repeat.order_id.clone(),
+                    });
+                }
+            },
             None if repeat.saved.is_some() => None,
             None => Some(repeat.copies[0]),
         };

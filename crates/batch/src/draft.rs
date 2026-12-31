@@ -19,7 +19,7 @@ use packing_engine::copies::{Copy, Given, LeftOutPage, PageAt, read_copies};
 use packing_engine::ids::{BatchId, OrderId};
 use packing_engine::names::{NameSeparators, Names};
 use packing_engine::orders::{PageItem, UnseenLogo};
-use packing_engine::record::{Finding, InputPdf};
+use packing_engine::record::{BatchSaved, Finding, InputPdf};
 use packing_engine::repeats::{Choices, Orders, SavedCopy, sort_out};
 use packing_engine::sorting::{Plan, SortedBatch, plan_of, sort_batch};
 use packing_engine::workflows::{Courier, SortRule, Workflows};
@@ -70,6 +70,8 @@ pub struct Draft {
     pub separators: NameSeparators,
     /// The batch an amend redoes.
     pub redo: Option<BatchId>,
+    /// That batch as the date had it at the read.
+    redone: Option<BatchSaved>,
     /// The accounts the copies are matched with.
     pub accounts: Vec<Account>,
 }
@@ -160,9 +162,13 @@ impl Draft {
         read_findings(&self.copies, &self.orders.kept, &self.inputs(day))
     }
 
-    /// Whether the draft still holds the orders it would hold if read now: another copy of the
-    /// app may have saved or reverted a batch of the date since it was read.
+    /// Whether the draft still holds the orders it would hold if read now, and redoes the batch as it
+    /// was read: another copy of the app may have saved, amended or reverted a batch of the date
+    /// since.
     pub fn check_current(&self, day: &Day) -> Result<(), BatchError> {
+        if redone(day, self.redo) != self.redone.as_ref() {
+            return Err(BatchError::DateChanged);
+        }
         let saved = saved_on(day, self.redo);
         if saved == self.saved {
             return Ok(());
@@ -196,18 +202,12 @@ impl Draft {
                 page: at.page,
             })
         };
-        let mut picks: Vec<(OrderId, Option<PageAt>)> = Vec::new();
-        for (order, copy) in &self.choices.by_hand {
-            match copy.map(|copy| &self.copies[copy]) {
-                None => picks.push((order.clone(), None)),
-                Some(copy) => {
-                    if let Some(input) = place(copy.input) {
-                        let page = copy.page_start;
-                        picks.push((order.clone(), Some(PageAt { input, page })));
-                    }
-                }
-            }
-        }
+        self.choices.by_hand = (std::mem::take(&mut self.choices.by_hand).into_iter())
+            .filter_map(|(order, pick)| match pick {
+                None => Some((order, None)),
+                Some(at) => moved(&at).map(|at| (order, Some(at))),
+            })
+            .collect();
         self.files.remove(file);
         self.pages = (std::mem::take(&mut self.pages).into_iter())
             .filter_map(|(input, page, text)| Some((place(input)?, page, text)))
@@ -218,19 +218,6 @@ impl Draft {
             couriers: moved_keys(&self.given.couriers, moved),
         };
         self.read_pages(workflows);
-        let copies = &self.copies;
-        let found = |order: &OrderId, at: PageAt| {
-            copies.iter().position(|copy| {
-                &copy.order_id == order && copy.input == at.input && copy.page_start == at.page
-            })
-        };
-        let by_hand = (picks.into_iter())
-            .filter_map(|(order, at)| match at {
-                None => Some((order, None)),
-                Some(at) => found(&order, at).map(|copy| (order, Some(copy))),
-            })
-            .collect();
-        self.choices = Choices { by_hand };
         self.sort_out_kept()
     }
 
@@ -245,8 +232,10 @@ impl Draft {
         self.separators = workflows.item_name_separators.clone();
     }
 
-    /// The orders out of the copies, with the owner's choices where they still apply.
+    /// The orders out of the copies, with the owner's choices where they still apply: a pick whose page
+    /// begins no copy of its order any more goes.
     fn sort_out_kept(&mut self) -> Result<(), BatchError> {
+        forget_lost_picks(&mut self.choices, &self.copies);
         self.orders = match sort_out(&self.copies, &self.saved, &self.choices) {
             Ok(orders) => orders,
             Err(_) => {
@@ -256,6 +245,15 @@ impl Draft {
         };
         Ok(())
     }
+}
+
+/// Only the picks whose copy is still read.
+fn forget_lost_picks(choices: &mut Choices, copies: &[Copy]) {
+    choices.by_hand.retain(|order, pick| {
+        pick.is_none_or(|at| {
+            (copies.iter()).any(|copy| copy.order_id == *order && copy.first_page() == at)
+        })
+    });
 }
 
 /// `values` at their pages as `moved` places them; a value whose page goes goes with it.
@@ -358,8 +356,10 @@ fn draft_of(
 ) -> Result<Draft, BatchError> {
     let read = read_copies(pages.clone(), request.workflows, &request.given);
     let saved = saved_on(request.day, request.redo);
-    let (choices, orders) = match sort_out(&read.copies, &saved, choices) {
-        Ok(orders) => (choices.clone(), orders),
+    let mut choices = choices.clone();
+    forget_lost_picks(&mut choices, &read.copies);
+    let (choices, orders) = match sort_out(&read.copies, &saved, &choices) {
+        Ok(orders) => (choices, orders),
         Err(_) => (
             Choices::default(),
             sort_out(&read.copies, &saved, &Choices::default())?,
@@ -380,10 +380,16 @@ fn draft_of(
         couriers: request.workflows.couriers.clone(),
         separators: request.workflows.item_name_separators.clone(),
         redo: request.redo,
+        redone: redone(request.day, request.redo).cloned(),
         accounts: request.accounts.to_vec(),
     };
     draft.assign_accounts();
     Ok(draft)
+}
+
+/// The batch an amend redoes, as `day` has it.
+fn redone(day: &Day, redo: Option<BatchId>) -> Option<&BatchSaved> {
+    Some(&day.live.get(&redo?)?.saved)
 }
 
 /// The orders of the date's live batches other than the one an amend redoes.

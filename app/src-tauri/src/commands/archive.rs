@@ -242,7 +242,7 @@ pub(crate) fn page(
         let (archive, outputs) = (view(&look.all), view(&look.outputs));
         let archived = matches!(look.all, Err(NotArchivable::Archived));
         // Its PDFs not all deleted, and no known output PDF left: they were deleted.
-        let removed = archive.is_some() && outputs.is_none();
+        let removed = matches!(look.outputs, Err(NotArchivable::NoOutputs));
         let counts = look.sizes;
         let size_bytes = folder_size(folder.dir()).map_err(|error| error.to_string())?;
         let other_bytes =

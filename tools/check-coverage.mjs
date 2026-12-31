@@ -17,7 +17,7 @@
 // the floor rises with the tests and never falls.
 
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -51,7 +51,17 @@ function crateOf(repoPathName) {
   return parts.slice(0, 2).join("/");
 }
 
+/** The linked programs and the app's library of earlier runs deleted: `cargo llvm-cov` counts each one it finds, so one of an
+ * older version adds its code once more, as covered by nothing. Cargo links the ones it needs again.*/
+function forgetOldPrograms() {
+  const target = process.env.CARGO_LLVM_COV_TARGET_DIR ?? join(ROOT, "target", "llvm-cov-target");
+  const deps = join(target, "debug", "deps");
+  if (!existsSync(deps)) return;
+  for (const name of readdirSync(deps)) if (/\.(exe|pdb)$|^packing.*\.dll$/.test(name)) rmSync(join(deps, name), { force: true });
+}
+
 function rustCoverage() {
+  forgetOldPrograms();
   const scratch = mkdtempSync(join(tmpdir(), "packing-cov-"));
   const report = join(scratch, "rust.json");
   try {

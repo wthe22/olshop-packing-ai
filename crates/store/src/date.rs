@@ -6,13 +6,15 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use jiff::civil::Date;
+use packing_engine::schema::Schema;
 
 use crate::StoreError;
 use crate::archive::is_archived;
 use crate::day::{
-    CHECKED_FILES, CHECKSUM_TOML, DAY_TOML, Damage, DateText, Day, ORDER_CONTENTS_CSV, PAGES_CSV,
-    PROBLEMS_TOML, RECORD_FILES, SUMMARY_TOML, checksum_named, read_day, read_day_head, seal_holds,
-    unseal,
+    CHECKED_FILES, CHECKSUM_TOML, DAY_TOML, DAY_TOML_SCHEMA, Damage, DateText, Day,
+    ORDER_CONTENTS_CSV, ORDER_CONTENTS_CSV_SCHEMA, PAGES_CSV, PAGES_CSV_SCHEMA, PROBLEMS_TOML,
+    PROBLEMS_TOML_SCHEMA, RECORD_FILES, SUMMARY_TOML, checksum_named, read_day, read_day_head,
+    seal_holds, unseal,
 };
 use crate::files::sha256_of_bytes;
 use crate::inputs::{InputProblem, check_inputs, live_inputs};
@@ -74,6 +76,8 @@ pub struct DateFiles {
     pub(crate) seen: [Option<String>; 5],
     damage: Option<Damage>,
     changed: Vec<ChangedFile>,
+    /// One of the files is of a newer minor version than this copy writes.
+    pub(crate) newer: bool,
 }
 
 impl DateFiles {
@@ -94,6 +98,7 @@ impl DateFiles {
             seen: Default::default(),
             damage: None,
             changed: Vec::new(),
+            newer: false,
         };
         let dir = folder.dir();
         let Some(day_text) = read_text(&dir.join(DAY_TOML))? else {
@@ -109,6 +114,14 @@ impl DateFiles {
             files.seen[at] = file.as_ref().map(|f| f.sha256.clone());
         }
         files.changed = changed(&day_text, &read);
+        let versions = [
+            (Some(day_text.as_str()), DAY_TOML_SCHEMA),
+            (text_of(&read[0]), PAGES_CSV_SCHEMA),
+            (text_of(&read[1]), ORDER_CONTENTS_CSV_SCHEMA),
+            (text_of(&read[2]), PROBLEMS_TOML_SCHEMA),
+        ];
+        files.newer = (versions.into_iter())
+            .any(|(text, ours)| text.and_then(schema_of).is_some_and(|v| ours.is_ahead(v)));
         let not_text = (DATA_FILES.iter().zip(&read).take(3))
             .find(|(_, file)| file.as_ref().is_some_and(|f| f.text.is_none()));
         let date = folder.date();
@@ -241,6 +254,15 @@ pub fn open_date(folder: &DateFolder) -> Result<OpenedDate, StoreError> {
 struct DataFile {
     sha256: String,
     text: Option<String>,
+}
+
+/// The version a file's text says it is of: a TOML file's `schema` key, or the last column of a CSV
+/// file's header.
+fn schema_of(text: &str) -> Option<Schema> {
+    let named = text.lines().take(10).find_map(|line| {
+        (line.strip_prefix("schema = ")).or_else(|| Some(line.rsplit_once(",schema:")?.1))
+    })?;
+    Schema::parse(named.trim().trim_matches('"'))
 }
 
 fn text_of(file: &Option<DataFile>) -> Option<&str> {

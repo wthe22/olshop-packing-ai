@@ -8,7 +8,7 @@ use serde_json::Value;
 use testkit::{TempDir, batch, sha};
 
 use super::*;
-use crate::commands::day::{overview, revert};
+use crate::commands::day::overview;
 use crate::commands::panel::panel;
 use crate::commands::start::use_folder;
 use crate::settings::{self, DEFAULT_DATA_DIR};
@@ -181,7 +181,7 @@ fn an_old_date_is_archived_and_shown_without_its_pdfs() {
     );
     assert_eq!(shown["batches"][0]["pdfs"][0]["problem"], "deleted");
     assert_eq!(
-        revert(&state, &old.to_string(), BatchId::new(1), None).err(),
+        testing::revert_shown(&state, &old.to_string(), BatchId::new(1), None).err(),
         Some(ARCHIVED.to_string())
     );
     assert!(

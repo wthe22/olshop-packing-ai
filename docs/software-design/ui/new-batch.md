@@ -54,7 +54,7 @@ Choose the label files of this batch, then read them. The sort rule is chosen on
 - **The batch is for the date on screen**, whatever date Search or Reminders opened since.
 - **Another date in the panel, or closing the window**, asks first while files are listed: "Discard the batch being
   prepared?". A read still running stops. A PDF added while labels are read is not in the batch: the list stays, the
-  file saying *Not read*.
+  file saying *Not read*, also when the read ends before the file was looked at.
 - **Cancel** leaves the batch and returns to the Day screen, with the same question while files are listed; **Back** on the Sort screen returns here
   with the files still listed (plan changes are lost by a new read).
 

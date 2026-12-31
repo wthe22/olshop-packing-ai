@@ -215,11 +215,15 @@ pub(crate) enum Checked {
     ByBatch(Vec<(u8, Findings)>),
 }
 
-/// Each PDF the change made, with its SHA-256, once its check passed: after the switch only these
-/// are moved in.
+/// Each PDF the change made, with its SHA-256, once its check passed and it is on the disk: after the
+/// switch only these are moved in.
 fn mark_checked(work: &Work, operation: &Operation) -> Result<(), StoreError> {
     for make in &operation.make {
-        let sha256 = sha256_of(&work.dir().join(&make.file))?;
+        let path = work.dir().join(&make.file);
+        (fs::OpenOptions::new().write(true).open(&path))
+            .and_then(|file| file.sync_all())
+            .map_err(|error| StoreError::refused(&path, error))?;
+        let sha256 = sha256_of(&path)?;
         work.progress(Code::PdfChecked, &[sha256.as_str(), &make.file])?;
     }
     Ok(())

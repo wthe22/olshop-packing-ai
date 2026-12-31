@@ -16,7 +16,8 @@ Every other file stays and counts under *Other*: backups, copies, summaries save
 [files](../data/files.md) always stay.
 
 - **Delete All PDFs**: every known input and output PDF.
-- **Delete Output PDFs**: every known output PDF; the input PDFs stay, so each can be made again.
+- **Delete Output PDFs**: every known output PDF; the input PDFs stay, so each can be made again. A date with an
+  input PDF of a saved batch missing keeps its output PDFs.
 
 ## Which date was cleaned up
 

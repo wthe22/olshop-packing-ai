@@ -17,7 +17,8 @@ import { presetRange, rangePresets, type DateRange, type RangePreset } from "./s
 // What the back end answers for work **Cancel** stopped.
 const STOPPED = "The search was stopped.";
 
-const key = (row: { day: string; order_id: string }) => `${row.day} ${row.order_id}`;
+// An order saved in two batches of a date has a card for each.
+const key = (row: api.SearchRow) => `${row.day} ${row.batch} ${row.order_id}`;
 
 // The work that may run: the search's pages and an export.
 export type Job = "search" | "more" | "export";

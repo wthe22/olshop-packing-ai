@@ -37,7 +37,8 @@ export function rules() {
       }),
       profile("Default", "gojek", {
         tracking_ids: [rule(0, "Kode Pengambilan", "[A-Z]{2}\\d{4}", "pickup code")],
-        keywords: ["GKS"],
+        // Typed twice, which a save takes.
+        keywords: ["GKS", "GKS"],
       }),
       profile("Old", "gojek", { enabled: false }),
     ],
