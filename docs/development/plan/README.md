@@ -18,6 +18,16 @@ The status block holds the handoffs since the last release, newest first. A rele
   that no picture had shown, and the keys ← and → for the pages of the whole PDF ([UI log](../ui-log.md#reprint), look
   19; what to answer is in chat). Done since for every
   screen ([UI log](../ui-log.md#every-screens-texts)).
+- **Before the stable v0.13** (the owner, 2026-12-31): *"this round is more on optimization, preparation for stable release. there is
+  only 1 feature id like to change tho before the stable release, which is the sort rule. it has limitations and i want to rework
+  it, but on another session"*. So: no other new feature in v0.13. **The sort rule rework is at Review 1** of
+  [schema rules](../schema-rules.md): the owner's words on what limits it, the counts and the three ways proposed are in the
+  [UI log](../ui-log.md#sort-rules). What to look at: the proposal in chat. Where to answer: in chat, Q1 (the two limits read
+  right, and counting left out) and Q2 (the text of a filter in today's words or like Balm). With the answers: the Sort rules
+  screen is drawn with the new box for the owner's look, with the open words of alpha.12's list (**+ group**, **Boxes**,
+  *Display name* beside *Product name*, [UI log](../ui-log.md#every-screens-texts)); a way that changes the saved text of a
+  filter gets its draft in `docs/reviews/` first (Review 2). Nothing is built, and nothing on the Sort rules screen changes,
+  before the owner's yes.
 - **Handoff of 2026-12-31 — for v0.13.0-alpha.13: the owner's answers on alpha.12's texts, and three faults.** *Variant* for
   *Variation*, *Data was changed outside the app or damaged*, *100 orders found so far*; Search's export, the two **Cancel**
   buttons and **Delete All PDFs** ([UI log](../ui-log.md#every-screens-texts), the owner's answers). Not built: the owner says

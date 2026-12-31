@@ -48,7 +48,7 @@ a review. **Why a look was needed:**
 | [Try disabled](#try-disabled) | 0.10 | 0 | | New in beta.2; waits for the owner's look |
 | [Summary inputs](#summary-inputs) | 0.10 | 3 | job | New in beta.2; Written and why out (look 1), findings folded behind their count (look 2), the count under the name, no column (look 3); waits for the owner's look |
 | [The dates before](#the-dates-before) | 0.11 | 3 | job, hard data | Look 3: each found order's file and pages, and the batch waits for **Continue** when any is found, built in alpha.9, 2026-12-21; waits for the owner's look |
-| [Sort rules](#sort-rules) | 0.10 | 1 | looks | Big screen: a panel as wide as its content in alpha.19; waits for the owner's look |
+| [Sort rules](#sort-rules) | 0.10 | 1 | looks | Big screen: a panel as wide as its content in alpha.19; waits for the owner's look. The rework of what a filter says about an order's items: three ways proposed in chat 2026-12-31, nothing built; waits for the owner's answers to Q1 and Q2 |
 | [Every screen on a big screen](#every-screen-on-a-big-screen) | 0.10 | 2 | looks | Look 2, 2026-12-25: equal margins and control heights, in alpha.8; waits for the owner's look |
 | [Check data](#check-data) | 0.10 | 1 | job, words | Changed in alpha.17, waits for the owner's look |
 | [Warnings after a read](#warnings-after-a-read) | 0.10 | 1 | looks, job | Replaced in 0.11 by [the read's problems and warnings](#the-reads-problems-and-warnings) |
@@ -2548,6 +2548,31 @@ width). What changed in alpha.19 ([D-UI-45](../software-design/decisions/ui.md))
 widest boxes, centred, with **Save** under the rule. The ui-reviewer's pass: the buttons still stood 400 px
 after Boxes / Text at every size, while the label order's rows have theirs right after their switch; moved
 right after Boxes / Text, in one column from group to group, and the name box given room for 40 letters.
+
+**The rework: what a filter can say about an order's items** (proposed 2026-12-31, nothing built). The owner's
+words: *"it isnt robust enough to filter some items. e.g. "orders that contains only XXX, as long as all items is
+XXX", then also per item case. propose ways to rework this. btw since i see balm, i am also interested to use balm
+like syntax for this, if possible"*.
+
+- The agent's reading, asked as Q1: *only*, every item of the order passes a condition; *per item*, several
+  conditions hold on the same item. Today a comparison on an item field looks at the lines on its own and is true
+  when one line passes ([filter language](../software-design/rules-file/conditions.md#item-level-fields)), so
+  neither can be said, and a rule stands in for both with `distinct_items = 1`.
+- Counted in the owner's data folder, 53 dates, 31,639 printed orders: 322 (1%) have two or more item lines, about
+  6 a day. 173 of them hold only sepatu, in more than one variant, and every one was printed in the group with no
+  filter.
+- Way 1, the agent's pick: one new box in the boxes, *Every item* or *Any item*, whose rows are all about the same
+  item; in the text `every_item ( … )` and `any_item ( … )`. A row outside the box means what it means today, so no
+  saved filter changes and nothing migrates. The words are the agent's.
+- Way 2: the same box, the whole text written like Balm
+  (`items.all(i => i.name.contains("sepatu")) && total_quantity == 1`), read by the app's own parser. It costs a new
+  text for every saved filter, in `config.toml` and in each date's `day.toml`, and a text that looks like Balm and
+  compares its own way (case and the spaces of a name ignored, a courier by ID or by name).
+- Way 3, not recommended: kinds of items named once in a rule, and groups that say *only* a kind. It adds a second
+  list to keep.
+- Asked: Q1, whether the reading is right, and counting left out (*the sepatu of the order add up to 2*); Q2, the
+  text in today's words or like Balm. The screen's open words (**+ group**, **Boxes**, *Display name*) are settled
+  with its drawing, after the answers.
 
 ## Every screen on a big screen
 
