@@ -45,6 +45,22 @@ with the code:
 - `app.toml` 1 since 0.11.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.13.0-alpha.12 — 2026-12-31
+
+### Day screen
+- [Fixed] Sent goes at once when Printed is ticked or its X is pressed
+
+### Reprint
+- [New] Arrows go through the pages to reprint
+- [New] An X beside them takes the page shown off the list, also out of a range
+- [New] Arrows to the first and the last page of the PDF
+- [New] The keys ← and → turn the pages of the PDF
+- [New] Mark as done when the list is empty
+
+### Whole app
+- [Improved] Clearer messages, labels and tooltips on every screen
+- [Improved] Tooltips no longer repeat the name of what they point at
+
 ## 0.13.0-alpha.11 — 2026-12-30
 
 ### Start

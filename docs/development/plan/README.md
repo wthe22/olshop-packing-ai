@@ -16,18 +16,14 @@ The status block holds the handoffs since the last release, newest first. A rele
   is ([UI rules](../ui-rules.md#before-building)) is the agent's proposal, asked for by the owner and still the
   owner's to turn. Done at the owner's word: the nine faults the changed reviewer found in Reprint's texts
   that no picture had shown, and the keys ← and → for the pages of the whole PDF ([UI log](../ui-log.md#reprint), look
-  19; what to answer is in chat). In work in a session of its own: the same pass over the other screens.
-- **Handoff of 2026-12-31 — for v0.13.0-alpha.12: Reprint's list gone through page by page.** **‹**, **›** and
-  **×** over the chips, the title *Pages to reprint*, and **Mark as done** once the list is empty
-  ([UI log](../ui-log.md#reprint), looks 12 to 18). What to look at: the pictures sent in chat. Where to answer: in
-  chat. Not built: the owner says when; the build takes the version to alpha.12 and
-  writes its changelog entry, under *Reprint*: `[New] Arrows go through the pages to reprint`,
-  `[New] An X beside them takes the page shown off the list, also out of a range`,
-  `[New] Mark as done when the list is empty`, `[New] The keys ← and → turn the pages of the PDF` and
-  `[New] Arrows to the first and the last page of the PDF`; under *Day screen*:
-  `[Fixed] Sent goes at once when Printed is ticked or its X is pressed`; under *Whole app*:
-  `[Improved] Tooltips no longer repeat the name of what they point at` and
-  `[Improved] Clearer messages and tooltips`.
+  19; what to answer is in chat). Done since for every
+  screen ([UI log](../ui-log.md#every-screens-texts)).
+- **Handoff of 2026-12-31 — v0.13.0-alpha.12: Reprint gone through page by page, and clearer texts.** Built at the owner's
+  *"then build exe and send it here"*. What to try: in **Reprint**, **‹**, **›** and **×** over the chips, the arrows with a
+  bar to the first and the last page, the keys ← and → after a click outside the boxes, **Add** at its new place beside the
+  page's IDs, and **Mark as done** once the list is empty ([UI log](../ui-log.md#reprint), looks 12 to 20); on every other
+  screen the messages, the labels and the tooltips, before and after in a table a screen in chat
+  ([UI log](../ui-log.md#every-screens-texts)). Where to answer: in chat.
 - **Handoff of 2026-12-30 — v0.13.0-alpha.11: an interrupted operation opens its own screen and asks *Try again?*** What to look
   at: the pictures sent in chat. Where to answer: in chat. Not built: the owner says when.
 - **Handoff of 2026-12-30 — v0.13.0-alpha.10: Open in Read-only beside a resumed save's PDF errors.** What to look at: the
