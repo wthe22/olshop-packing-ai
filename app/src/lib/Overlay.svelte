@@ -44,6 +44,12 @@
     children: Snippet;
   } = $props();
 
+  // Whether the title is cut short, looked at when the pointer comes over it.
+  let cut = $state(false);
+  const look = (event: PointerEvent & { currentTarget: HTMLElement }) => {
+    cut = event.currentTarget.scrollWidth > event.currentTarget.clientWidth;
+  };
+
   const me = Symbol();
   const layer = opened.length;
   opened.push(me);
@@ -64,7 +70,7 @@
   style:--width={width}
 >
   <header>
-    <h2 {title}>{title}</h2>
+    <h2 title={cut ? title : undefined} onpointerenter={look}>{title}</h2>
     {@render mark?.()}
     {#if noted}<UnfinishedNote />{/if}
     <span class="grow"></span>

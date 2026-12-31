@@ -27,7 +27,7 @@
   const words = texts.shopsPage;
   const rulesWords = texts.parseRules;
   const tabs: { tab: Tab; name: string; hint: string }[] = [
-    { tab: "accounts", name: words.accounts, hint: words.accountsHint },
+    { tab: "accounts", name: words.accounts, hint: words.shopHint },
     { tab: "item_names", name: words.itemNames, hint: words.itemNamesHint },
   ];
   let open = $state<Tab>("accounts");
@@ -166,7 +166,7 @@
         {/key}
       </div>
     {:else if open === "accounts"}
-      <p class="hint">{words.accountsHint}</p>
+      <p class="hint">{words.shopHint}</p>
       <div class="view-table">
         {#if accounts.length === 0}
           <p class="none">{words.none}</p>

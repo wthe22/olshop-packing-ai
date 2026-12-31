@@ -106,9 +106,10 @@
     {/if}
 
     <span class="part">{words.shopsHead}</span>
-    <span class="note">{words.shopsHint}</span>
+    <span class="note">{words.shopHint}</span>
     <div class="boxes">
-      {#each draft.shops as _, at (at)}
+      {#each draft.shops as shop, at (at)}
+        {@const only = draft.shops.length === 1 && shop === ""}
         <div class="entry">
           <input
             class="shop"
@@ -120,9 +121,9 @@
           <button
             type="button"
             class="icon"
-            title={words.removeShop}
+            title={only ? words.nothingToRemove : words.removeShop}
             aria-label={words.removeShop}
-            disabled={draft.shops.length === 1 && draft.shops[0] === ""}
+            disabled={only}
             onclick={() => removeShop(at)}><Icon name="close" size={16} /></button
           >
         </div>

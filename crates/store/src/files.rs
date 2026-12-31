@@ -69,7 +69,8 @@ pub(crate) fn check_replaceable(_path: &Path) -> Result<(), StoreError> {
 }
 
 /// Write `bytes` to `path` whole: into `{path}.tmp`, `sync_all`ed, then renamed over `path`, so the
-/// file is the old one or the new one, never half of either.
+/// file is the old one or the new one, never half of either. An error names `path`, the file the owner
+/// knows.
 pub fn write_replacing(path: &Path, bytes: &[u8]) -> Result<(), StoreError> {
     let mut name = path.file_name().unwrap_or_default().to_os_string();
     name.push(TEMPORARY);

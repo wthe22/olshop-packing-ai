@@ -32,7 +32,7 @@ export const texts = {
   // Changes not saved are about to be left: `name`, what was changed, where the page alone does not say it.
   askUnsaved: (name: string | null, ready: boolean): Choice => ({
     title: name === null ? "Save the changes?" : `Save the changes to ${name}?`,
-    body: ready ? null : "They cannot be saved yet: something in them is not right.",
+    body: ready ? null : "The changes cannot be saved yet: a box is empty or wrong.",
     ok: "Save",
     okOff: !ready,
     other: "Discard",

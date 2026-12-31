@@ -57,9 +57,10 @@ fn a_shop_answer_is_written_into_the_settings_and_gives_the_orders_their_account
     assert_eq!(
         refusals,
         [
-            "Toko Lain: another account has that name.",
-            "Toko Lain: another account has that name.",
-            "Toko Lain: there is no account by that name.",
+            r#"Not saved: another account has the name "toko contoh"."#,
+            r#"Not saved: "No account" is used for shops without an account. Use another name."#,
+            "Not saved: Toko Tiada was renamed or deleted after the labels were read. Read the labels \
+             again.",
             r#""Toko Tiada" is not printed on these labels. Type the sender as the label prints it."#,
             r#""" is not printed on these labels. Type the sender as the label prints it."#,
         ]

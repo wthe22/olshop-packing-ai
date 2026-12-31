@@ -29,10 +29,10 @@ fn an_account_name_follows_the_file_name_rule_and_is_unique() {
     let cases = [
         ("Toko Beta", None, Ok(())),
         ("Toko_2-B", None, Ok(())),
-        ("", None, Err(NameError::NotAName)),
-        (" Toko", None, Err(NameError::NotAName)),
-        ("Toko & Co", None, Err(NameError::NotAName)),
-        ("Toko  Dua", None, Err(NameError::NotAName)),
+        ("", None, Err(NameError::NotAnAccountName)),
+        (" Toko", None, Err(NameError::NotAnAccountName)),
+        ("Toko & Co", None, Err(NameError::NotAnAccountName)),
+        ("Toko  Dua", None, Err(NameError::NotAnAccountName)),
         ("TOKO ALFA", None, Err(NameError::AccountTaken)),
         ("TOKO ALFA", Some("Toko Alfa"), Ok(())),
         ("labels", None, Ok(())),
@@ -47,7 +47,7 @@ fn an_account_name_follows_the_file_name_rule_and_is_unique() {
     assert!(check_account_name(&"x".repeat(40), &accounts, None).is_ok());
     assert_eq!(
         check_account_name(&"x".repeat(41), &accounts, None),
-        Err(NameError::NotAName)
+        Err(NameError::NotAnAccountName)
     );
 }
 
@@ -58,10 +58,13 @@ fn a_shop_belongs_to_one_account_only() {
         account("Toko Beta", &["Toko Beta"]),
     ];
     assert_eq!(check_shop_name("Toko Gamma & Co", &accounts), Ok(()));
-    assert_eq!(check_shop_name("  ", &accounts), Err(NameError::NotAName));
+    assert_eq!(
+        check_shop_name("  ", &accounts),
+        Err(NameError::NotAShopName)
+    );
     assert_eq!(
         check_shop_name(&"x".repeat(81), &accounts),
-        Err(NameError::NotAName)
+        Err(NameError::NotAShopName)
     );
     let listed = check_shop_name("toko  BETA", &accounts).unwrap_err();
     assert_eq!(
@@ -152,7 +155,7 @@ fn a_shop_goes_to_a_listed_account_or_a_new_one() {
         (
             "Toko & Co",
             ShopAccount::New("Toko & Co".into()),
-            NameError::NotAName,
+            NameError::NotAnAccountName,
         ),
     ];
     for (shop, to, error) in refused {
@@ -204,15 +207,15 @@ fn one_save_makes_renames_deletes_and_gives_shops() {
             "toko delta",
             NameError::AccountTaken,
         ),
+        (new("No account", &[]), "No account", NameError::Reserved),
         (
-            new("No account", &[]),
-            "No account",
-            NameError::AccountTaken,
+            new("Toko & Co", &[]),
+            "Toko & Co",
+            NameError::NotAnAccountName,
         ),
-        (new("Toko & Co", &[]), "Toko & Co", NameError::NotAName),
         (new("New", &["del ta"]), "del ta", listed("Toko Delta")),
         (new("New", &["Two", "TWO"]), "TWO", listed("New")),
-        (new("New", &[" "]), "", NameError::NotAName),
+        (new("New", &[" "]), "", NameError::NotAShopName),
         (
             edit(Some("Toko Zeta"), "New", &[]),
             "Toko Zeta",

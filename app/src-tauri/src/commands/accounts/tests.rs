@@ -30,8 +30,16 @@ fn one_save_writes_every_change_and_a_refused_one_nothing() {
     );
     assert_eq!(
         refused,
-        Err("toko alfa: another account has that name.".to_string())
+        Err("Not saved: another account has this name.".to_string())
     );
+    let gone = save(&state, &[edit(Some("Toko Zeta"), "Toko Eta", &[])], &[]);
+    let why = "Not saved: Toko Zeta was renamed or deleted after Shops was opened. Close Shops and \
+               open it again.";
+    assert_eq!(gone, Err(why.to_string()));
+    let listed = edit(Some("Toko Beta"), "Toko Beta", &["Alfa Official"]);
+    let why = "Not saved: Alfa Official was added to another account after Shops was opened. Close \
+               Shops and open it again.";
+    assert_eq!(save(&state, &[listed], &[]), Err(why.to_string()));
     assert_eq!(settings::accounts(state.program()).unwrap().len(), 2);
 
     let renamed = edit(Some("Toko Alfa"), "Toko Gamma", &["Alfa Official"]);

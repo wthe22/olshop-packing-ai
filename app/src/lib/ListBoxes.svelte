@@ -2,9 +2,11 @@
   // A list of one-line boxes, each with ×, and + Add for another: the courier form's *Prints* and
   // the Parse rules page's list forms. A box of a form (a regex) says *Not a valid regex* under it while it
   // is not one.
+  import { startTexts } from "../startTexts";
   import { texts } from "../texts";
   import { fits } from "./courierForm";
   import Icon from "./Icon.svelte";
+  import { access } from "./readOnly.svelte";
 
   let {
     entries = $bindable(),
@@ -39,7 +41,7 @@
       <button
         type="button"
         class="icon"
-        title={words.remove}
+        title={access.readOnly ? startTexts.dayLine : words.remove}
         aria-label={words.remove}
         onclick={() => entries.splice(at, 1)}><Icon name="close" size={16} /></button
       >
@@ -48,7 +50,12 @@
       <span class="off">{words.notRegex}</span>
     {/if}
   {/each}
-  <button type="button" class="ghost add" onclick={() => entries.push("")}>{words.addEntry}</button>
+  <button
+    type="button"
+    class="ghost add"
+    title={access.readOnly ? startTexts.dayLine : undefined}
+    onclick={() => entries.push("")}>{words.addEntry}</button
+  >
 </div>
 
 <style>

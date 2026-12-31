@@ -108,6 +108,6 @@ fn the_answers_give_every_copy_an_account() {
 fn no_account_may_take_the_name_of_no_account() {
     assert_eq!(
         check_account_name("no ACCOUNT", &[], None),
-        Err(NameError::AccountTaken)
+        Err(NameError::Reserved)
     );
 }

@@ -61,7 +61,8 @@ Each **Save** and **Delete** writes `parser.toml` at once; the next read uses it
 read keeps the rules it was read with. The file is edited in place: the owner's comments, everything the
 change does not touch, and keys a newer copy wrote stay as written. An edit the file would refuse is said
 over the form's foot and nothing is written. Read-only: the tabs work; every other button is off and every
-box is shut.
+box is shut; **Edit**, **Save** and the **×** and **+ Add** of a list of boxes say *Read-only: the data can be viewed but
+not changed.* on hover.
 
 Every form's foot is the same band, kept in view at the screen's foot: **Delete** at the left where there is
 one, then *Unsaved changes* while there are, **Reset** (the boxes back as the file has them, the form stays)
@@ -140,7 +141,7 @@ under the list.
   it is typed (its letters and digits in lower case, each run of other signs a `-`, `-2`, `-3`, … past the
   IDs taken: `J&T Express` → `j-t-express`) until the owner types one; under it *Saved orders and sort
   rules use this ID for the courier. It cannot be changed later.*, or, in red, *Use only a to z, 0 to 9 and -* or
-  *Another courier has this ID*, **Save** grey (*Some boxes are not right yet*) while it says one.
+  *Another courier has this ID*, **Save** grey (*Fill in or fix the boxes first*) while it says one.
 - **+ New courier** asks the name and the ID only: no tracking ID, and no label profile comes with it
   ([D-UI-48](../decisions/ui-screens.md)). The courier goes after the others in the file; its profiles are
   added on Label profiles, a courier's **+**.
@@ -189,7 +190,7 @@ Whether the profile is read stands on top, apart from what it reads, as a Sort r
 - **Logos**: a row each, under heads **Hash** (monospaced) and **Description**, **×** to forget one (the
   next read asks about it again) and **+ Add** for another, typed or pasted by its hash; shown even with
   none, so a new profile can get one. *Not a hash: 16 characters, 0 to 9 and a to f* across the row under
-  a box that is not one, and **Save** is grey, *Some boxes are not right yet* on hover; a hash is written in
+  a box that is not one, and **Save** is grey, *Fill in or fix the boxes first* on hover; a hash is written in
   small letters. **Move to** on each row (*Give this logo to another courier now* on hover) lists the
   other profiles that are on, as the logo prompt names them, and *Not a courier*; a choice writes
   `parser.toml` at once, the logo leaving this profile with its description and joining that one, so a

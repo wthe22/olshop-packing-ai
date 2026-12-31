@@ -2,6 +2,7 @@
   // The foot band of a form that takes a table's place (Parse rules, Shops): *Unsaved changes*, **Reset** and
   // **Save**; over it why the form was not written, and beside **Save**, or on hover, why it is off.
   import { onMount, type Snippet } from "svelte";
+  import { startTexts } from "../startTexts";
   import { texts } from "../texts";
   import { formToSave } from "./leaving";
   import { access } from "./readOnly.svelte";
@@ -40,6 +41,9 @@
   const words = texts.parseRules;
   const changed = $derived(dirty || fresh);
   const right = $derived(ready && wrong === null);
+  const whyOff = $derived(
+    access.readOnly ? startTexts.dayLine : !changed ? words.nothingChanged : !right ? words.notReady : undefined,
+  );
 
   onMount(() => formToSave({ ready: () => right && !busy && !access.readOnly, save: () => onSave() }));
 </script>
@@ -54,7 +58,7 @@
     class="primary"
     type="submit"
     disabled={!changed || !right || busy || access.readOnly}
-    title={!changed ? words.nothingChanged : !right ? words.notReady : undefined}>{save}</button
+    title={whyOff}>{save}</button
   >
 </div>
 

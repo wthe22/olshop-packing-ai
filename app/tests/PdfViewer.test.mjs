@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-// The app's PDF viewer drawn and pressed: its title, its frame at the page asked, its width from the
-// page's with a least one, **Open with default app** and its close; over another overlay (Search),
-// Escape closes only the viewer. No back end is called: the PDF shown brings its own stand-in Open.
+// The app's PDF viewer drawn and pressed: its title, whole on hover when cut, its frame at the page
+// asked, its width from the page's with a least one, **Open with default app** and its close; over
+// another overlay (Search), Escape closes only the viewer. No back end is called: the PDF shown brings
+// its own stand-in Open.
 //
 // Run in `app/`: `npm test`.
 
@@ -43,6 +44,17 @@ test("the viewer shows its title, the frame at the page, Open with default app a
   await fireEvent.click(screen.getByRole("button", { name: texts.nav.close }));
   assert.equal(fake.viewer.shown, null);
   assert.equal(container.querySelector("iframe"), null);
+});
+
+test("a title is shown whole on hover only while it is cut short", async () => {
+  const fake = showing();
+  render(PdfViewer, { viewer: fake.viewer });
+  const title = screen.getByRole("heading", { name: fake.title });
+  await fireEvent.pointerEnter(title);
+  assert.equal(title.title, "");
+  Object.defineProperty(title, "scrollWidth", { value: title.clientWidth + 1 });
+  await fireEvent.pointerEnter(title);
+  assert.equal(title.title, fake.title);
 });
 
 test("over Search, Escape closes the viewer only, and the viewer is drawn above it", async () => {

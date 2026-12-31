@@ -35,13 +35,17 @@ pub struct OrderAccount {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum NameError {
-    /// Empty, too long, or (an account) not what the default file-name rule makes of it.
-    NotAName,
+    /// An account's: empty, too long, or not what the default file-name rule makes of it.
+    NotAnAccountName,
+    /// A shop's: empty or too long.
+    NotAShopName,
+    /// [`NO_ACCOUNT`], which no account may take.
+    Reserved,
     /// Another account has it, upper and lower case counting as the same.
     AccountTaken,
     /// An account already lists it, spaces and upper and lower case ignored.
     ShopListed { account: String },
-    /// No account has that name (another copy of the app may have renamed it).
+    /// No account has that name any more: it was renamed or deleted since the accounts were read.
     NoAccount,
 }
 
@@ -56,12 +60,21 @@ pub enum ShopAccount {
 impl fmt::Display for NameError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            NameError::NotAName => f.write_str(
-                "an account is 1 to 40 letters, digits, spaces, - or _, with no space at either \
-                 end; a shop is 1 to 80 characters",
+            NameError::NotAnAccountName => write!(
+                f,
+                "an account name must be 1 to {ACCOUNT_LIMIT} letters, digits, single spaces, - or _"
             ),
-            NameError::AccountTaken => f.write_str("another account has that name"),
-            NameError::ShopListed { account } => write!(f, "{account} already lists that shop"),
+            NameError::NotAShopName => {
+                write!(f, "a shop name must be 1 to {SHOP_LIMIT} characters long")
+            }
+            NameError::Reserved => write!(
+                f,
+                "\"{NO_ACCOUNT}\" is used for shops without an account. Use another name"
+            ),
+            NameError::AccountTaken => f.write_str("another account has this name"),
+            NameError::ShopListed { account } => {
+                write!(f, "{account} already has this shop. Remove it there first")
+            }
             NameError::NoAccount => f.write_str("there is no account by that name"),
         }
     }
@@ -76,13 +89,15 @@ pub fn check_account_name(
 ) -> Result<(), NameError> {
     let length = name.chars().count();
     if length == 0 || length > ACCOUNT_LIMIT || default_file_name(name) != name {
-        return Err(NameError::NotAName);
+        return Err(NameError::NotAnAccountName);
     }
-    let taken = name.to_lowercase() == NO_ACCOUNT.to_lowercase()
-        || accounts
-            .iter()
-            .filter(|account| Some(account.name.as_str()) != renamed)
-            .any(|account| account.name.to_lowercase() == name.to_lowercase());
+    if name.to_lowercase() == NO_ACCOUNT.to_lowercase() {
+        return Err(NameError::Reserved);
+    }
+    let taken = accounts
+        .iter()
+        .filter(|account| Some(account.name.as_str()) != renamed)
+        .any(|account| account.name.to_lowercase() == name.to_lowercase());
     if taken {
         return Err(NameError::AccountTaken);
     }
@@ -93,7 +108,7 @@ pub fn check_account_name(
 pub fn check_shop_name(name: &str, accounts: &[Account]) -> Result<(), NameError> {
     let length = name.trim().chars().count();
     if length == 0 || length > SHOP_LIMIT {
-        return Err(NameError::NotAName);
+        return Err(NameError::NotAShopName);
     }
     for account in accounts {
         if account.shops.iter().any(|shop| same_shop(shop, name)) {

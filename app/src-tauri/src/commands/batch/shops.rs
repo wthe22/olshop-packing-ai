@@ -65,7 +65,7 @@ pub(super) fn shop_prompt(draft: &Draft) -> ShopPromptView {
 /// change is kept, and give the draft's copies their accounts. A new account is made by the one row
 /// that names it as new, before the rows that take it as listed. A shop its labels do not print
 /// writes nothing and says so, as it would find none of them. A shop another copy listed meanwhile
-/// keeps that account; any other refused name writes nothing and says which row.
+/// keeps that account; any other refused name writes nothing and says which.
 pub(super) fn answer_shop(state: &AppState, answer: &ShopAnswer) -> Result<ReadResult, String> {
     let (_, workflows) = settings::workflows(state.program())?;
     state.with_draft(|open| {
@@ -87,10 +87,10 @@ pub(super) fn answer_shop(state: &AppState, answer: &ShopAnswer) -> Result<ReadR
                     let shop = row.shop.trim();
                     match check_shop_name(shop, accounts) {
                         Err(NameError::ShopListed { .. }) => continue,
-                        checked => checked.map_err(|error| format!("{shop}: {error}."))?,
+                        checked => checked.map_err(|error| format!("Not saved: {error}."))?,
                     }
                     add_shop(accounts, shop, &row.account)
-                        .map_err(|error| format!("{shop}: {error}."))?;
+                        .map_err(|error| account_refused(&row.account, &error))?;
                 }
                 Ok(())
             })
@@ -98,4 +98,17 @@ pub(super) fn answer_shop(state: &AppState, answer: &ShopAnswer) -> Result<ReadR
         open.draft.answer_accounts(accounts);
         read_now(state, open, &workflows)
     })
+}
+
+/// Why nothing was written; a name taken is named, as several rows may each have a new account.
+fn account_refused(to: &ShopAccount, error: &NameError) -> String {
+    let (ShopAccount::Listed(name) | ShopAccount::New(name)) = to;
+    match error {
+        NameError::NoAccount => format!(
+            "Not saved: {name} was renamed or deleted after the labels were read. Read the labels \
+             again."
+        ),
+        NameError::AccountTaken => format!("Not saved: another account has the name \"{name}\"."),
+        error => format!("Not saved: {error}."),
+    }
 }

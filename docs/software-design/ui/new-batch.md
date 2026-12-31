@@ -418,7 +418,7 @@ shop in a box and one list ([D-APP-37](../decisions/accounts.md)), the label pag
   and nothing is written: it would find none of them.
 - **Where a row starts**: with no account yet, a shop on **New account** with its name.
 - **Save** is grey (*Fill in the shop and the account on each row first*) until every row has a shop and an account
-  and every new account a name; a name refused ([accounts › Names](../app/accounts.md#names)) is said above the buttons. **Close** (and `Esc`) writes
+  and every new account a name; a name refused ([accounts › Names](../app/accounts.md#names)) is said above the buttons (*Not saved: another account has the name "toko alfa".*). **Close** (and `Esc`) writes
   nothing: the problem stays, and **Ignore and continue** saves those orders under **No account**, their
   shop saved as read, asked about again at the next batch ([D-APP-58](../decisions/accounts.md)).
 - A label with no sender is not asked about and its order is under **No account**.

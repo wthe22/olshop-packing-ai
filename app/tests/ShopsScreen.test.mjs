@@ -15,6 +15,7 @@ import { useBackend } from "./backend.mjs";
 
 const { default: ShopsScreen } = await import("../src/lib/ShopsScreen.svelte");
 const { access } = await import("../src/lib/readOnly.svelte.ts");
+const { startTexts } = await import("../src/startTexts.ts");
 const { texts } = await import("../src/texts.ts");
 
 // jsdom measures nothing: the bar of tabs, kept at the top, is 0 pixels tall here.
@@ -81,7 +82,7 @@ const wrong = () => [...document.querySelectorAll(".fields .wrong")].map((line) 
 
 test("viewed, the accounts are a table with their shops and no button; Edit opens the first", async () => {
   await draw([alfa, beta, { name: "Toko Gamma", shops: [] }]);
-  screen.getByText(t.accountsHint);
+  screen.getByText(t.shopHint);
   assert.deepEqual(rows(), [
     ["Toko Alfa", "Toko AlfaToko Alfa Official"],
     ["Toko Beta", "Toko Beta"],
@@ -178,13 +179,13 @@ test("Delete is asked first; Cancel writes nothing, Delete opens the first accou
 });
 
 test("a refused Save says why and keeps what was typed; an account's last box stays, empty", async () => {
-  const why = "Toko & Co: an account is 1 to 40 letters.";
+  const why = "Not saved: an account name must be 1 to 40 letters.";
   const seen = await draw([beta], { accounts_save: () => Promise.reject(why) });
   await mode(foot.edit);
   await type(nameBox(), "Toko & Co");
   await press(t.removeShop);
   assert.deepEqual(shops().map((box) => box.value), [""]);
-  assert.ok(button(t.removeShop).disabled);
+  assert.deepEqual([button(t.removeShop).disabled, button(t.removeShop).title], [true, t.nothingToRemove]);
   await press(SAVE);
   await screen.findByText(why);
   assert.equal(nameBox().value, "Toko & Co");
@@ -250,8 +251,10 @@ test("read-only, the accounts are viewed, Edit is off, and Item names' boxes and
   access.readOnly = true;
   await draw();
   assert.equal(rows().length, 2);
-  assert.ok(screen.getByRole("radio", { name: foot.edit }).disabled);
+  const edit = screen.getByRole("radio", { name: foot.edit });
+  assert.deepEqual([edit.disabled, edit.title], [true, startTexts.dayLine]);
   await fireEvent.click(screen.getByRole("tab", { name: t.itemNames }));
+  for (const name of [foot.remove, foot.addEntry, SAVE]) assert.equal(button(name).title, startTexts.dayLine, name);
   for (const one of [...screen.getAllByRole("textbox"), ...screen.getAllByRole("button")]) {
     assert.ok(one.matches(":disabled"), one.textContent);
   }

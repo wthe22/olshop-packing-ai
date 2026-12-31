@@ -49,9 +49,9 @@ export const parseRulesTexts = {
   // The foot band of every form; Reset puts the boxes back as the file has them.
   unsaved: "Unsaved changes",
   reset: "Reset",
-  // **Save** while grey: its tooltip, with nothing changed, or with a box not right.
+  // **Save** while grey: its tooltip, with nothing changed, or with a box empty or wrong.
   nothingChanged: "Nothing changed yet",
-  notReady: "Some boxes are not right yet",
+  notReady: "Fill in or fix the boxes first",
 
   // The list forms: their titles and the line under each.
   lists: {

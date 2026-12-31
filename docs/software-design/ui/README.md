@@ -99,7 +99,8 @@ between its rows. The title bar and the panel are the darkest layer (in the ligh
   date or by closing the window; a form of Sort rules, Parse rules or Shops, by its tabs, **×**, `Esc`,
   a click beside it or closing the window; the pages of Reprint. A form asks *Save the changes?* [Save]
   [Discard] [Cancel], Enter answering **Save**. A save that is refused leaves nothing: the form stays and says
-  why. With a box not right yet **Save** is off and the question says so.
+  why. With a box empty or wrong **Save** is off and the question says so (*The changes cannot be saved yet: a box is
+  empty or wrong.*).
 - **A button** says what it does, in the owner's words: *Add*, *Save*, *Discard*, *Delete*, *Rename*. It
   never names its target (not *Add to Wed, 7 Oct*, not *Delete account*, not *Open order 3*): the title and
   the place say what it acts on (R-UI-51). Where its word could be read two ways beside another button, the
