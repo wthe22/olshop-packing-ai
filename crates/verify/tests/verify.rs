@@ -265,6 +265,14 @@ fn a_batch_number_and_the_other_live_batches_are_checked() {
         ),
         "{skips:?}"
     );
+    let taken = Save {
+        batch: 1,
+        current: Some(Files::of(2)),
+        ..Save::right()
+    }
+    .verify("taken");
+    let number = "batch 1 is not the next batch: the newest batch of this date is batch 2";
+    assert!(has(&taken, number), "{taken:?}");
     let amend = Save {
         current: Some(Files::of(1)),
         ..Save::right()

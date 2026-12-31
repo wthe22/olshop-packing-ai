@@ -96,3 +96,19 @@ fn copies_pages_into_memory() {
     }
     let _ = std::fs::remove_file(&out);
 }
+
+#[test]
+fn a_file_not_open_and_a_pdf_that_cannot_be_written_are_named() {
+    let pdfium = common::bind();
+    let source = testdata("labels-slip.pdf");
+    let files = read::open_all(&pdfium, std::slice::from_ref(&source)).expect("open source");
+    let joined = write::Joined::of(&pdfium, &files).expect("join the source");
+    let out = common::temp_path("copy-refused")
+        .join("not there")
+        .join("1-A.pdf");
+
+    let not_open = joined.copy_pages(&[(1, 0)], &out).unwrap_err().to_string();
+    assert_eq!(not_open, "page refers to file 1, but only 1 files are open");
+    let unwritten = joined.copy_pages(&[(0, 0)], &out).unwrap_err().to_string();
+    assert!(unwritten.contains("1-A.pdf"), "{unwritten}");
+}

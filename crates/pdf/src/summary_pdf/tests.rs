@@ -349,6 +349,11 @@ fn an_input_counts_its_orders_and_pages_left_out_and_lists_what_names_it() {
         Some(PdfId::new(1)),
         "A page is in two copies.",
     ));
+    record.errors.push(finding(
+        "missing",
+        None,
+        "Order JY0000000008 is in no group PDF.",
+    ));
     let inputs = super::content::batch_inputs(&record, None, &NO_SHOPS);
     let file = &inputs.files[0];
     assert_eq!(
@@ -378,11 +383,12 @@ fn an_input_counts_its_orders_and_pages_left_out_and_lists_what_names_it() {
     assert_eq!(
         warnings.rows,
         [
+            Row::new("Error: Order JY0000000008 is in no group PDF."),
             Row::new("Courier unknown for JY0000000009."),
             Row::new("1 error under Inputs"),
             Row::new("1 warning under Inputs"),
         ],
-        "a warning naming no input stays here; one naming an input stands under it"
+        "an error or a warning naming no input stays here; one naming an input stands under it"
     );
 }
 
