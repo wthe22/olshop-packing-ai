@@ -48,7 +48,7 @@ a review. **Why a look was needed:**
 | [Try disabled](#try-disabled) | 0.10 | 0 | | New in beta.2; waits for the owner's look |
 | [Summary inputs](#summary-inputs) | 0.10 | 3 | job | New in beta.2; Written and why out (look 1), findings folded behind their count (look 2), the count under the name, no column (look 3); waits for the owner's look |
 | [The dates before](#the-dates-before) | 0.11 | 3 | job, hard data | Look 3: each found order's file and pages, and the batch waits for **Continue** when any is found, built in alpha.9, 2026-12-21; waits for the owner's look |
-| [Sort rules](#sort-rules) | 0.10 | 7 | looks, words, wish, job | Big screen: a panel as wide as its content in alpha.19; waits for the owner's look. The rework of what a filter says about an order's items: three ways proposed in chat 2026-12-31; looks 1 to 3 on the proposal, the same day: the text written with `.contains()` and `and`, an item's fields inside `items.all` or `items.any`, `sort_rule_syntax`; look 4: for v0.14, the screen reworked with it; the draft written, its questions answered (D-RULES-12); looks 5 and 6: `!=` on a text, the three names; nothing built; waits for v0.14 |
+| [Sort rules](#sort-rules) | 0.10 | 8 | looks, words, wish, job | Big screen: a panel as wide as its content in alpha.19; waits for the owner's look. The rework of what a filter says about an order's items: three ways proposed in chat 2026-12-31; looks 1 to 3 on the proposal, the same day: the text written with `.contains()` and `and`, an item's fields inside `items.all` or `items.any`, `sort_rule_syntax`; look 4: for v0.14, the screen reworked with it; the draft written, its questions answered (D-RULES-12); looks 5 and 6: `!=` on a text, the three names; nothing built; waits for v0.14 |
 | [Every screen on a big screen](#every-screen-on-a-big-screen) | 0.10 | 2 | looks | Look 2, 2026-12-25: equal margins and control heights, in alpha.8; waits for the owner's look |
 | [Check data](#check-data) | 0.10 | 1 | job, words | Changed in alpha.17, waits for the owner's look |
 | [Warnings after a read](#warnings-after-a-read) | 0.10 | 1 | looks, job | Replaced in 0.11 by [the read's problems and warnings](#the-reads-problems-and-warnings) |
@@ -2679,6 +2679,15 @@ ugly"*.
   screen's rework.
 - The owner's answers are [D-RULES-12](../software-design/decisions/rules.md), for v0.14. The design pages keep
   describing v0.13 until it is released; the draft is written into them when v0.14's work begins.
+
+Look 7 on the proposal (2027-01-01): *"you mean count any orders that has item x and their variants, with other
+items and then count only the total for item x and it's variants?"*, then *"i have thought of some weird cases
+too but i think it's out of scope for now. it needs a proper programming language for that. those can't be purely
+represented as expressions only"*.
+
+- Cause: words. *Counting* did not say what was meant: adding up the quantity of the items that pass.
+- Answered: yes, that. It stays out, at the owner's word; the draft and D-RULES-12 say it as *adding up the
+  quantity of the items that pass* and no longer as *counting*.
 
 ## Every screen on a big screen
 

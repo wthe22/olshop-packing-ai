@@ -17,7 +17,8 @@ D-RULES-3 hold. The whole of it, with the files and the cases, is the draft
 - `sort_rule_syntax`, one whole number in `config.toml` and in each date's `day.toml`, names how their filters
   and label orders are written: 1 is today's words, which no file names, 2 is this. A later change of the syntax
   raises it and leaves the files' `schema` alone.
-- A filter does not count the items that pass.
+- A filter does not add up the quantity of the items that pass: "two or more sepatu in all, of several variants,
+  in an order that holds something else too" cannot be said.
 - The Sort rules screen is reworked with it; how its boxes say *every item* and *the same item* is drawn then.
 
 **Why.** The owner's words (2026-12-31, 2027-01-01): "it isnt robust enough to filter some items. e.g. "orders
@@ -35,8 +36,9 @@ hold only sepatu and were all printed in the group with no filter, as 231 of the
 
 The agent's, shown in chat and in the draft, of which the owner said "okay i think this is decent for now": the
 words `items.all` and `items.any`, an item's fields without a prefix, the rewrite of every saved filter by the
-start's **Migrate**, `config.toml` 3.0 and `day.toml` 4.1. Counting was asked about and left out: it would serve
-at most 47 of the 31,639 orders.
+start's **Migrate**, `config.toml` 3.0 and `day.toml` 4.1. Adding up one kind of item's quantity
+was asked about and left out, at most 47 of the 31,639 orders; the owner: "i have thought of some weird cases too
+but i think it's out of scope for now. it needs a proper programming language for that".
 
 **Changes.** D-RULES-3, when it is built: `courier == ""` says what `courier is_empty` says. [D-APP-34](versions.md)
 does not fit the syntax: its second number is for a change an older version passes over, and a word of a filter

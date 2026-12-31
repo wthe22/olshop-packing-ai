@@ -50,9 +50,9 @@ Joined by           and   or   not   ( )
 ```
 
 That is all of it. `variant`, `sku` and `quantity` replace today's `variation`, `seller_sku` and `line_quantity`,
-in a filter and in a label order (`order_by`) alike. A filter does not count the items that pass: "two different
-sepatu beside something else" cannot be said, which is at most 47 of the owner's 31,639 orders; added later, it
-is one more word and `sort_rule_syntax = 3`. What a comparison means stays as today: upper and lower case are the same, the spaces of a product name and of a Seller SKU are ignored,
+in a filter and in a label order (`order_by`) alike. A filter does not add up the quantity of the items that
+pass: "two or more sepatu in all, of several variants, in an order that holds something else too" cannot be
+said, which is at most 47 of the owner's 31,639 orders. The owner: "i think it's out of scope for now". What a comparison means stays as today: upper and lower case are the same, the spaces of a product name and of a Seller SKU are ignored,
 `courier ==` compares the courier's ID and `courier.contains` its name.
 
 The rest of today's words:
@@ -225,7 +225,7 @@ Open a group
  │    ├─ name, or another field of an item, outside items.all( ) and items.any( ) ──► a mistake in red
  │    ├─ courier, or another field of the order, inside them ──► a mistake in red
  │    ├─ the words of today (name contains "x", equals, is_empty) ──► a mistake in red
- │    └─ counting the items that pass ──► cannot be written: a mistake in red
+ │    └─ adding up the quantity of the items that pass ──► cannot be written: a mistake in red
  │
  └─ Edit file as text ──► the same mistakes, with their line and column (as today)
 ```
