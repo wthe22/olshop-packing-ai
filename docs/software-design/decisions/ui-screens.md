@@ -231,10 +231,10 @@ With the screen good, the owner asked to rework the PDF to match.
 ## D-UI-32 — About shows the versions as a table, Version support
 
 **Decision.** Settings shows the stored files' versions as olshop-manager's *About* does: a table *Version
-support* under its own heading after *About*, a row a stored file, *File*, *Version* and *Migration*. The
+support* under its own heading after *About*, a row a stored file, *File*, *Version* and *Migrates from*. The
 version is the schema this copy writes with, muted after it, the oldest Packing whose saved file it reads
 (*3.1 (v0.8.0 or later)*): the version that raised the file's major number last, as the changelog's record
-names it. *Migration* names the older schemas of the file this copy can migrate, as the program says
+names it. *Migrates from* names the older schemas of the file this copy can migrate, as the program says
 (`day.toml` *3.0*, which **Migrate** writes again as `3.1`), each with the Packing versions that saved it,
 from the changelog's record (*3.0 (v0.8.0)*); *None* when it can migrate none of them. *About*
 keeps Version, Built and PDFium; the six rows *day.toml schema 3.1* and the like go.

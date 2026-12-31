@@ -62,6 +62,7 @@ test("the data folder: the start prompt, the program folder and a change", async
   answer = "Cancel";
   picked = "C:/Elsewhere";
   await shell.changeFolder();
+  assert.equal(calls.filter((call) => call.command === "plugin:dialog|open").at(-1).args.options.title, texts.settings.pickFolder);
   assert.equal(shell.dataFolder, "C:/Data", "the refused answer changes nothing");
   assert.equal(calls.filter((call) => call.command === "choose_data_folder").length, chosen, "and chooses nothing");
 

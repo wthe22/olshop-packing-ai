@@ -23,7 +23,7 @@ fn pdf_path(path: &str) -> Result<&Path, String> {
 pub(super) fn input_bytes(path: &str) -> Result<Vec<u8>, String> {
     let file = pdf_path(path)?;
     std::fs::read(file).map_err(|error| match error.kind() {
-        std::io::ErrorKind::NotFound => format!("Cannot open {path}: it is not there any more."),
+        std::io::ErrorKind::NotFound => format!("Cannot open {path}: it was not found."),
         _ => format!("Cannot open {path}: {}.", windows_sentence(&error)),
     })
 }
@@ -55,14 +55,9 @@ mod tests {
     fn a_file_gone_since_it_was_listed_is_named_and_nothing_else_is_read() {
         let dir = TempDir::new("input-pdf");
         let path = dir.path().join("gone.pdf").display().to_string();
-        assert_eq!(
-            input_bytes(&path).unwrap_err(),
-            format!("Cannot open {path}: it is not there any more.")
-        );
-        assert_eq!(
-            open_input(&path).unwrap_err(),
-            format!("Cannot open {path}: it is not there any more.")
-        );
+        let refused = format!("Cannot open {path}: it was not found.");
+        assert_eq!(input_bytes(&path).unwrap_err(), refused);
+        assert_eq!(open_input(&path).unwrap_err(), refused);
     }
 
     #[test]

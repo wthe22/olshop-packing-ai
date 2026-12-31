@@ -23,7 +23,7 @@ const words = texts.settings;
 
 const about = {
   version: "0.9.0-alpha.9",
-  built: "2026-12-02",
+  built: "2026-12-02 10:52",
   pdfium: "chromium/7881",
   schemas: [
     { file: "day.toml", schema: "4.0", migrates: ["3.0", "3.1", "3.2"] },
@@ -75,6 +75,7 @@ test("the data folder is shown with Open and Change, and About lists the facts o
   await fireEvent.click(screen.getByRole("button", { name: words.viewChangelog }));
   assert.deepEqual(pressed, ["open", "change", "changelog"]);
   assert.ok(screen.getByText("chromium/7881"));
+  assert.ok(screen.getByText("Wed, 2 Dec 2026 10:52"), "when it was built, in the app's own form");
 });
 
 test("Version support: each stored file's schema, since the version the changelog's record names, and what it migrates, with the versions that saved it", () => {
@@ -98,11 +99,11 @@ test("Version support: each stored file's schema, since the version the changelo
 });
 
 test("keys a file holds that this version does not know get a row, each on its own line", async () => {
-  useBackend({ delete_output_pdfs_after_days: () => null, unknown_keys: () => ["config.toml: colour", "parser.toml: speed"] });
+  useBackend({ delete_output_pdfs_after_days: () => null, unknown_keys: () => ["config.toml, line 4: colour", "parser.toml, line 12: speed"] });
   draw();
   await waitFor(() => assert.ok(screen.getByText(words.unknownKeys)));
-  assert.ok(screen.getByText("config.toml: colour"));
-  assert.ok(screen.getByText("parser.toml: speed"));
+  assert.ok(screen.getByText("config.toml, line 4: colour"));
+  assert.ok(screen.getByText("parser.toml, line 12: speed"));
 });
 
 test("no unknown key, no row", async () => {

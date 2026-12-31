@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The changelog page's marks, drawn from a made-up changelog: a Migration version's chip and its
-// warning line naming the version before, a version that no longer opens older data, and *To do*
-// after a change's headline. No back end is called.
+// warning line naming the version before, a version that no longer opens older data, and *Action
+// needed* after a change's headline. No back end is called.
 //
 // Run in `app/`: `npm test`.
 
@@ -29,7 +29,7 @@ const { default: ChangelogScreen } = await import("../src/lib/ChangelogScreen.sv
 const { texts } = await import("../src/texts.ts");
 const words = texts.settings;
 
-test("a Migration version has its chip and a warning naming the version before; To do follows its headline", () => {
+test("a Migration version has its chip and a warning naming the version before; Action needed follows its headline", () => {
   render(ChangelogScreen, { version: "v0.9.0-beta.3" });
 
   const marked = within(screen.getByRole("region", { name: "v0.9.0-beta.3" }));
@@ -41,5 +41,5 @@ test("a Migration version has its chip and a warning naming the version before; 
   assert.equal(before.queryByText("Migration", { selector: "header .tag" }), null, "no chip for older data");
   assert.ok(before.getByText(words.droppedLine("0.8.0-beta.4")));
   const title = before.getByText("Choose the data folder again", { exact: false });
-  assert.equal(title.querySelector(".tag")?.textContent, "To do");
+  assert.equal(title.querySelector(".tag")?.textContent, words.toDo);
 });

@@ -42,8 +42,8 @@ Open **More** › **Settings** in the title bar. Each row is a setting at the le
 
 - **Theme** — **Light**, **Dark** or **System** (follows Windows).
 - **Data folder** — where the dates of every account are kept (the default is `packing-data` beside
-  the program). **Change** asks "Use `<folder>` for the data from now on? The data in `<old>` stays where
-  it is." and opens that folder; nothing is moved. **Open** shows it in Explorer.
+  the program). **Change** asks "The data folder will change to `<folder>`. Data in `<old>` will not be
+  moved." and opens that folder; nothing is moved. **Open** shows it in Explorer.
 - **Unknown settings** — shown only when `packing-app.toml`, `parser.toml`, `config.toml` or `app.toml` holds a key
   this version does not know (a typing slip such as `enabeld`, say): the file, the line and the key. The key stays
   in the file and does nothing; fix or delete it in the file if it was a slip.
@@ -72,7 +72,7 @@ Open **More** › **Settings** in the title bar. Each row is a setting at the le
   and the schema version of each file the program keeps: `day.toml`, `orders.csv`, `order-contents.toml`,
   `parser.toml`, `config.toml`, `app.toml` and `packing-app.toml`. **View Changelog** opens what changed in each
   build of this version, newest first: each change under the page it touches, tagged New, Improved, Fixed,
-  Changed or Removed, and To do when it asks you for a step once. A version marked Migration saves dates
+  Changed or Removed, and Action needed when it asks you for a step once. A version marked Migration saves dates
   the version before cannot open: copy the data folder before you update, and update every PC together.
   **Close** returns to Settings.
 

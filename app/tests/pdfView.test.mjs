@@ -147,7 +147,7 @@ test("New batch's *Open* shows an input PDF under its name; the viewer's *Open* 
 });
 
 test("an input PDF gone from disk is the shell's error line, naming it; nothing is shown", async () => {
-  const gone = "Cannot open C:/labels/a.pdf: it is not there any more.";
+  const gone = "Cannot open C:/labels/a.pdf: it was not found.";
   const refuse = () => {
     throw gone;
   };

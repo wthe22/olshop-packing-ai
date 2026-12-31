@@ -74,10 +74,10 @@ pub fn write_replacing(path: &Path, bytes: &[u8]) -> Result<(), StoreError> {
     let mut name = path.file_name().unwrap_or_default().to_os_string();
     name.push(TEMPORARY);
     let temporary = path.with_file_name(name);
-    let mut file = fs::File::create(&temporary).map_err(|e| StoreError::io(&temporary, e))?;
+    let mut file = fs::File::create(&temporary).map_err(|e| StoreError::io(path, e))?;
     file.write_all(bytes)
         .and_then(|()| file.sync_all())
-        .map_err(|e| StoreError::io(&temporary, e))?;
+        .map_err(|e| StoreError::io(path, e))?;
     drop(file);
     move_file(&temporary, path)
 }

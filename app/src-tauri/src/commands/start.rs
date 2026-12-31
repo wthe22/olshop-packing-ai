@@ -263,7 +263,7 @@ fn explorer_command(path: &str) -> Command {
 /// left out: Windows' reason is about Explorer and would read as one about `path`.
 pub(crate) fn open_with_explorer(path: &str) -> Result<(), String> {
     if !Path::new(path).exists() {
-        return Err(format!("Cannot open {path}: it is not there any more."));
+        return Err(format!("Cannot open {path}: it was not found."));
     }
     explorer_command(path)
         .spawn()

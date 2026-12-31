@@ -64,7 +64,6 @@
       <div class="row">
         <div class="what">
           <span class="name">{words.theme}</span>
-          <span class="hint">{words.themeHint}</span>
         </div>
         <Segmented
           label={words.theme}
@@ -150,7 +149,7 @@
         </div>
       </div>
       {#if about}
-        {#each [[words.version, about.version], [words.built, about.built], [words.pdfium, about.pdfium]] as [label, value] (label)}
+        {#each [[words.version, about.version], [words.built, words.builtTime(about.built)], [words.pdfium, about.pdfium]] as [label, value] (label)}
           <div class="row fact">
             <span class="what">{label}</span>
             <span class="value">{value}</span>
@@ -160,7 +159,6 @@
       <div class="row">
         <div class="what">
           <span class="name">{words.changelog}</span>
-          <span class="hint">{words.changelogHint}</span>
         </div>
         <button onclick={onChangelog}>{words.viewChangelog}</button>
       </div>

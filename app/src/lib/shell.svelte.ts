@@ -292,7 +292,7 @@ export class Shell {
   };
 
   changeFolder = async () => {
-    const picked = await this.pickFolder(texts.settings.change);
+    const picked = await this.pickFolder(texts.settings.pickFolder);
     if (!picked) return;
     if (!(await confirmBox.ask(texts.settings.askChange(picked, this.dataFolder ?? "")))) return;
     if (!(await this.batch.leave())) return;

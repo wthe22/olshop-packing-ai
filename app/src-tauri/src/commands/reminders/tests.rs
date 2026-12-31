@@ -224,7 +224,7 @@ fn a_key_of_app_toml_this_version_does_not_know_is_named() {
     add(&state, ONE, "", made()).unwrap();
     assert_eq!(
         settings::unknown_keys(program.path()).unwrap(),
-        ["app.toml, line 2: colour is not a key this version knows. It is kept and not used."]
+        ["app.toml, line 2: colour"]
     );
 }
 

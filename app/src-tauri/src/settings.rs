@@ -11,6 +11,7 @@ use std::path::{Path, PathBuf};
 use packing_engine::accounts::Account;
 use packing_engine::record::SCHEMA;
 use packing_engine::schema::{Schema, SchemaFit};
+use packing_engine::text::windows_sentence;
 use packing_engine::unknown::{UnknownKey, unknown_toml_keys};
 use packing_engine::workflows::{
     APP_TOML, BUNDLED_CONFIG, BUNDLED_PARSER, CONFIG_FILE, PARSER_FILE, Workflows, WorkflowsError,
@@ -53,13 +54,22 @@ struct Root {
     theme: Theme,
 }
 
+/// What Windows refused to do with `path`, and why: "Cannot read D:\…\packing-app.toml: Access is denied."
+fn refused(what: &str, path: &Path, error: &std::io::Error) -> String {
+    format!(
+        "Cannot {what} {}: {}.",
+        path.display(),
+        windows_sentence(error)
+    )
+}
+
 /// `packing-app.toml`'s text; empty when the file is missing.
 fn read_text(program: &Path) -> Result<String, String> {
     let path = program.join(APP_FILE);
     match fs::read_to_string(&path) {
         Ok(text) => Ok(text),
         Err(error) if error.kind() == ErrorKind::NotFound => Ok(String::new()),
-        Err(error) => Err(format!("Cannot read {}: {error}.", path.display())),
+        Err(error) => Err(refused("read", &path, &error)),
     }
 }
 
@@ -126,7 +136,8 @@ pub(crate) fn set_data_dir(program: &Path, dir: &Path) -> Result<PathBuf, String
         program,
         "data_dir",
         Some(stored.to_string_lossy().as_ref().into()),
-    )?;
+    )
+    .map_err(|reason| format!("The data folder was not changed. {reason}"))?;
     Ok(program.join(stored))
 }
 
@@ -137,8 +148,9 @@ pub(crate) fn theme(program: &Path) -> Result<Theme, String> {
 
 /// Write the theme into `packing-app.toml`, the data folder kept.
 pub(crate) fn set_theme(program: &Path, theme: Theme) -> Result<(), String> {
-    read_root(program)?;
-    write_key(program, "theme", Some(theme.as_str().into()))
+    read_root(program)
+        .and_then(|_| write_key(program, "theme", Some(theme.as_str().into())))
+        .map_err(|reason| format!("The theme was not saved. {reason}"))
 }
 
 /// The keys of `packing-app.toml`, `parser.toml`, `config.toml` and `app.toml` this version does not know, as
@@ -162,11 +174,8 @@ pub(crate) fn unknown_keys(program: &Path) -> Result<Vec<String>, String> {
         let kept = app_toml_text(&data_folder(program)?).map_err(|error| error.to_string())?;
         found.extend((unknown_app_toml_keys(&kept).into_iter()).map(|key| (APP_TOML, key)));
     }
-    Ok(found
-        .into_iter()
-        .map(|(file, key)| {
-            format!("{file}, {key} is not a key this version knows. It is kept and not used.")
-        })
+    Ok((found.into_iter())
+        .map(|(file, key)| format!("{file}, {key}"))
         .collect())
 }
 
@@ -184,7 +193,7 @@ fn write_if_missing(path: &Path, text: &str) -> Result<(), String> {
         Err(error) if error.kind() == ErrorKind::AlreadyExists => Ok(()),
         Err(error) => Err(error),
     }
-    .map_err(|error| format!("Cannot write {}: {error}.", path.display()))
+    .map_err(|error| refused("write", path, &error))
 }
 
 /// Write `parser.toml` and `config.toml` from the bundled copies where missing; the data folder
@@ -193,8 +202,7 @@ pub(crate) fn ensure_files(program: &Path) -> Result<(), String> {
     let dir = data_folder(program)?;
     let (parser, config) = (dir.join(PARSER_FILE), dir.join(CONFIG_FILE));
     if !parser.is_file() || !config.is_file() {
-        fs::create_dir_all(&dir)
-            .map_err(|error| format!("Cannot create {}: {error}.", dir.display()))?;
+        fs::create_dir_all(&dir).map_err(|error| refused("create", &dir, &error))?;
         write_if_missing(&parser, BUNDLED_PARSER)?;
         write_if_missing(&config, BUNDLED_CONFIG)?;
     }
@@ -209,7 +217,7 @@ fn raw_texts(program: &Path) -> Result<(String, String), String> {
         let path = dir.join(name);
         match fs::read_to_string(&path) {
             Err(error) if error.kind() == ErrorKind::NotFound => Ok(bundled.to_string()),
-            read => read.map_err(|error| format!("Cannot read {}: {error}.", path.display())),
+            read => read.map_err(|error| refused("read", &path, &error)),
         }
     };
     Ok((
@@ -344,8 +352,7 @@ pub(crate) fn write_parser(program: &Path, text: &str) -> Result<(), String> {
 }
 
 pub(crate) fn replace(path: &Path, text: &str) -> Result<(), String> {
-    write_replacing(path, text.as_bytes())
-        .map_err(|error| format!("Cannot write {}: {error}.", path.display()))
+    write_replacing(path, text.as_bytes()).map_err(|error| error.to_string())
 }
 
 /// The accounts `config.toml` lists, in the order they were made.

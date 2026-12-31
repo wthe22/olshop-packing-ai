@@ -4,13 +4,12 @@
   // version* on the build that runs and *Migration* when the version before cannot open the data it
   // saves, said again in a warning line under the head with what to do; a version that no longer opens
   // older data says so in such a line. In the card each page or output the build changed is a heading, and
-  // under it stands each change on a line: its kind as a coloured tag, then its headline, with *To do* after it
-  // when it asks for a step, and, on an older build, its detail in smaller muted words. Nothing stands
+  // under it stands each change on a line: its kind as a coloured tag, then its headline, with *Action needed* after
+  // it when it asks for a step, and, on an older build, its detail in smaller muted words. Nothing stands
   // above the builds.
   import changelogText from "../../CHANGELOG.md?raw";
   import {
     MIGRATION,
-    TO_DO,
     changesSince,
     parseChangelog,
     spans,
@@ -29,7 +28,7 @@
   const running = $derived(version.replace(/^v/, ""));
 
   // Green for what is added, blue for what works better, the accent for a fault put right, amber for
-  // what works differently, grey for what is taken out; Migration is red and To do amber.
+  // what works differently, grey for what is taken out; Migration is red and Action needed amber.
   const TONES: Record<Kind, string> = {
     New: "ok",
     Improved: "info",
@@ -78,7 +77,7 @@
                   <div>
                     <p class="title">
                       {@render words_of(change.title)}
-                      {#if change.toDo}<span class="tag warn">{TO_DO}</span>{/if}
+                      {#if change.toDo}<span class="tag warn">{words.toDo}</span>{/if}
                     </p>
                     {#if change.detail}<p class="detail">{@render words_of(change.detail)}</p>{/if}
                   </div>

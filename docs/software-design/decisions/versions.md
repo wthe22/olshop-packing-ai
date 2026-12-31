@@ -65,8 +65,8 @@ versions](../app/accounts.md#data-of-older-versions), [development](../../develo
 **Decision.** `app/CHANGELOG.md`, built into the program, has one entry per build, newest first: its version
 and date, its marks, then a heading for each page or output it changed (*Search*, *Summary PDFs*, *Data
 files*, from a fixed list in a fixed order), and under it each change: its kind (*New*, *Improved*, *Fixed*,
-*Changed* or *Removed*), *To do* when it asks the owner for a step, once, without which something is missing
-or wrong (its headline names the step), and a short headline of what the owner sees, with nothing under it
+*Changed* or *Removed*), *Action needed* (`To do` in the file) when it asks the owner for a step, once, without which
+something is missing or wrong (its headline names the step), and a short headline of what the owner sees, with nothing under it
 (releases up to 0.11.0 keep their detail). Only a change the owner would notice has a line. Something that
 works differently or is gone is only its kind, *Changed* or *Removed*.
 
@@ -80,7 +80,7 @@ of its builds was. Its card shows a red *Migration* chip and a warning line, *Da
 not open in v0.9.0-alpha.6 or earlier*, with what to do: copy the data folder with the version you have
 before you update, and update every PC together. The changelog's note records each saved file's X and the
 version that raised it last; a test compares them with the code, so raising an X without marking its version
-cannot pass. A version that stops reading old data says so on its card (*Data of v0.8.0-beta.4 and older no
+cannot pass. A version that stops reading old data says so on its card (*Data saved by v0.8.0-beta.4 or earlier no
 longer opens*), with no chip.
 
 Every alpha, beta and rc build adds its own

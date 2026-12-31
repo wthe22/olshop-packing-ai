@@ -123,15 +123,28 @@ fn the_theme_and_the_data_folder_are_kept_apart_in_the_settings() {
 }
 
 #[test]
+fn a_data_folder_that_cannot_be_written_into_the_settings_is_not_changed() {
+    let program = TempDir::new("app-refused");
+    // A folder stands where the new text is written first.
+    fs::create_dir(program.path().join(format!("{APP_FILE}.tmp"))).unwrap();
+    let error = settings::set_data_dir(program.path(), &program.path().join("data")).unwrap_err();
+    let file = program.path().join(APP_FILE);
+    let said = format!(
+        "The data folder was not changed. Cannot use {}: ",
+        file.display()
+    );
+    assert!(error.starts_with(&said), "{error}");
+    assert_eq!(settings::data_dir(program.path()).unwrap(), None);
+}
+
+#[test]
 fn a_key_this_version_does_not_know_is_named_only_in_a_file_of_its_version() {
     let program = TempDir::new("app-unknown");
     let file = program.path().join(APP_FILE);
     fs::write(&file, "schema = \"1.0\"\ntheme = \"dark\"\nzoom = 125\n").unwrap();
     assert_eq!(
         settings::unknown_keys(program.path()).unwrap(),
-        [
-            "packing-app.toml, line 3: zoom is not a key this version knows. It is kept and not used."
-        ]
+        ["packing-app.toml, line 3: zoom"]
     );
     fs::write(&file, "schema = \"1.3\"\ntheme = \"dark\"\nzoom = 125\n").unwrap();
     assert!(
@@ -156,7 +169,10 @@ fn a_newer_minor_of_the_settings_reads_and_keeps_its_keys() {
         error,
         "packing-app.toml was saved by a newer version of the app. Update the app to open it."
     );
-    assert!(settings::set_theme(program.path(), Theme::Dark).is_err());
+    assert_eq!(
+        settings::set_theme(program.path(), Theme::Dark).unwrap_err(),
+        format!("The theme was not saved. {error}")
+    );
     assert_eq!(
         fs::read_to_string(&file).unwrap(),
         "schema = \"2.0\"\n",
