@@ -100,8 +100,7 @@ function foundLine(result: DateCheck & { named?: number }): string | null {
   }
 }
 
-// A date's line in the Result column, empty until it is checked: "2 orders differ, 1 value to look
-// at ▸".
+// A date's line in the Result column, empty until it is checked: "2 orders differ, 1 warning ▸".
 export function resultLine(result: Result | undefined): string {
   const words = texts.check;
   if (result === undefined) return "";
@@ -115,9 +114,10 @@ export function resultLine(result: Result | undefined): string {
     pagesOf(result).length > 0 ? words.pagesRead(pagesOf(result).length) : null,
     problemsOf(result).length > 0 ? words.problems(problemsOf(result).length) : null,
     oldFormatOf(result) !== null ? words.olderFormat : null,
-  ];
-  // A reason not read is a sentence of its own.
-  const line = parts.filter((part) => part !== null).join(result.kind === "not_read" ? "; " : ", ");
+  ].filter((part) => part !== null);
+  // A reason not read is a sentence of its own, which may open with a file's name.
+  if (result.kind === "not_read") return parts.join(" ");
+  const line = parts.join(", ");
   return line.charAt(0).toUpperCase() + line.slice(1);
 }
 

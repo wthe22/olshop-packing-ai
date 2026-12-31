@@ -20,6 +20,29 @@ fn a_date_whose_shops_no_account_lists_is_still_checked() {
 }
 
 #[test]
+fn a_damaged_stored_input_is_named_and_no_download_is_asked() {
+    let (_program, state, _guard) = started("app-check-damaged");
+    read(&state);
+    save(&state);
+    let dir = state.with_data(|data| Ok(data.dir.clone())).unwrap();
+    let input = (fs::read_dir(packing_store::DateFolder::new(&dir, date()).dir()).unwrap())
+        .map(|entry| entry.unwrap().path())
+        .find(|path| packing_store::is_input_name(&path.file_name().unwrap().to_string_lossy()))
+        .unwrap();
+    fs::write(&input, b"not a PDF").unwrap();
+    let (steps, _) = std::sync::mpsc::channel();
+    let found = serde_json::to_value(check_with_labels(&state, DAY, steps).unwrap()).unwrap();
+    assert_eq!(found["kind"], "not_read");
+    assert_eq!(
+        found["why"],
+        format!(
+            "{} is damaged and cannot be read as a PDF.",
+            input.display()
+        )
+    );
+}
+
+#[test]
 fn search_finds_the_orders_whose_shop_no_account_lists() {
     let (program, state, _guard) = started("app-search-no-account");
     read(&state);

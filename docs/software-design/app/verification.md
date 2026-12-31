@@ -58,7 +58,7 @@ files from the working folder, and V5 on each group PDF still in the date folder
 there is not looked for. A finding does not stop the Fix: each batch's findings are noted in
 `problems.toml`, in place of that batch's earlier verifier findings, but for those about a group PDF not in
 the folder, which stay. Files written that do not read stop it: *Not fixed, and nothing
-was changed: the new files did not pass the check.*, with why.
+was changed.*, with why.
 
 V4 also checks the accounts: no shop name (spaces and case ignored) stands under two accounts in
 `config.toml`.

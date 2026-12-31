@@ -258,14 +258,14 @@ left; on the right the image as printed, how many pages carry it, the answers, a
   │                 Saved orders and sort rules use this ID for the courier. It cannot be  │
   │                 changed later.                                                         │
   │    Tracking ID  [TG\d{10}                             ]                                │
-  │                 Matches TG0000001234 on this label                                     │
+  │    pattern      Matches TG0000001234 on this label                                     │
   │    [Add] [Back]                                                                        │
   └────────────────────────────────────────────────────────────────────────────────────────┘
   ```
 
   *Courier ID* is drafted from the name as it is typed, as on [Parse rules](parse-rules.md#the-courier-form),
   and said wrong while another courier has it ([D-UI-48](../decisions/ui-screens.md)).
-  *Tracking ID* is a regex that matches the whole tracking ID, drafted from the token of the page most like a
+  *Pattern* is a regex that matches the whole tracking ID, drafted from the token of the page most like a
   tracking ID (the one printed most often with eight digits or more in a row, not the order ID): the
   letters an ID starts with as they are, its digits after them `\d{n}`, then what is left, which differs
   from one ID to the next, as letters `[A-Z]{n}` or letters and digits `[0-9A-Z]{n}`; any other sign as it
@@ -344,7 +344,7 @@ stands on the left, the answers on the right:
 - *Which courier delivers these 3 orders?* says what the clues say (*The logo says J&T Express, the tracking ID
   matches SiCepat.*; none, *Nothing on the label shows the courier.*; two logos naming two
   couriers, *The logos say Anteraja and IDX, …*, [D-UI-51](../decisions/ui-screens.md)) and has a button per courier, those a clue names in bold, and **New
-  courier**, whose *Tracking ID* may stay empty when the page shows none: the courier then comes with no
+  courier**, whose *Pattern* may stay empty when the page shows none: the courier then comes with no
   label profile. A courier picked is for these orders in this batch only, the same line under the buttons
   saying that Parse rules keep it.
 - **Skip** shows the next question of the same problem, the last one ending the fix. **Close** (and Esc)

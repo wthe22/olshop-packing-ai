@@ -106,7 +106,7 @@ Hemat* when the courier has more than one), **Not a courier**, **I don't know** 
   `parser.toml`, in the data folder.
 - **New courier** is for a courier not in the list: type its name; *Courier ID* follows it (`j-t-express`
   for J&T Express) and can be typed over: saved orders and sort rules name the courier by it, and it never
-  changes once added. The *Tracking ID* box is filled from the label (`TG\d{10}` is TG and ten digits), so
+  changes once added. The *Pattern* box is filled from the label (`TG\d{10}` is TG and ten digits), so
   put it right if the line under it says it does not match. It comes with a label profile named *Default*. Couriers and profiles can also be added and changed on
   **More** › **Parse rules** in the title bar.
 - **Not a courier** is for a buying channel's strip (`TikTok Shop`, `Shopee`, …); it is remembered too.

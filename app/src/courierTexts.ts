@@ -14,8 +14,8 @@ export const courierTexts = {
   codeKept: "Saved orders and sort rules use this ID for the courier, so it cannot be changed.",
   notCode: "Use only a to z, 0 to 9 and -",
   codeTaken: "Another courier has this ID",
-  trackingId: "Tracking ID",
-  // Under the tracking-ID box: whether the form matches the label's tracking ID, else how it is written.
+  trackingId: "Pattern",
+  // Under the pattern's box: whether the form matches the label's tracking ID, else how it is written.
   formHint: "A regex that matches the whole tracking ID: TG\\d{10} is TG and ten digits.",
   fits: (token: string) => `Matches ${token} on this label`,
   fitsNot: (token: string) => `Does not match ${token} on this label`,

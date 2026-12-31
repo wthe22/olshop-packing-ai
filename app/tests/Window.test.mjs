@@ -102,13 +102,13 @@ test("a tampered date is checked first, and its page asks to discard", async () 
   await press("Check Data");
   await screen.findByText(/^Changed outside the app: pages\.csv\./);
   assert.equal(count(calls, "discard_unfinished"), 0);
-  assert.equal(screen.queryByText(/Open the date/), null, "the page asks itself");
+  assert.equal(screen.queryByText(/Open this date/), null, "the page asks itself");
   assert.ok(screen.getByText(/was interrupted, and data was changed outside the app\.$/));
   assert.ok(screen.getByText("Discard will cancel this operation. Batch 5 will not be saved."));
   await press("Discard");
   await vi.waitFor(() => assert.equal(count(calls, "check_date"), 2, "checked again"));
   assert.equal(screen.queryByRole("button", { name: "Discard" }), null);
-  await screen.findByText(/Open the date/);
+  await screen.findByText(/Open this date/);
   assert.equal(count(calls, "discard_unfinished"), 1);
 });
 

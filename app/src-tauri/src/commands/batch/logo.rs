@@ -205,7 +205,9 @@ pub(crate) fn remember_logo_answer(
                 let made = (workflows.courier(&courier).is_some() && none)
                     && tracking_form_profile(&workflows, &courier) == (name.clone(), true);
                 if !made {
-                    return Err(format!("There is no label profile \"{name}\"."));
+                    return Err(format!(
+                        "The logo was not saved: there is no label profile \"{name}\"."
+                    ));
                 }
                 return made_profile(state, &courier, name, hash);
             }

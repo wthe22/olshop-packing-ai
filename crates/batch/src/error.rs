@@ -84,7 +84,8 @@ impl fmt::Display for BatchError {
             BatchError::Rule(error) => write!(f, "The batch's sort rule has an error: {error}"),
             BatchError::InputChanged { file, date } => write!(
                 f,
-                "{file}, an input of {date}, is missing: its labels cannot be read."
+                "{file} of {} is missing, so its labels cannot be read.",
+                date.strftime("%a, %-d %b %Y")
             ),
             BatchError::NoOutput { file } => {
                 write!(f, "{file} is not a file of a saved batch of this date.")
@@ -95,7 +96,8 @@ impl fmt::Display for BatchError {
             ),
             BatchError::PageCount { file, saved, now } => write!(
                 f,
-                "{file} has {now} pages, and {saved} were saved: its labels cannot be read."
+                "{file} has {now} pages, but had {saved} when it was saved, so its labels cannot be \
+                 read."
             ),
         }
     }

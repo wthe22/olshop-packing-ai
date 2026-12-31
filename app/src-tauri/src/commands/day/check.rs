@@ -358,6 +358,10 @@ pub(crate) fn check_with_labels(
         },
         Err(BatchError::Pdf(PdfError::Cancelled)) => Found::Stopped,
         Err(BatchError::InputChanged { file, .. }) => Found::InputMissing { file },
+        // A stored input was whole when it was saved: nothing is still downloading.
+        Err(BatchError::Pdf(PdfError::Open { path, .. })) => Found::NotRead {
+            why: format!("{} is damaged and cannot be read as a PDF.", path.display()),
+        },
         Err(error) => Found::NotRead {
             why: error.to_string(),
         },

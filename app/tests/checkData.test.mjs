@@ -43,13 +43,13 @@ const NO_ORDER = { batch: 1, file: "labels_1.pdf", page: 3, kind: "no_order", or
 const SPACES = { batch: 1, order_id: ORDER, kind: "spaces", field: "city", value: "Kota Bandung " };
 
 // What each saved date gives at first: one whose orders differ, one of an older format, its
-// labels not read, one with a logo to name.
+// labels not read, one with an unknown logo.
 const FOUND = {
   "2026-11-23": { kind: "read", differences: [VARIANT, TRACKING], unknown: [], problems: [], old_format: null },
   "2026-10-26": { kind: "read", differences: [], unknown: [], pages: [], problems: [], old_format: "3.2" },
   "2026-09-30": { kind: "read", differences: [], unknown: [LOGO], problems: [], old_format: null },
 };
-// The date of an older format once migrated: archived, with a value to look at.
+// The date of an older format once migrated: archived, with a warning.
 const MIGRATED = { kind: "archived", problems: [SPACES], old_format: null };
 
 // A shell whose back end lists four dates (one never saved), and checks each date as `FOUND` says; a date fixed matches its labels from then on, and one
@@ -120,8 +120,8 @@ test("check reads every saved date newest first, and keeps what each gave", asyn
   assert.equal(page.progress, null);
   assert.deepEqual(page.toFix(), ["2026-11-23", "2026-10-26"]);
   assert.equal(resultLine(page.results["2026-11-23"]), "1 order differs", "two fields of one order");
-  assert.equal(resultLine(page.results["2026-10-26"]), "Older format");
-  assert.equal(resultLine(page.results["2026-09-30"]), "1 courier logo to name");
+  assert.equal(resultLine(page.results["2026-10-26"]), "Data in an older format");
+  assert.equal(resultLine(page.results["2026-09-30"]), "1 unknown courier logo");
 });
 
 test("name asks about each logo the rules do not know and checks no date; read-only, nothing", async () => {
@@ -145,7 +145,7 @@ test("name asks about each logo the rules do not know and checks no date; read-o
   assert.equal(page.progress, null);
   assert.equal(resultLine(page.results["2026-09-30"]), "1 courier logo named: check again");
   await page.checkDay("2026-09-30");
-  assert.equal(resultLine(page.results["2026-09-30"]), "Matches its labels");
+  assert.equal(resultLine(page.results["2026-09-30"]), "No differences");
 });
 
 test("New courier while naming writes the courier, then names the logo with it", async () => {
@@ -198,7 +198,7 @@ test("after naming, no date is checked; Check all reads only the dates named sin
   assert.deepEqual(commands("check_date").slice(checks), ["2026-09-30"]);
   assert.deepEqual(during, { done: 2, all: 3, day: null }, "Checking dates: 2 of 3");
   assert.equal(page.results["2026-11-23"], kept);
-  assert.equal(resultLine(page.results["2026-09-30"]), "Matches its labels");
+  assert.equal(resultLine(page.results["2026-09-30"]), "No differences");
 });
 
 test("Check all after Stop carries on where it stopped; with none left it starts again from the top", async () => {
@@ -256,8 +256,8 @@ test("fix asks first, fixes where orders differ, migrates an older format; read-
   assert.deepEqual(commands("fix_date"), ["2026-11-23"], "the date of an older format is not fixed");
   assert.deepEqual(commands("migrate_day"), ["2026-10-26"], "it is migrated");
   assert.equal(shell.error, "What failed after the Fix.", "the date is fixed all the same");
-  assert.equal(resultLine(page.results["2026-11-23"]), "Matches its labels");
-  assert.equal(resultLine(page.results["2026-10-26"]), "All PDFs deleted, 1 value to look at", "only listed");
+  assert.equal(resultLine(page.results["2026-11-23"]), "No differences");
+  assert.equal(resultLine(page.results["2026-10-26"]), "All PDFs deleted, 1 warning", "only listed");
   assert.deepEqual(page.toFix(), []);
 });
 
@@ -288,39 +288,41 @@ test("the words of a date's result, a difference, an older format and the foot",
     [resultLine({ kind: "checking", line: words.checkingPage(words.reading(2, 5, 3, 24)) }), "Checking, PDF 2 of 5, page 3 of 24"],
     [words.checkingDay("Mon, 23 Nov", null), "Checking Mon, 23 Nov"],
     [words.checkingDay("Mon, 23 Nov", words.reading(2, 5, 3, 24)), "Checking Mon, 23 Nov: PDF 2 of 5, page 3 of 24"],
-    [resultLine(found("read", { differences: [] })), "Matches its labels"],
-    [resultLine(found("read", { differences: [], old_format: "3.2" })), "Older format"],
+    [resultLine(found("read", { differences: [] })), "No differences"],
+    [resultLine(found("read", { differences: [], old_format: "3.2" })), "Data in an older format"],
     [resultLine(found("no_batch")), "No batch"],
-    [resultLine(found("changed", { files: ["pages.csv"] })), "Changed outside the app: pages.csv. Open the date to decide what to do."],
+    [resultLine(found("changed", { files: ["pages.csv"] })), "Changed outside the app: pages.csv. Open this date on the Day screen to see what is wrong."],
     [resultLine(found("input_missing", { file: "1 Input 01 2365f9d158e9.pdf" })), "Input PDF missing: 1 Input 01 2365f9d158e9.pdf"],
     [resultLine({ kind: "error", message: "the shop of order 1 is in no account" }), "the shop of order 1 is in no account"],
-    [resultLine(found("not_read", { why: "batch 1 cannot be read again: a logo is not known" })), "Batch 1 cannot be read again: a logo is not known"],
+    [resultLine(found("not_read", { why: "batch 1 cannot be read again: a logo is not known" })), "batch 1 cannot be read again: a logo is not known"],
     [
-      resultLine(found("not_read", { why: "input.pdf has 2 pages, and 4 were saved", problems: [SPACES] })),
-      "Input.pdf has 2 pages, and 4 were saved; 1 value to look at",
+      resultLine(found("not_read", { why: "labels_1.pdf has 18 pages.", problems: [SPACES] })),
+      "labels_1.pdf has 18 pages. 1 warning",
     ],
     [words.difference(ORDER, "variant", "Chrome,Yamah a", "Chrome,Yamaha"), `${ORDER} · Variant: Chrome,Yamah a → Chrome,Yamaha`],
     [words.difference(ORDER, "weight", null, "450"), `${ORDER} · Weight: (empty) → 450 g`],
     [words.difference(ORDER, "order_id", ORDER, "580000000000000009"), `${ORDER} · Order ID: ${ORDER} → 580000000000000009`],
     [resultLine(found("read", { differences: [], pages: [NEW_ORDER] })), "1 page reads differently now"],
     [resultLine(found("read", { differences: [VARIANT], pages: [NEW_ORDER, NO_ORDER] })), "1 order differs, 2 pages read differently now"],
-    [words.page(NEW_ORDER), "labels_1.pdf, page 9 · Now reads as order 580000000000000005, in no group PDF"],
+    [words.page(NEW_ORDER), "labels_1.pdf, page 9 · Now reads as order 580000000000000005, in no output PDF"],
     [words.page({ ...NEW_ORDER, with: ORDER }), `labels_1.pdf, page 9 · Now reads as order 580000000000000005, printed with order ${ORDER}`],
     [words.page(NO_ORDER), `${ORDER} · Its page now reads as a packing list`],
-    [words.page({ ...NO_ORDER, reads: "not_a_label" }), `${ORDER} · Its page now reads as no label`],
+    [words.page({ ...NO_ORDER, reads: "not_a_label" }), `${ORDER} · Its page no longer reads as a label`],
     [words.page({ ...NO_ORDER, reads: "no_order_id" }), `${ORDER} · Its page now reads as a label with no Order ID`],
     [words.page({ ...NO_ORDER, reads: "other_order" }), `${ORDER} · Its page now reads as a page of another order`],
     [words.page({ ...NO_ORDER, reads: "part_of", with: "580000000000000002" }), `${ORDER} · Its page now reads as part of order 580000000000000002`],
     [words.page({ ...NO_ORDER, reads: "copy_of", with: "580000000000000002" }), `${ORDER} · Its page now reads as a left-out copy of order 580000000000000002`],
-    [words.page({ ...NO_ORDER, reads: "nothing" }), `${ORDER} · Its page now reads as no order`],
-    [resultLine(found("read", { differences: [VARIANT], unknown: [LOGO, LOGO] })), "1 order differs, 2 courier logos to name"],
-    [words.unknown(3), "Courier logo not known · 3 orders keep their courier"],
-    [resultLine(found("archived", { problems: [SPACES, SPACES] })), "All PDFs deleted, 2 values to look at"],
-    [words.problem(ORDER, "spaces", "city", "Kota Bandung "), `${ORDER} · City: "Kota Bandung " has stray spaces`],
-    [words.problem(ORDER, "unknown_courier", null, "zzz"), `${ORDER} · Courier zzz is not in the rules`],
-    [words.problem(ORDER, "pages", null, "3-9"), `${ORDER} · Pages 3-9 are not in its input PDF`],
-    [words.oldFormat("3.2"), "Older format (3.2): Fix updates it"],
-    [words.fixFailed(["page 3 is in no output PDF."]), "Not fixed, and nothing was changed: the new files did not pass the check. page 3 is in no output PDF."],
+    [words.page({ ...NO_ORDER, reads: "nothing" }), `${ORDER} · Its page no longer reads as an order`],
+    [resultLine(found("read", { differences: [VARIANT], unknown: [LOGO, LOGO] })), "1 order differs, 2 unknown courier logos"],
+    [words.unknown(3), "Unknown courier logo · 3 orders keep their saved courier"],
+    [words.unknown(1), "Unknown courier logo · 1 order keeps its saved courier"],
+    [resultLine(found("archived", { problems: [SPACES, SPACES] })), "All PDFs deleted, 2 warnings"],
+    [words.problem(ORDER, "spaces", "city", "Kota Bandung "), `${ORDER} · City: "Kota Bandung " has extra spaces`],
+    [words.problem(ORDER, "unknown_courier", null, "zzz"), `${ORDER} · Courier zzz is not in the parse rules`],
+    [words.problem(ORDER, "pages", null, "3-9"), `${ORDER} · Pages 3–9 are not in the input PDF`],
+    [words.problem(ORDER, "pages", null, "9-9"), `${ORDER} · Page 9 is not in the input PDF`],
+    [words.oldFormat("3.2"), "Saved in format 3.2. Fix updates it."],
+    [words.fixFailed(["Page 3 is in no output PDF."]), "Not fixed, and nothing was changed. Page 3 is in no output PDF."],
     [words.foot(3), "3 dates to fix"],
     [words.foot(1), "1 date to fix"],
     [words.askFix(3, "Mon, 23 Nov").title, "Fix 3 dates?"],
@@ -344,7 +346,7 @@ test("the page unfolds a date to fix, and fixes them all from its foot", async (
   assert.ok(unfold.textContent.endsWith("▾"), "open");
   assert.ok(screen.getByText(texts.check.difference(ORDER, "variant", "Chrome,Yamah a", "Chrome,Yamaha")));
   assert.ok(screen.getByText(texts.check.foot(2)));
-  // A logo to name: Name asks it with the label page it is on.
+  // An unknown logo: Name asks it with the label page it is on.
   await fireEvent.click(screen.getByRole("button", { name: texts.check.name }));
   await waitFor(() => assert.ok(screen.getByAltText(texts.logo.page)));
   await fireEvent.click(screen.getByRole("button", { name: "J&T Express" }));
@@ -357,6 +359,31 @@ test("the page unfolds a date to fix, and fixes them all from its foot", async (
   await screen.findByText(texts.check.matches);
   assert.deepEqual(commands("fix_date"), ["2026-11-23"]);
   await waitFor(() => assert.equal(screen.queryByRole("button", { name: texts.check.fixAll }), null));
+});
+
+test("a grey button says why: no date is saved, or a check runs", async () => {
+  useBackend({ ...backend(), panel_dates: () => ({ dates: [] }) });
+  render(CheckDataScreen, { shell: new Shell() });
+  await waitFor(() => assert.equal(screen.getByRole("button", { name: texts.check.checkAll }).title, texts.check.noDates));
+  cleanup();
+
+  let done;
+  useBackend({
+    ...backend(),
+    panel_dates: () => ({ dates: [{ date: "2026-12-01", folder: "D:/data/2026-12-01" }] }),
+    check_date: () => new Promise((resolve) => (done = resolve)),
+    cancel_check: () => null,
+  });
+  const shell = new Shell();
+  shell.today = "2026-12-10";
+  render(CheckDataScreen, { shell });
+  const check = await screen.findByRole("button", { name: texts.check.check });
+  assert.deepEqual([check.disabled, check.title], [false, ""]);
+  await fireEvent.click(check);
+  await waitFor(() => assert.deepEqual([check.disabled, check.title], [true, texts.check.notWhileChecking]));
+  await waitFor(() => assert.ok(done));
+  done({ kind: "no_batch", unknown: [], problems: [], old_format: null });
+  await waitFor(() => assert.deepEqual([check.disabled, check.title], [false, ""]));
 });
 
 test("closing the page stops its check after the date being read", async () => {

@@ -89,10 +89,10 @@ batch can still be saved ([D-APP-59](../decisions/app.md), [D-UI-49](../decision
 
 | Kind | When | Message |
 |---|---|---|
-| Note | **Check** on the [Check data](check-data.md) page found orders that differ from their labels | *2 orders differ ▸*, each field `<Order ID> · <field>: <saved> → <label>`, and **Fix**; the foot *3 dates to fix* and **Fix all**. None: *Matches its labels* |
+| Note | **Check** on the [Check data](check-data.md) page found orders that differ from their labels | *2 orders differ ▸*, each field `<Order ID> · <field>: <saved> → <label>`, and **Fix**; the foot *3 dates to fix* and **Fix all**. None: *No differences* |
 | Note | **Stop** on the Check data page | *Stopped: not checked* on the date being read |
-| Note | **Check** found a logo the rules do not know, values that look wrong, pages that read otherwise, or an older format | *1 courier logo to name*, each *Courier logo not known · 3 orders keep their courier* and **Name**; *2 values to look at*, each `<Order ID> · City: "Kota Bandung " has stray spaces` (or *Courier zzz is not in the rules*, *Shop … is in no account*, *No items*, *`<product>`: quantity 0*, *Pages 3-9 are not in its input PDF*, *Weight 0 g*); *2 pages read differently now*; *Older format (3.2): Fix updates it* |
-| Note | **Check** on a date it cannot read | *No batch*, *All PDFs deleted*, *Changed outside the app: open the date*, *Input PDF missing: `<file>`*, or why |
-| Stop | **Fix** of a date one of whose inputs is missing | **`<file>`, an input of `<date>`, is missing: its labels cannot be read.** Nothing was written. |
-| Stop | **Fix** of a date an input of which has another page count than was saved | **`<file>` has `<now>` pages, and `<saved>` were saved: its labels cannot be read.** Nothing was written. |
-| Stop | **Fix** whose files written do not read | **Not fixed, and nothing was changed: the new files did not pass the check.** `<why>` |
+| Note | **Check** found a logo the rules do not know, values that look wrong, pages that read otherwise, or an older format | *1 unknown courier logo*, each *Unknown courier logo · 3 orders keep their saved courier* and **Name**; *2 warnings*, each `<Order ID> · City: "Kota Bandung " has extra spaces` (or *Courier zzz is not in the parse rules*, *Shop … is in no account*, *No items*, *`<product>`: quantity 0*, *Pages 3–9 are not in the input PDF*, *Weight 0 g*); *2 pages read differently now*; *Data in an older format*, with *Saved in format 3.2. Fix updates it.* |
+| Note | **Check** on a date it cannot read | *No batch*, *All PDFs deleted*, *Changed outside the app: `<files>`. Open this date on the Day screen to see what is wrong.*, *Input PDF missing: `<file>`*, *`<path>` is damaged and cannot be read as a PDF.*, or why |
+| Stop | **Fix** of a date one of whose inputs is missing | **`<file>` of `<date>` is missing, so its labels cannot be read.** Nothing was written. |
+| Stop | **Fix** of a date an input of which has another page count than was saved | **`<file>` has `<now>` pages, but had `<saved>` when it was saved, so its labels cannot be read.** Nothing was written. |
+| Stop | **Fix** whose files written do not read | **Not fixed, and nothing was changed.** `<why>` |

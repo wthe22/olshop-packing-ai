@@ -110,12 +110,12 @@ offers no Fix.
    looked for ([D-APP-55](../decisions/date-files.md)). A finding does not stop the Fix: it is noted on its
    batch in `problems.toml`. Files written that do not read stop it, and nothing is written.
 5. **What stops it**, named, with nothing written: an input missing; an input of another page count than
-   `day.toml`'s (*labels_1.pdf has 18 pages, and 20 were saved: its labels cannot be read.*); `pages.csv`,
-   `order-contents.csv` or `problems.toml` missing. A group PDF deleted by Cleanup is not needed. An input
+   `day.toml`'s (*labels_1.pdf has 18 pages, but had 20 when it was saved, so its labels cannot be
+   read.*); `pages.csv`, `order-contents.csv` or `problems.toml` missing. A group PDF deleted by Cleanup is not needed. An input
    whose bytes are not its SHA-256 is read as it is ([D-APP-68](../decisions/date-files.md)).
 
-A date of `day.toml` 3.x is not read: Check names it (*Older format (3.2): Fix writes it as this version
-does*), and its Fix migrates it as **Migrate** at the start does ([start](../ui/start.md#older-dates)).
+A date of `day.toml` 3.x is not read: Check names it (*Data in an older format*, *Saved in format
+3.2. Fix updates it.*), and its Fix migrates it as **Migrate** at the start does ([start](../ui/start.md#older-dates)).
 
 An amend is not a Fix: it asks again, as a new batch does, and makes its batch's group PDFs again
 ([D-APP-59](../decisions/app.md)).

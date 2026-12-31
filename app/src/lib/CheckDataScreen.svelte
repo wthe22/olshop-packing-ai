@@ -78,6 +78,7 @@
 {#if page}
   {@const shown = page}
   {@const dates = shown.toFix()}
+  {@const waits = shown.progress ? words.notWhileChecking : undefined}
   <div class="check">
     {#if left}
       <!-- An operation Packing cannot finish: what the check finds shows below, and the answer is given here. -->
@@ -85,7 +86,10 @@
         <p><b>{interrupted.askDiscard(left)}</b></p>
         <p>{left.can_discard ? interrupted.discardLine(left) : interrupted.noDiscard}</p>
         {#if left.can_discard}
-          <button disabled={shown.busy() || shell.unfinished.busy} onclick={shell.unfinished.discardTampered}
+          <button
+            disabled={shown.busy() || shell.unfinished.busy}
+            title={waits}
+            onclick={shell.unfinished.discardTampered}
             >{interrupted.discard}</button
           >
         {/if}
@@ -100,6 +104,7 @@
           <button
             class="primary"
             disabled={!shown.dates || shown.dates.length === 0 || shown.busy()}
+            title={shown.dates?.length === 0 ? words.noDates : undefined}
             onclick={shown.check}
             >{words.checkAll}</button
           >
@@ -177,14 +182,16 @@
                     </td>
                     <td class="action">
                       <!-- Kept while its date is read, so the row keeps its height. -->
-                      <button disabled={shown.busy()} onclick={() => shown.checkDay(row.date)}
+                      <button disabled={shown.busy()} title={waits} onclick={() => shown.checkDay(row.date)}
                         >{words.check}</button
                       >
                       {#if unknown.length > 0 && !access.readOnly}
-                        <button disabled={shown.busy()} onclick={() => shown.name(row.date)}>{words.name}</button>
+                        <button disabled={shown.busy()} title={waits} onclick={() => shown.name(row.date)}
+                          >{words.name}</button
+                        >
                       {/if}
                       {#if toFix(result) && !access.readOnly}
-                        <button disabled={shown.busy()} onclick={() => shown.fix([row.date])}
+                        <button disabled={shown.busy()} title={waits} onclick={() => shown.fix([row.date])}
                           >{words.fix}</button
                         >
                       {/if}
@@ -234,7 +241,7 @@
         {#if dates.length > 0 && !access.readOnly}
           <div class="foot">
             <span class="grow">{words.foot(dates.length)}</span>
-            <button class="primary" disabled={shown.busy()} onclick={() => shown.fix(dates)}
+            <button class="primary" disabled={shown.busy()} title={waits} onclick={() => shown.fix(dates)}
               >{words.fixAll}</button
             >
           </div>
