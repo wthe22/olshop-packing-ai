@@ -48,8 +48,8 @@ Say a group PDF has 35 pages, and pages 7, 9, 11 and 12 did not come out, and 26
 3. Press **Print**, then compare the paper with the pages of the list: press the first one's number to show it, and go
    on with the **›** over the list. When a page came out right, press the **×** beside the **›**; the next one is shown. The
    **×** on a range takes all of it off at once.
-4. Press **Print** again for what is left, until the list is empty. Then press **Mark as printed**: it is the **Printed**
-   tick of the Day screen. **Unmark** takes it back.
+4. Press **Print** again for what is left, until the list is empty. Then press **Mark as done**: it is the **Printed**
+   tick of the Day screen. **Mark as not done** takes it back.
 
 There, `30-` is page 30 to the end and `-3` is pages 1 to 3. The page numbers are those of the PDF, as the
 print preview shows them.

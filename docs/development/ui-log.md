@@ -324,10 +324,10 @@ from the top. The missing PDF of a row and its muted buttons are as before this 
   not in the list. After the last one the page stays. The chip of the page shown is marked.
 - Dropped: a printer for *Sent* (it looks like an action, not a status), then a clock and four other signs; a ring
   before the code (it read as a button); the pages in the card's head.
-- Once nothing is left to print, the last button is **Mark as printed**, or **Unmark** on a PDF that is ticked: the Day
-  screen's **Printed** tick. It stands alone; the count is **Print**'s.
+- Once nothing is left to print, also as soon as a PDF is picked, the last button is **Mark as done**, or **Mark as not
+  done** on a PDF that is ticked: the Day screen's **Printed** tick. It stands alone; the count is **Print**'s.
 - **Print** leaves the page shown where it is: going to the first page of the list by itself "might be intrusive".
-- Accepted at look 11. Looks 12 to 16 wait for the owner's yes.
+- Accepted at look 11. Looks 12 to 17 wait for the owner's yes.
 
 The owner's words (2026-12-24): *"i want to build reprint feature, v0.12. different from past implementation. the
 reprint feature will be made specially for printing errors. e.g. pdf have 35 pages, then this annoying printer
@@ -555,6 +555,17 @@ move page. it might be intrusive in some case"*.
   nearly touches its count of pages; the list's heads scroll away with the first batch.
 - Found while built: since v0.13.0-alpha.1 a tick on the Day screen left *Sent* on its row, and *Sent*'s ✕ seemed to do
   nothing, until the date was opened again. Fixed for both screens.
+
+Look 17 (2026-12-31), on the pictures of look 16: *"actually im fine with mark as printed available to press when pdf is
+just opened. then for unmark. its not obvious for new users what unmark is. the reviewer didnt caught it?"*; on *Mark as
+not printed*: *"but technically its just not done, it will most likely still has sent mark"*; then *"sure just mark as
+done / not"*, and on the word *Done* everywhere: *"no need. it will change a lot of ui"*.
+
+- Cause: words. *Unmark* names neither the mark nor what is left after it.
+- The owner's: **Mark as done** and **Mark as not done**. The column and the Day screen's tick stay *Printed*.
+- The agent's: *Mark as not printed* was proposed first and was wrong, as the row goes back to *Sent*.
+- The ui-reviewer had said at look 16 that *Unmark* does not say what is unmarked. It was written here and not said to the
+  owner in chat: what a reviewer passes on goes into the message with the pictures.
 
 ## A past day, told from today
 

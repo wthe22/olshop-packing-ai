@@ -172,7 +172,7 @@ export class ReprintState {
     });
   };
 
-  // **Mark as printed** and **Unmark**: the Day screen's **Printed** tick of the PDF picked.
+  // **Mark as done** and **Mark as not done**: the Day screen's **Printed** tick of the PDF picked.
   mark = async () => {
     if (this.pdf === null) return;
     const { batch, group, printed } = this.pdf;

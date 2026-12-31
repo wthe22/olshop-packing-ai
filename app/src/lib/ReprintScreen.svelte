@@ -3,7 +3,7 @@
   // one did. The open date's group PDFs at the left; in the middle the page shown, over the whole height; at
   // the right a page found by its label, the box pages are typed in, the arrows that go through the list and
   // the × that takes the page shown off it, a chip for each page or range with the × that takes it off, and **Print**,
-  // which gives way to **Mark as printed** once the list is empty. Nothing here scrolls but a list too long for its
+  // which gives way to **Mark as done** once the list is empty. Nothing here scrolls but a list too long for its
   // room. The state is `reprint.svelte.ts`. Leaving asks first while a page is left.
   import { untrack } from "svelte";
   import { texts } from "../texts";
@@ -118,7 +118,7 @@
             {#if list.left > 0}<span>{words.left(list.left)}</span>{/if}
             <span class="grow"></span>
             {#if list.isEmpty}
-              <!-- **Unmark** comes under the same press: a double click marks, and does not take it back. -->
+              <!-- **Mark as not done** comes under the same press: a double click marks, and does not take it back. -->
               <button
                 class:primary={!list.pdf.printed}
                 disabled={list.isLocked}

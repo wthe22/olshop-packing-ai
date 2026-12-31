@@ -56,9 +56,10 @@ export const reprintTexts = {
   notListed: (n: number) => `Page ${n} is not in the list.`,
   left: pageCount,
   print: "Print",
-  // In place of **Print** once the list is empty: the Day screen's **Printed** tick, and why it is off.
-  mark: "Mark as printed",
-  unmark: "Unmark",
+  // In place of **Print** once the list is empty: the Day screen's **Printed** tick, and why it is off. Not *not
+  // printed*: a PDF whose tick is taken off was most likely sent to the printer.
+  mark: "Mark as done",
+  unmark: "Mark as not done",
   locked: "Read only is on: close Reprint to reach its switch at the bottom of the page",
   // The dialog while the pages are made ready.
   preparing: "Preparing the pages",
