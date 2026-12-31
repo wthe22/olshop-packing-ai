@@ -20,17 +20,19 @@ The status block holds the handoffs since the last release, newest first. A rele
   screen ([UI log](../ui-log.md#every-screens-texts)).
 - **Before the stable v0.13** (the owner, 2026-12-31): *"this round is more on optimization, preparation for stable release. there is
   only 1 feature id like to change tho before the stable release, which is the sort rule. it has limitations and i want to rework
-  it, but on another session"*. So: no other new feature in v0.13. **The sort rule rework is at Review 1** of
-  [schema rules](../schema-rules.md): the owner's words on what limits it, the counts and the three ways proposed are in the
-  [UI log](../ui-log.md#sort-rules), with the owner's look at them: the text of a filter is written with `.contains()` and
-  `and`, an item's fields inside `items.all( … )` or `items.any( … )`, in a language small enough for rules. What to look at:
-  that language in chat. Where to answer: in chat, Q3 (whether *hard to check* is about the typed text alone, the boxes kept,
-  or the text is to be the main way on Sort rules); Q1 (counting left out) stands on its default. With the answer: the draft
-  in `docs/reviews/` for Review 2, as every saved filter gets a new text (`config.toml`, the rule each batch keeps in its
-  `day.toml`, the migration asked at start), then the Sort rules screen drawn for the owner's look, with the open words of
-  alpha.12's list (**+ group**, **Boxes**, *Display name* beside *Product name*,
-  [UI log](../ui-log.md#every-screens-texts)). Nothing is built, and nothing on the Sort rules screen changes, before the
-  owner's yes.
+  it, but on another session"*. Then, the same day, in that session: *"yea anyway this will be for next version, v0.14. ui would
+  also probably need to be reworked"*. So: no new feature in v0.13, and nothing of the sort rule rework is built in it.
+- **For v0.14, the owner's word: the sort rule rework, at Review 2** of
+  [schema rules](../schema-rules.md): the owner's words on what limits it, the counts and the owner's looks at the
+  proposal are in the [UI log](../ui-log.md#sort-rules). What to review: the draft,
+  [sort-rule-filter-draft.md](../../reviews/sort-rule-filter-draft.md): a filter written with `.contains()` and `and`, an
+  item's fields inside `items.all( … )` or `items.any( … )`, the owner's `sort_rule_syntax = 2` in `config.toml` (3.0) and
+  in each `day.toml` (4.1), migrated by the start's card. Where to answer: in chat, Q1 (counting left out) and Q2 (the names `variant`, `sku`, `quantity` in a filter and a label
+  order). With the owner's yes: the draft is written into `software-design/` and `decisions/` and deleted; the Sort rules
+  screen is reworked on drawings for the owner's look, with Q3 (how the boxes say *every item* and *the same item*) and the
+  open words of alpha.12's list (**+ group**, **Boxes**, *Display name* beside *Product name*,
+  [UI log](../ui-log.md#every-screens-texts)); then all of it is built in one v0.14 alpha with its migration. With a correction: applied in the draft, walked again, shown again (Review 3). The builder's notes are in
+  `tmp/sort-rule-filter-notes.md`. Nothing is built, and nothing on the Sort rules screen changes, before the owner's yes.
 - **Handoff of 2026-12-31 — for v0.13.0-alpha.13: the owner's answers on alpha.12's texts, and three faults.** *Variant* for
   *Variation*, *Data was changed outside the app or damaged*, *100 orders found so far*; Search's export, the two **Cancel**
   buttons and **Delete All PDFs** ([UI log](../ui-log.md#every-screens-texts), the owner's answers). Not built: the owner says

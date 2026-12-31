@@ -48,7 +48,7 @@ a review. **Why a look was needed:**
 | [Try disabled](#try-disabled) | 0.10 | 0 | | New in beta.2; waits for the owner's look |
 | [Summary inputs](#summary-inputs) | 0.10 | 3 | job | New in beta.2; Written and why out (look 1), findings folded behind their count (look 2), the count under the name, no column (look 3); waits for the owner's look |
 | [The dates before](#the-dates-before) | 0.11 | 3 | job, hard data | Look 3: each found order's file and pages, and the batch waits for **Continue** when any is found, built in alpha.9, 2026-12-21; waits for the owner's look |
-| [Sort rules](#sort-rules) | 0.10 | 2 | looks, words | Big screen: a panel as wide as its content in alpha.19; waits for the owner's look. The rework of what a filter says about an order's items: three ways proposed in chat 2026-12-31; look 1 on the proposal, the same day: the text written with `.contains()` and `and`, in a language small enough for rules; nothing built; waits for the owner's answer to Q3 |
+| [Sort rules](#sort-rules) | 0.10 | 5 | looks, words, wish | Big screen: a panel as wide as its content in alpha.19; waits for the owner's look. The rework of what a filter says about an order's items: three ways proposed in chat 2026-12-31; looks 1 to 3 on the proposal, the same day: the text written with `.contains()` and `and`, an item's fields inside `items.all` or `items.any`, `sort_rule_syntax`; look 4: for v0.14, the screen reworked with it; the draft for Review 2 written; nothing built; waits for the owner's review of the draft |
 | [Every screen on a big screen](#every-screen-on-a-big-screen) | 0.10 | 2 | looks | Look 2, 2026-12-25: equal margins and control heights, in alpha.8; waits for the owner's look |
 | [Check data](#check-data) | 0.10 | 1 | job, words | Changed in alpha.17, waits for the owner's look |
 | [Warnings after a read](#warnings-after-a-read) | 0.10 | 1 | looks, job | Replaced in 0.11 by [the read's problems and warnings](#the-reads-problems-and-warnings) |
@@ -2610,6 +2610,54 @@ for rules, not a full blown language"*.
 - Asked: Q3, whether *hard to check* is about the typed text alone, the boxes kept with one new box for the
   items (the agent's pick), or the text is to be the main way on Sort rules. Q1 was not answered: the two limits
   alone, without counting, until the owner says otherwise.
+
+Look 2 on the proposal (2026-12-31): *"yea i think its better to make it consistent. if its a string then just ==
+"" and is it also possible to like a item to .contains(A) and .contains (B)? i will need that filter. e.g. group 1
+item contains sepatu & samping, then group 2 item contains sepatu & bediri, or maybe like item contains sepatu,
+variant contains samping or something like that, depending on the shop's listing. not every shop has the same
+method of listing. bcs in the future there will be 2 types of sepatu (item), and 2 colors each (variant)"*, then
+*"i mean hard to check in code, not ui"*.
+
+- Cause: wish, and words (the agent asked whether *hard to check* meant the boxes too).
+- The owner's: `== ""` for a text with no value; two conditions on one item, on its name or on its variant, as
+  each shop lists it; the boxes stay, the typed text changes (Q3 answered).
+- Answered: yes, as conditions inside one `items.all( … )` or `items.any( … )` are about the same item.
+- The draft for Review 2 is [sort-rule-filter-draft.md](../reviews/sort-rule-filter-draft.md), with the coming
+  rule of two types and two colours as its hardest case. It asks Q1, counting left out, and Q2, the names
+  `variant`, `sku` and `quantity` in a filter for `variation`, `seller_sku` and `line_quantity`.
+- The schema-reviewer's first walk, applied before the owner saw the draft: no `item.` in front of an item's field
+  (the brackets already say *items*); a label order keeps its names, so `day.toml` becomes 4.1 and read-only still
+  looks at every date before **Migrate**; two examples that sorted an order into the wrong group drawn again; the
+  type of a sepatu looked for where each shop writes it. The second walk's: after **Migrate** v0.12 opens nothing of
+  the data folder (the draft said it still shows the dates); no `!=` on a text, as `not … == ""` says it; the
+  hardest case by account, not by shop. The two walks differed on a row on an item's field outside the new box:
+  it waits for the screen's look as Q3, drawn on staying as today.
+
+Look 3 on the proposal (2026-12-31), while the draft was being walked: *"its also possible that a shop chooses to
+put all under sepatu, then variant contains samping & hitam, or berdiri hitam or something. can the new method
+filter this?"*, *"how about if any items' name contain spion or knalpot?"*, then *"okay i think this is decent for
+now. for sort rule i think the syntax itself needs to be versioned, maybe as sort_rule_syntax = N. no minor since
+usually any changes will cause previous parser to scream error (is this correct?)"*.
+
+- Cause: wish. Both filters were answered in chat as written in the draft's language.
+- The owner's: `sort_rule_syntax`, one whole number. Answered: correct, as an older reader cannot pass over a word
+  of a filter it does not know.
+- Drawn into the draft, the agent's: the line stands in `config.toml` and in each date and covers `filter` and
+  `order_by`; today's words are 1, which no file names, the draft's are 2; `config.toml`'s `schema` still goes to
+  3.0 this once, as v0.12 passes over a line it does not know; a later change of the syntax raises only the
+  number.
+
+Look 4 on the proposal (2026-12-31): *"yea anyway this will be for next version, v0.14. ui would also probably
+need to be reworked"*.
+
+- Cause: wish. The rework is for v0.14, the Sort rules screen reworked with it; nothing of it is built in v0.13.
+- The draft says v0.14. How the boxes say *every item* and *the same item*, and whether a row on an item's field
+  stays on its own (Q3), go to that screen's rework; Search keeps its boxes as today.
+- The schema-reviewer's third and last walk, applied before the owner saw the draft: one set of names for an
+  item's fields, `variant`, `sku` and `quantity`, in a filter and in a label order alike, as *"variant is the word
+  i prefer to use"* ([every screen's texts](#every-screens-texts)) and the syntax number says which names an older
+  file holds; **Fix** always takes the batch's own copy; a `config.toml` the reader refuses never reaches the
+  **Migrate** card. Left for the owner in chat: a text has `==` and no `!=`, as `not … == "…"` says it.
 
 ## Every screen on a big screen
 
