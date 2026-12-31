@@ -76,7 +76,10 @@ of the five questions.
   new"). Two cases that end differently name the job that needs the difference.
 - **What it adds:** files, fields, states (each value of a type counts), and choices and questions put to
   the owner, counted today against the draft. Each thing added has the owner's words that ask for it, or
-  it goes.
+  it goes. What anyone expects to come with a thing the owner asked for is part of it, drawn in and not asked
+  about: `!=` beside `==`, `not` (the owner, 2027-01-01: "just use common sense … it's pretty much a standard
+  thing to have"). The need: `!=` on a text was left out of the filter language and passed on as a question.
+  What it costs: the builder judges what is standard.
 - **Split by who writes it:** what came in (the inputs, the rules as used), what the owner did, what a read
   worked out. Reading the inputs again rewrites only the third and never moves what was printed.
 - **Every field has a reader and a writer.** No field, file, hash or history the owner did not ask for,

@@ -48,7 +48,7 @@ a review. **Why a look was needed:**
 | [Try disabled](#try-disabled) | 0.10 | 0 | | New in beta.2; waits for the owner's look |
 | [Summary inputs](#summary-inputs) | 0.10 | 3 | job | New in beta.2; Written and why out (look 1), findings folded behind their count (look 2), the count under the name, no column (look 3); waits for the owner's look |
 | [The dates before](#the-dates-before) | 0.11 | 3 | job, hard data | Look 3: each found order's file and pages, and the batch waits for **Continue** when any is found, built in alpha.9, 2026-12-21; waits for the owner's look |
-| [Sort rules](#sort-rules) | 0.10 | 5 | looks, words, wish | Big screen: a panel as wide as its content in alpha.19; waits for the owner's look. The rework of what a filter says about an order's items: three ways proposed in chat 2026-12-31; looks 1 to 3 on the proposal, the same day: the text written with `.contains()` and `and`, an item's fields inside `items.all` or `items.any`, `sort_rule_syntax`; look 4: for v0.14, the screen reworked with it; the draft for Review 2 written; nothing built; waits for the owner's review of the draft |
+| [Sort rules](#sort-rules) | 0.10 | 6 | looks, words, wish, job | Big screen: a panel as wide as its content in alpha.19; waits for the owner's look. The rework of what a filter says about an order's items: three ways proposed in chat 2026-12-31; looks 1 to 3 on the proposal, the same day: the text written with `.contains()` and `and`, an item's fields inside `items.all` or `items.any`, `sort_rule_syntax`; look 4: for v0.14, the screen reworked with it; the draft for Review 2 written; nothing built; waits for the owner's review of the draft |
 | [Every screen on a big screen](#every-screen-on-a-big-screen) | 0.10 | 2 | looks | Look 2, 2026-12-25: equal margins and control heights, in alpha.8; waits for the owner's look |
 | [Check data](#check-data) | 0.10 | 1 | job, words | Changed in alpha.17, waits for the owner's look |
 | [Warnings after a read](#warnings-after-a-read) | 0.10 | 1 | looks, job | Replaced in 0.11 by [the read's problems and warnings](#the-reads-problems-and-warnings) |
@@ -2658,6 +2658,15 @@ need to be reworked"*.
   i prefer to use"* ([every screen's texts](#every-screens-texts)) and the syntax number says which names an older
   file holds; **Fix** always takes the batch's own copy; a `config.toml` the reader refuses never reaches the
   **Migrate** card. Left for the owner in chat: a text has `==` and no `!=`, as `not … == "…"` says it.
+
+Look 5 on the proposal (2027-01-01): *"just use common sense. if there is == then why not != and the negation
+not? i mean it's pretty much a standard thing to have. anyway it's the draft/spec done?"*.
+
+- Cause: job. The agent took `!=` on a text out because no words of the owner's asked for it, and asked.
+- Changed: a text has `==` and `!=`, and `not` stays; the rule for what comes with a thing asked for is in
+  [schema rules](schema-rules.md#checked-before-the-owner-sees-it).
+- Answered: the draft is whole; it waits for the owner's answers to Q1 and Q2, and is the design only once it is
+  written into `software-design/` at the owner's yes.
 
 ## Every screen on a big screen
 

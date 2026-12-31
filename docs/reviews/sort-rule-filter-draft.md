@@ -53,7 +53,7 @@ An order's fields   courier   order_id   tracking_id   account   shop   address 
 An item's fields    name   display_name   variant   sku   quantity                                 (Q2)
                     only inside items.all( … ) or items.any( … )
 
-Text                ==   .contains("…")   .starts_with("…")               no value: == ""
+Text                ==   !=   .contains("…")   .starts_with("…")          no value: == ""
 Number, date        ==   !=   <   <=   >   >=                             a date: "2026-12-31"
 Items               items.all( … )   every item of the order passes
                     items.any( … )   at least one item passes
@@ -70,7 +70,7 @@ The rest of today's words:
 |---|---|
 | `courier contains "J&T"` | `courier.contains("J&T")` |
 | `tracking_id starts_with "JY"` | `tracking_id.starts_with("JY")` |
-| `not tracking_id is_empty` | `not tracking_id == ""` |
+| `not tracking_id is_empty` | `tracking_id != ""` |
 | `total_quantity = 1` | `total_quantity == 1` |
 | `ship_by < "2026-10-08"` | the same |
 
