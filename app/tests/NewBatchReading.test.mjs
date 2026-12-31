@@ -114,3 +114,33 @@ test("a PDF dropped twice while its first drop is looked at is listed once", asy
   }
   assert.deepEqual(listed.map((one) => one.name), ["a.pdf", "late.pdf"]);
 });
+
+test("the PDFs of the batch an amend redoes, chosen again where they were downloaded, are not listed twice", async () => {
+  // The amend lists the data folder's copies under the name each was downloaded with.
+  const own = { ...file("a.pdf"), path: "C:/data/2026-10-07/1 Input 01 0123456789ab.pdf" };
+  const again = { ...file("a.pdf"), path: "C:/downloads/A.pdf", name: "A.pdf" };
+  const renamed = { ...again, path: "C:/downloads/a (1).pdf", name: "a (1).pdf" };
+  let picked = [again];
+  useBackend({ "plugin:dialog|open": () => picked.map((one) => one.path), check_files: () => picked });
+  inWindow();
+  let listed = [own];
+  const view = renderScreen({
+    amend: 1,
+    files: listed,
+    onFiles: (files) => {
+      listed = files;
+      view.rerender({ files });
+    },
+  });
+  const readLabels = () => screen.getByRole("button", { name: texts.newBatch.read });
+  await press(texts.newBatch.addFiles);
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.deepEqual(listed, [own]);
+  assert.equal(readLabels().disabled, false);
+
+  // The same labels under another name are another download: listed and marked.
+  picked = [renamed];
+  await press(texts.newBatch.addFiles);
+  await screen.findByText(texts.readProblems.mark.same_file(1));
+  assert.equal(readLabels().disabled, true);
+});

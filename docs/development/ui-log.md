@@ -1159,6 +1159,13 @@ page counts and its file tags were cut off at the right; on the Day screen *Sepa
 every row and the counts beside the date stood on two. The rows' counts now have room for three digits, not four, and
 stand closer in a small window.
 
+Look 3 (2026-12-31), on the running program: *"wait why is it when amending, then add files, then i select the same pdfs
+again, it successfully enter the list? when creating a new batch, this is not possible."* An amend lists the data folder's
+copies, so the downloads chosen again came in from another path, marked *Same file as file 1* and **Read labels** grey. Now the
+same name and the same bytes are one file on both pages, listed once with nothing said, as a path chosen twice is. The agent's:
+the same bytes under another name (*labels (1).pdf*) are still listed and marked, as that is a second download the owner may
+take for new labels.
+
 ## Day, the pages of each PDF
 
 The owner's words (2026-12-23): *"at the day page, also show the number of pages for each pdf"*. Drawn (the

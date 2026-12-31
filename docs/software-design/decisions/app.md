@@ -186,8 +186,8 @@ CPU slowed 4×: Select all had hung, and the Archive page was blank for seconds 
 
 **Decision.** The read's rule set ([outcomes](../workflow/outcomes.md)):
 
-- **Files.** A dropped file that is no PDF is not listed. One path is listed once. A file that does not
-  start as a PDF, is locked by a password or does not open, the same bytes as a listed file, and an input
+- **Files.** A dropped file that is no PDF is not listed. One file is listed once. A file that does not
+  start as a PDF, is locked by a password or does not open, the same bytes as a listed file under another name, and an input
   of a live batch of the date are marked and grey **Read labels** until taken off. A mistake in
   `parser.toml` or `config.toml` stops the read, naming the line, with what to do.
 - **Pages.** A page that cannot be placed is left out on its own, with its reason (a packing list, not a

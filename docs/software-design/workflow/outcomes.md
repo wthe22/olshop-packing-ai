@@ -15,8 +15,8 @@ out ▸**; **refused** changes nothing.
 | Case | What happens |
 |---|---|
 | A dropped file that is not a `.pdf` | Not listed; a line names it (alpha.12) |
-| The same path as a listed file | Listed once, nothing said |
-| The same bytes as a listed file, from another path | Listed and marked *Same file as file 1*: a block (alpha.12) |
+| The same path as a listed file, or the same name and bytes from another folder (an amend's own files, chosen again) | Listed once, nothing said |
+| The same bytes as a listed file, under another name | Listed and marked *Same file as file 1*: a block (alpha.12) |
 | A file read by a saved batch of the date (not the amend's own) | Marked *Used in batch 2*: a block (alpha.12) |
 | A file that does not start as a PDF, one locked by a password, one that does not open | Marked *Not a PDF*, *Password protected* or *Damaged PDF* as soon as it is added, with what to do: a block (alpha.12) |
 | A mistake in `parser.toml` or `config.toml` | A card names the file, its line and the mistake, with **Show**; every read stops until it is fixed |

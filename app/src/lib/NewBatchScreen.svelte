@@ -203,8 +203,12 @@
   const isPdf = (path: string) => path.toLowerCase().endsWith(".pdf");
   const isListed = (path: string) => files.some((file) => file.path.toLowerCase() === path.toLowerCase());
 
-  // A path listed already is listed once, and nothing is said; a file of the same bytes from another
-  // path is listed and marked, and greys *Read labels* until one is taken off. A dropped file that
+  // The same PDF by its name and its bytes: an amend lists the data folder's copies of its own files.
+  const isSame = (chosen: batch.FileCheck) =>
+    files.some((file) => file.sha256 === chosen.sha256 && file.name.toLowerCase() === chosen.name.toLowerCase());
+
+  // A file listed already is listed once, and nothing is said; the same bytes under another name are
+  // listed and marked, and grey *Read labels* until one is taken off. A dropped file that
   // is no PDF is not listed: a line names it. The files of one drop or choice go after the list, by
   // name (= download time and part number); after a read, each gets the next number.
   async function addPaths(chosen: string[]) {
@@ -216,7 +220,7 @@
     try {
       const checked = (await batch.checkFiles(day, wanted, amend)).sort((a, b) => a.name.localeCompare(b.name));
       // Another drop may have listed one of them meanwhile.
-      const fresh = checked.filter((file) => !isListed(file.path));
+      const fresh = checked.filter((file) => !isListed(file.path) && !isSame(file));
       if (fresh.length > 0 && !gone) {
         const read = shownPaths;
         if (read !== null) {

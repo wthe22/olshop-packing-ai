@@ -5,8 +5,9 @@
 - **Add files** or a drop gives paths. Each file is read quickly: name, size, times, **page count** and
   **SHA-256** of its bytes.
 - A dropped file whose name does not end in `.pdf` is not listed; a line names it.
-- One path chosen twice is listed once. The same bytes under another path are listed and marked *Same
-  file as file n* ([D-APP-10](../decisions/app.md)).
+- One file chosen twice is listed once: the same path, or the same name and bytes in another folder, as an
+  amend's own files are when they are chosen again where they were downloaded. The same bytes under
+  another name are listed and marked *Same file as file n* ([D-APP-10](../decisions/app.md)).
 - A file whose SHA-256 is an input of a live batch of this date is marked *Used in batch n*. On an amend's
   selection page the batch being redone is never that batch: its own files, chosen again from anywhere,
   are the same files.

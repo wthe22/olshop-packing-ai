@@ -50,7 +50,7 @@ use self::views::{
 
 /// *Add files* / a drop: each file's page count, size, time, why it does not open and *used in
 /// batch n*; on an amend's selection page (`redo`), never the batch being redone. Two paths of
-/// the same bytes are both listed: the screen marks the second. `day` is the date on screen, which the
+/// the same bytes are both answered: the screen leaves the second out or marks it. `day` is the date on screen, which the
 /// batch is for: another may have been opened since, by Search or Reminders.
 #[tauri::command(async)]
 pub fn check_files(

@@ -22,11 +22,11 @@ Choose the label files of this batch, then read them. The sort rule is chosen on
 - **Add files** opens the Windows file dialog (several files at once, in the folder used last). Dropping
   files onto the window does the same.
 - Each listed file shows its page count and *downloaded* with its modify time; its SHA-256 is taken at once
-  ([02 Read](../workflow/02-read.md#3-choose-the-files)). One path is listed once, and nothing is said. A
+  ([02 Read](../workflow/02-read.md#3-choose-the-files)). One file is listed once, by its path or by its name and bytes, and nothing is said. A
   dropped file that is no PDF is not listed: *Not a PDF, not added: notes.txt* under the list.
 - **A file that cannot be read** is marked in red as soon as it is added, the mark opening what to do
   ([D-APP-59](../decisions/app.md)): *Not a PDF*, *Password protected*, *Damaged PDF*, *Same file as file 2*
-  (the same bytes under another path) or *Used in batch 2* (an input of a live batch of this date; on an
+  (the same bytes under another name) or *Used in batch 2* (an input of a live batch of this date; on an
   amend's selection page the batch being redone is never named so). A line under the list counts them, *1
   file cannot be read. Remove it to read the labels.*, and **Read labels** is grey, its tooltip saying
   why. **×** takes a file off the list, and with it only what was about that file
