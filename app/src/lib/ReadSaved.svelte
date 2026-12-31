@@ -108,7 +108,7 @@
                 {#if onOpen}
                   <button
                     class="link"
-                    title={texts.findings.openAt(order.firstPage)}
+                    title={texts.findings.openAt}
                     onclick={() => onOpen(order.file, order.firstPage)}>{order.pages}</button
                   >
                 {:else}{order.pages}{/if}

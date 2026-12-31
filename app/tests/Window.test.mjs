@@ -141,11 +141,13 @@ test("the Printed tick takes Sent off its row at once, and so does Sent's ✕", 
   const box = await screen.findByLabelText(texts.day.printedLabel("1-A.pdf"));
   const sent = () => screen.queryAllByText(/^Sent 1/).map((mark) => mark.textContent.trim());
   assert.deepEqual(sent(), ["Sent 10:42", "Sent 11:42"]);
+  assert.equal(box.title, texts.day.mark, "what a press does");
   await fireEvent.click(box);
   await vi.waitFor(() => assert.deepEqual([box.checked, sent()], [true, ["Sent 11:42"]]));
+  assert.equal(box.title, texts.day.unmark);
   await fireEvent.click(box);
   await vi.waitFor(() => assert.deepEqual([box.checked, sent()], [false, ["Sent 10:42", "Sent 11:42"]]));
-  await fireEvent.click(screen.getByLabelText(texts.day.unsend("1-B.pdf")));
+  await fireEvent.click(screen.getByLabelText(texts.day.unsendLabel("1-B.pdf")));
   await vi.waitFor(() => assert.deepEqual(sent(), ["Sent 10:42"]));
   assert.deepEqual([count(calls, "set_printed"), count(calls, "set_sent")], [2, 1]);
 });

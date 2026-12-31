@@ -10,12 +10,13 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 - **Handoff of 2026-12-31 — for v0.13.0-alpha.12: Reprint's list gone through page by page.** **‹**, **›** and
   **×** over the chips, the title *Pages to reprint*, and **Mark as done** once the list is empty
-  ([UI log](../ui-log.md#reprint), looks 12 to 17). What to look at: the pictures sent in chat. Where to answer: in
+  ([UI log](../ui-log.md#reprint), looks 12 to 18). What to look at: the pictures sent in chat. Where to answer: in
   chat. Not built: the owner says when; the build takes the version to alpha.12 and
   writes its changelog entry, under *Reprint*: `[New] Arrows go through the pages to reprint`,
   `[New] An X beside them takes the page shown off the list, also out of a range` and
-  `[New] Mark as done when the list is empty`; under *Day*:
-  `[Fix] Sent goes at once when Printed is ticked or its X is pressed`.
+  `[New] Mark as done when the list is empty`; under *Day screen*:
+  `[Fixed] Sent goes at once when Printed is ticked or its X is pressed`; under *Whole app*:
+  `[Improved] Tooltips no longer repeat the name of what they point at`.
 - **Handoff of 2026-12-30 — v0.13.0-alpha.11: an interrupted operation opens its own screen and asks *Try again?*** What to look
   at: the pictures sent in chat. Where to answer: in chat. Not built: the owner says when.
 - **Handoff of 2026-12-30 — v0.13.0-alpha.10: Open in Read-only beside a resumed save's PDF errors.** What to look at: the

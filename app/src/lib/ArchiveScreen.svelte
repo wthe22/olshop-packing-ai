@@ -79,7 +79,7 @@
                     <input
                       type="checkbox"
                       aria-label={words.tickMonth(formatMonth(month.key))}
-                      title={words.tickMonth(formatMonth(month.key))}
+                      title={shown.monthTicked(month.rows) ? words.untickMonthTitle : words.tickMonthTitle}
                       checked={shown.monthTicked(month.rows)}
                       {@attach (input) => {
                         input.indeterminate = partly;

@@ -13,8 +13,8 @@
 <button
   class="page"
   class:failed={finder.failed}
-  title={words.openPage(finder.page)}
-  aria-label={words.openPage(finder.page)}
+  title={words.openPage}
+  aria-label={words.openPage}
   onclick={onOpen}
 >
   {#if finder.picture}<img src={finder.picture} alt="" />{:else if finder.failed}{words.notDrawn(finder.page)}{/if}

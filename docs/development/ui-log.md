@@ -325,9 +325,10 @@ from the top. The missing PDF of a row and its muted buttons are as before this 
 - Dropped: a printer for *Sent* (it looks like an action, not a status), then a clock and four other signs; a ring
   before the code (it read as a button); the pages in the card's head.
 - Once nothing is left to print, also as soon as a PDF is picked, the last button is **Mark as done**, or **Mark as not
-  done** on a PDF that is ticked: the Day screen's **Printed** tick. It stands alone; the count is **Print**'s.
+  done** on a PDF that is ticked: the Day screen's **Printed** tick. It stands alone; the count is **Print**'s. The
+  tooltips here say *done* too; the column's head stays *Printed*.
 - **Print** leaves the page shown where it is: going to the first page of the list by itself "might be intrusive".
-- Accepted at look 11. Looks 12 to 17 wait for the owner's yes.
+- Accepted at look 11. Looks 12 to 18 wait for the owner's yes.
 
 The owner's words (2026-12-24): *"i want to build reprint feature, v0.12. different from past implementation. the
 reprint feature will be made specially for printing errors. e.g. pdf have 35 pages, then this annoying printer
@@ -566,6 +567,27 @@ done / not"*, and on the word *Done* everywhere: *"no need. it will change a lot
 - The agent's: *Mark as not printed* was proposed first and was wrong, as the row goes back to *Sent*.
 - The ui-reviewer had said at look 16 that *Unmark* does not say what is unmarked. It was written here and not said to the
   owner in chat: what a reviewer passes on goes into the message with the pictures.
+
+Look 18 (2026-12-31), on the list of places that say *Printed*: *"for tooltips change, but for column header no change.
+do not mention name in tooltip. bad habits of ai. i have this rule and this mistake has happened for like a thousand times
+already. for the tick just also say mark as done. for reminders still printed / not printed. you need to think of the
+context. in reprint. using the word printed is ambiguous. because most likely its already printed, just not properly. in
+reminders, done is ambiguous because it doesnt say whats done. people might mistake it for reminder as done, or just
+simply get confused"*.
+
+- Cause: words. The agent looked for one word for the tick on every screen, where each place needs the word that is clear
+  there: *done* where the PDF was printed and not well, *printed* where *done* could be the reminder.
+- The owner's: *Marked as done*, *Not marked as done* and *Sent 10:42, not marked as done* on the marks of the list; the
+  Day screen's tick says *Mark as done*; the head and Reminders stay; no name in a tooltip.
+- The agent's: on a ticked one the Day screen's tick says *Mark as not done*. The same fault was put right on every
+  screen: a tooltip no longer says the file, the date, the month or the page it points at (Day, Reprint, Search,
+  Reminders, Stats, Cleanup, the findings of a read), and **Print** and Search's **Open** have none, as it only said the
+  button again. Kept: the whole of a name cut short, and *Sort by* on a head, which on Reminders is not the head's word.
+- Why it came back so often: a tooltip is in no picture, so neither the owner nor a reviewer meets it before a build. Day's
+  design page and a test asked for the file name. The rule itself is not in the UI rules yet: the owner has another
+  session for that.
+- text-reviewer, on the list of all changed tooltips: FIX, applied (*Mark as not sent*; a PDF not in the folder *will be
+  created again*). Not applied: a way out on *⚠ missing*, which would be a guess.
 
 ## A past day, told from today
 

@@ -7,7 +7,6 @@
   // change; nothing is kept. A past date opens **Read only**: its switch is the last thing of the page,
   // so a long date is scrolled to reach it.
   import { texts } from "../texts";
-  import { formatShortDay } from "../dates";
   import type { BatchView, DayOverview, FilesChoice, GroupPdfView } from "./api/day";
   import type { SentMark } from "./dayOutputs.svelte";
   import { checkDayBefore } from "./api/day";
@@ -135,7 +134,7 @@
             title={locked
               ? texts.day.lockedTitle
               : day > today
-                ? texts.day.newBatchNotToday(formatShortDay(day))
+                ? texts.day.newBatchNotToday
                 : undefined}
             onclick={onNewBatch}>{texts.day.newBatch}</button
           >

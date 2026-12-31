@@ -56,7 +56,9 @@ export const archiveTexts = {
   archived: "All PDFs deleted",
   outputsRemoved: "Output PDFs deleted",
   tickDate: (date: string) => `Tick ${date}`,
-  tickMonth: (month: string) => `Tick the dates of ${month} that hold PDFs`,
+  tickMonthTitle: "Select the dates of this month that have PDFs",
+  untickMonthTitle: "Unselect the dates of this month",
+  tickMonth: (month: string) => `Select the dates of ${month} that have PDFs`,
   // The foot: "1 date ticked · 26 Nov 2026 · 58 MB of PDFs".
   foot: (dates: number, range: string, size: string) =>
     `${count(dates, "date", "dates")} ticked · ${range} · ${size} of PDFs`,

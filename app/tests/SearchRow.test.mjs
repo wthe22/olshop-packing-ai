@@ -53,7 +53,7 @@ function card(shown) {
 test("Open names the order's group PDF and asks for it", async () => {
   const opened = card(row);
   const open = screen.getByRole("button", { name: texts.search.open });
-  assert.equal(open.getAttribute("title"), texts.search.openFile("1-A Sepatu x2.pdf"));
+  assert.equal(open.getAttribute("title"), null);
   await fireEvent.click(open);
   assert.deepEqual(opened, [["1-A Sepatu x2.pdf", row.first_page]]);
 });
@@ -61,7 +61,7 @@ test("Open names the order's group PDF and asks for it", async () => {
 test("Open shows the order's label PDF at its page when its group PDF was removed", async () => {
   const opened = card({ ...row, opens_input: true });
   const open = screen.getByRole("button", { name: texts.search.open });
-  assert.equal(open.getAttribute("title"), texts.search.openInput("labels_1.pdf"));
+  assert.equal(open.getAttribute("title"), texts.search.openInput);
   await fireEvent.click(open);
   assert.deepEqual(opened, [["1 Input 01 3f1c0a9be2d4.pdf", 7]]);
 });

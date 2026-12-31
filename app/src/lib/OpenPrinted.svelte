@@ -6,13 +6,10 @@
 
   let {
     at,
-    input = at.stored_input,
     greyed = false,
     onOpen,
   }: {
     at: PrintedAt;
-    // The input PDF by the name to say.
-    input?: string;
     // A list of buttons one under another: a greyed **Open** keeps its place, its reason on hover.
     greyed?: boolean;
     onOpen: (file: string, page: number) => void;
@@ -26,7 +23,7 @@
 {:else}
   <button
     class="small"
-    title={at.opens_input ? texts.search.openInput(input) : texts.search.openFile(at.file)}
+    title={at.opens_input ? texts.search.openInput : undefined}
     onclick={() => onOpen(...printedPage(at))}>{texts.search.open}</button
   >
 {/if}

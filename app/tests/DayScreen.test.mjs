@@ -265,11 +265,11 @@ test("a past date opens read only: what would change it is off until the switch 
     button(words.newBatch),
     button(words.amend),
     button(words.revert),
-    button(words.unsend("1-SN.pdf")),
+    button(words.unsendLabel("1-SN.pdf")),
     screen.getByRole("checkbox", { name: words.printedLabel("1-SN.pdf") }),
   ];
   assert.deepEqual(off().map((item) => [item.disabled, item.title]), off().map(() => [true, words.lockedTitle]));
-  const again = () => screen.getAllByTitle(words.goneLocked("1-JX.pdf"));
+  const again = () => screen.getAllByTitle(words.goneLocked);
   assert.deepEqual(again().map((item) => [item.textContent, item.disabled]), [
     [words.print, true],
     [words.open, true],
@@ -289,7 +289,7 @@ test("a past date opens read only: what would change it is off until the switch 
   assert.equal(button(words.newBatch).classList.contains("muted"), false);
   assert.equal(button(words.newBatch).title, "");
   assert.deepEqual(
-    screen.getAllByTitle(words.notInFolder("1-JX.pdf")).map((item) => item.disabled),
+    screen.getAllByTitle(words.notInFolder).map((item) => item.disabled),
     [false, false],
   );
 
@@ -323,7 +323,7 @@ test("an archived date offers no New batch and says it is archived", () => {
 test("an output not in the folder greys its Print and Open, which still make it again", async () => {
   const gone = groupPdf("JX", { problem: "gone" });
   const pressed = draw({ overview: dayOverview([batchView(1, { pdfs: [groupPdf("SN"), gone] })]) });
-  const greyed = screen.getAllByTitle(words.notInFolder("1-JX.pdf"));
+  const greyed = screen.getAllByTitle(words.notInFolder);
   assert.deepEqual(
     greyed.map((button) => [button.textContent, button.classList.contains("muted")]),
     [
@@ -340,7 +340,7 @@ test("an output that cannot be made again says missing, and one of a cleaned-up 
   const missing = groupPdf("JX", { problem: "missing" });
   const deleted = groupPdf("SN", { problem: "deleted" });
   draw({ overview: dayOverview([batchView(1, { pdfs: [deleted, missing] })]) });
-  assert.ok(screen.getByTitle(words.missingTitle("1-JX.pdf")).textContent.includes(words.missing));
+  assert.ok(screen.getByTitle(words.missingTitle).textContent.includes(words.missing));
   assert.ok(screen.getByText(words.deleted));
   assert.equal(screen.queryByRole("button", { name: words.open }), null, "nothing to do");
   assert.equal(screen.queryByRole("button", { name: words.print }), null);

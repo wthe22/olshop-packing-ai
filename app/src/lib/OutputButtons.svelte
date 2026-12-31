@@ -30,11 +30,11 @@
 
   const gone = $derived(problem === "gone");
   const notMade = $derived(gone && locked);
-  const goneTitle = $derived(locked ? texts.day.goneLocked(file) : texts.day.notInFolder(file));
+  const goneTitle = $derived(locked ? texts.day.goneLocked : texts.day.notInFolder);
 </script>
 
 {#if problem === "missing"}
-  <span class="problem" title={texts.day.missingTitle(file)}>{texts.day.missing}</span>
+  <span class="problem" title={texts.day.missingTitle}>{texts.day.missing}</span>
 {:else if problem === "deleted"}
   <span class="deleted">{texts.day.deleted}</span>
 {:else}
@@ -42,7 +42,7 @@
     <button
       class:muted={gone && !locked}
       disabled={notMade}
-      title={gone ? goneTitle : texts.day.printTitle(file)}
+      title={gone ? goneTitle : undefined}
       onclick={() => onPrint(file, mark)}>{texts.day.print}</button
     >
   {/if}

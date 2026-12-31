@@ -20,10 +20,10 @@ export const reprintTexts = {
   pagesHead: "Pages",
   // The last column of the list: each PDF's **Printed** tick on the Day screen, or that it was only *Sent*.
   printedHead: "Printed",
-  printed: "Marked printed",
+  done: "Marked as done",
   sent: "Sent",
-  sentAt: (time: string) => `Sent ${time}, not marked printed`,
-  notPrinted: "Not marked printed",
+  sentAt: (time: string) => `Sent ${time}, not marked as done`,
+  notDone: "Not marked as done",
   // The page shown, found by its label: the box, and at its right end where the page is among those found.
   search: "Search",
   find: "Order or tracking ID",
@@ -39,8 +39,10 @@ export const reprintTexts = {
   notDrawn: (n: number) => `Page ${n} cannot be shown.`,
   before: "Page before",
   after: "Page after",
-  openPage: (n: number) => `Open page ${n} in the viewer`,
-  showPage: (n: number) => `Show page ${n}`,
+  openPage: "Open the PDF at this page",
+  // A chip's number: its page, or the first of its range.
+  showPage: "Show this page",
+  showFirst: "Show the first page",
   addPage: (n: number) => `Add page ${n}`,
   // The list, and under it how many pages **Print** prints.
   toReprint: "Pages to reprint",
@@ -48,18 +50,18 @@ export const reprintTexts = {
   example: "-3, 7, 11-12, 30-",
   add: "Add",
   range,
-  remove: (range: string) => `Printed properly: take ${range} off the list`,
+  // A chip's ×, and its name for a screen reader.
+  remove: "Remove from the list",
+  removeLabel: (range: string) => `Remove ${range} from the list`,
   // Going through the list to check its pages one by one, and taking the page shown off it.
   previous: "Previous page in the list",
   next: "Next page in the list",
-  deletePage: (n: number) => `Delete page ${n}`,
-  notListed: (n: number) => `Page ${n} is not in the list.`,
+  removePage: "Remove this page from the list",
+  notListed: "This page is not in the list",
+  isListed: "This page is already in the list",
   left: pageCount,
   print: "Print",
-  // In place of **Print** once the list is empty: the Day screen's **Printed** tick, and why it is off. Not *not
-  // printed*: a PDF whose tick is taken off was most likely sent to the printer.
-  mark: "Mark as done",
-  unmark: "Mark as not done",
+  // Why the last button, the Day screen's **Printed** tick, is off.
   locked: "Read only is on: close Reprint to reach its switch at the bottom of the page",
   // The dialog while the pages are made ready.
   preparing: "Preparing the pages",

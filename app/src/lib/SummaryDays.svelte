@@ -69,7 +69,7 @@
         {#each rows.slice(0, steps.shown) as row (row.date)}
           <tr>
             <td>
-              <button class="link" title={words.openTitle(row.date)} onclick={() => onOpenDate(row.date)}
+              <button class="link" title={words.openTitle} onclick={() => onOpenDate(row.date)}
                 >{formatDay(row.date)}</button
               >
             </td>

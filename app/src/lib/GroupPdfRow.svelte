@@ -57,8 +57,8 @@
           <button
             class="icon"
             disabled={locked}
-            title={locked ? texts.day.lockedTitle : texts.day.unsend(pdf.file)}
-            aria-label={texts.day.unsend(pdf.file)}
+            title={locked ? texts.day.lockedTitle : texts.day.unsend}
+            aria-label={texts.day.unsendLabel(pdf.file)}
             onclick={() => onUnsend(batch, pdf)}><Icon name="close" size={16} /></button
           >
         {/if}
@@ -69,7 +69,7 @@
           checked={pdf.printed}
           disabled={access.dateLocked || locked}
           aria-label={texts.day.printedLabel(pdf.file)}
-          title={locked ? texts.day.lockedTitle : texts.day.printedLabel(pdf.file)}
+          title={locked ? texts.day.lockedTitle : pdf.printed ? texts.day.unmark : texts.day.mark}
           onchange={async ({ currentTarget }) => {
             await onSetPrinted(batch, pdf, currentTarget.checked);
             // As it is saved: a tick that could not be written does not stay.
@@ -103,7 +103,7 @@
       <span class="bell"><Icon name="bell" size={15} /></span>
       <span class="id">{one.order_id}</span>
       {#if opens}
-        <button class="link" title={texts.search.openFile(pdf.file)} onclick={() => onOpenOutput(pdf.file, one.first_page)}
+        <button class="link" title={texts.findings.openAt} onclick={() => onOpenOutput(pdf.file, one.first_page)}
           >{texts.search.pages(one.first_page, one.last_page)}</button
         >
       {:else}

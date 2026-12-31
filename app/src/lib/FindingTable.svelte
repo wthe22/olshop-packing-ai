@@ -53,7 +53,7 @@
         {#if pages}
           <td class="page">
             {#if onOpen && line.pages}
-              <button class="link" title={words.openAt(line.firstPage)} onclick={() => onOpen(line)}>{line.pages}</button>
+              <button class="link" title={words.openAt} onclick={() => onOpen(line)}>{line.pages}</button>
             {:else}{line.pages}{/if}
           </td>
         {/if}

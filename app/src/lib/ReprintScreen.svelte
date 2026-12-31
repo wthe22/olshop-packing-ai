@@ -85,8 +85,8 @@
                 <button
                   class="icon"
                   disabled={!list.isListed || list.finder.missed || list.finder.astray}
-                  title={list.isListed ? words.deletePage(list.finder.page) : words.notListed(list.finder.page)}
-                  aria-label={words.deletePage(list.finder.page)}
+                  title={list.isListed ? words.removePage : words.notListed}
+                  aria-label={words.removePage}
                   onclick={({ detail }) => detail < 2 && list.removeShown()}><Icon name="close" /></button
                 >
               </div>
@@ -98,15 +98,15 @@
                   <li class:shown>
                     <button
                       class="link"
-                      title={words.showPage(first)}
+                      title={first === last ? words.showPage : words.showFirst}
                       aria-current={shown ? "true" : undefined}
                       onclick={() => list.finder.show(first)}>{text}</button
                     >
                     <!-- The next chip moves under the pointer: a double click takes one off, not two. -->
                     <button
                       class="icon"
-                      title={words.remove(text)}
-                      aria-label={words.remove(text)}
+                      title={words.remove}
+                      aria-label={words.removeLabel(text)}
                       onclick={({ detail }) => detail < 2 && list.remove(range)}><Icon name="close" size={14} /></button
                     >
                   </li>
@@ -123,7 +123,7 @@
                 class:primary={!list.pdf.printed}
                 disabled={list.isLocked}
                 title={list.isLocked ? words.locked : undefined}
-                onclick={({ detail }) => detail < 2 && list.mark()}>{list.pdf.printed ? words.unmark : words.mark}</button
+                onclick={({ detail }) => detail < 2 && list.mark()}>{list.pdf.printed ? texts.day.unmark : texts.day.mark}</button
               >
             {:else}
               <button class="primary" disabled={shell.writing} onclick={list.print}>{words.print}</button>

@@ -441,7 +441,7 @@ test("Open shows a file in the app's viewer at any time; a finding's pages open 
   await open("a.pdf");
   await press(said("no_order_id", 2));
   await fireEvent.click(screen.getByRole("button", { name: "p. 5" }));
-  assert.equal(screen.getByRole("button", { name: "p. 5" }).title, found.openAt(5));
+  assert.equal(screen.getByRole("button", { name: "p. 5" }).title, found.openAt);
   assert.deepEqual(viewed, [
     ["C:/labels/a.pdf", 1],
     ["C:/labels/b.pdf", 5],

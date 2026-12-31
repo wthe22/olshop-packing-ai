@@ -128,7 +128,7 @@ test("each PDF of the list says whether it is marked printed, only sent, or neit
   assert.ok(screen.getByText(words.sent), "in a word, its time on hover");
   assert.deepEqual(
     screen.getAllByRole("img").map((mark) => mark.getAttribute("aria-label")),
-    [words.printed, words.sentAt("10:42"), words.notPrinted],
+    [words.done, words.sentAt("10:42"), words.notDone],
   );
 });
 
@@ -162,15 +162,15 @@ test("each page or range is a chip; Print prints them all, and again after an ×
   assert.deepEqual(reprints(calls), [{ day: DAY, file, pages: [7, 9, 11, 12, 26, 27] }]);
   assert.equal(chips().length, 4, "the owner looks at the paper first");
 
-  for (const range of ["7", "11–12", "26–27"]) await fireEvent.click(button(words.remove(range)));
+  for (const range of ["7", "11–12", "26–27"]) await fireEvent.click(button(words.removeLabel(range)));
   assert.deepEqual(chips(), ["9"]);
-  await fireEvent.click(button(words.remove("9")), { detail: 2 });
+  await fireEvent.click(button(words.removeLabel("9")), { detail: 2 });
   assert.deepEqual(chips(), ["9"], "the second press of a double click takes no other chip off");
   await print();
   await waitFor(() => assert.equal(previews.length, 2));
   assert.deepEqual(reprints(calls)[1].pages, [9]);
 
-  await fireEvent.click(button(words.remove("9")));
+  await fireEvent.click(button(words.removeLabel("9")));
   assert.equal(screen.queryByText(/^\d+ pages?$/), null, "no count beside the last button");
   answerQuestions(() => assert.fail("nothing is left to ask about"));
   await fireEvent.click(button(texts.nav.close));
@@ -189,26 +189,26 @@ test("with the list empty the last button marks the PDF as printed, and takes it
   });
   await fireEvent.click(listed("2-A Sepatu"));
   await add("7");
-  assert.equal(screen.queryByRole("button", { name: words.mark }), null, "a page is left");
-  await fireEvent.click(button(words.remove("7")));
+  assert.equal(screen.queryByRole("button", { name: texts.day.mark }), null, "a page is left");
+  await fireEvent.click(button(words.removeLabel("7")));
   await type("9");
-  assert.equal(screen.queryByRole("button", { name: words.mark }), null, "a page typed is printed first");
+  assert.equal(screen.queryByRole("button", { name: texts.day.mark }), null, "a page typed is printed first");
   await type("");
 
-  await fireEvent.click(button(words.mark));
-  await waitFor(() => assert.ok(button(words.unmark)));
-  await fireEvent.click(button(words.unmark), { detail: 2 });
+  await fireEvent.click(button(texts.day.mark));
+  await waitFor(() => assert.ok(button(texts.day.unmark)));
+  await fireEvent.click(button(texts.day.unmark), { detail: 2 });
   assert.equal(listed("2-A Sepatu").textContent, "2-A Sepatu 35 ", "the tick in the list");
-  assert.ok(screen.getByRole("img", { name: words.printed }));
+  assert.ok(screen.getByRole("img", { name: words.done }));
   assert.equal(shell.overview.batches[0].pdfs[0].printed, true, "and on the Day screen");
 
   fail = true;
-  await fireEvent.click(button(words.unmark));
+  await fireEvent.click(button(texts.day.unmark));
   await waitFor(() => assert.equal(screen.getByRole("alert").textContent, "the batch is gone"));
-  assert.ok(button(words.unmark), "still marked");
+  assert.ok(button(texts.day.unmark), "still marked");
   fail = false;
-  await fireEvent.click(button(words.unmark));
-  await waitFor(() => assert.ok(button(words.mark)));
+  await fireEvent.click(button(texts.day.unmark));
+  await waitFor(() => assert.ok(button(texts.day.mark)));
   assert.equal(screen.queryByRole("alert"), null);
   const marks = calls.filter(({ command }) => command === "set_printed").map(({ args }) => args);
   const of = { day: DAY, batch: 2, group: "A" };
@@ -218,7 +218,7 @@ test("with the list empty the last button marks the PDF as printed, and takes it
 test("a past date that is read only is not marked, and says why", async () => {
   opened({}, "2026-10-08", true);
   await fireEvent.click(listed("2-A Sepatu"));
-  assert.deepEqual([button(words.mark).disabled, button(words.mark).title], [true, words.locked]);
+  assert.deepEqual([button(texts.day.mark).disabled, button(texts.day.mark).title], [true, words.locked]);
 });
 
 test("what is typed wrong adds nothing and prints nothing; what is still in the box is printed too", async () => {
@@ -385,7 +385,7 @@ test("the page before or after is looked at and added; a chip shows its page", a
   assert.equal(screen.getByRole("status").textContent.trim(), "", "not the page found");
   await fireEvent.click(button(words.addPage(3)));
   assert.deepEqual(chips(), ["3"]);
-  assert.deepEqual([button(words.addPage(3)).disabled, button(words.addPage(3)).title], [true, words.listed(3)]);
+  assert.deepEqual([button(words.addPage(3)).disabled, button(words.addPage(3)).title], [true, words.isListed]);
   assert.equal(document.activeElement, finder(), "for the next label");
 
   await fireEvent.click(button(words.before));
@@ -402,7 +402,7 @@ test("the page before or after is looked at and added; a chip shows its page", a
 
   const viewed = [];
   shell.viewer.show = async (title, bytes, page) => viewed.push(page);
-  await fireEvent.click(button(words.openPage(35)));
+  await fireEvent.click(button(words.openPage));
   await waitFor(() => assert.deepEqual(viewed, [35]));
 });
 
@@ -421,28 +421,28 @@ test("the list is gone through page by page; its × takes the page shown off and
   await fireEvent.click(button(words.next));
   await shows(31);
   assert.deepEqual(marked(), ["30–33"]);
-  await fireEvent.click(button(words.deletePage(31)));
+  await fireEvent.click(button(words.removePage));
   await shows(32);
   assert.deepEqual(chips(), ["7", "9", "30", "32–33"], "the range in two");
-  await fireEvent.click(button(words.deletePage(32)), { detail: 2 });
+  await fireEvent.click(button(words.removePage), { detail: 2 });
   assert.deepEqual(chips(), ["7", "9", "30", "32–33"], "the second press of a double click deletes no other page");
   await fireEvent.click(button(words.previous));
   await shows(30);
 
   await fireEvent.click(button(words.next));
   await fireEvent.click(button(words.next));
-  await fireEvent.click(button(words.deletePage(33)));
+  await fireEvent.click(button(words.removePage));
   await shows(33);
   assert.deepEqual(chips(), ["7", "9", "30", "32"]);
   assert.ok(button(words.next).disabled, "the end of the list");
   assert.deepEqual(marked(), [], "the page shown is in no chip");
-  assert.deepEqual([button(words.deletePage(33)).disabled, button(words.deletePage(33)).title], [true, words.notListed(33)]);
+  assert.deepEqual([button(words.removePage).disabled, button(words.removePage).title], [true, words.notListed]);
   await print();
   await waitFor(() => assert.equal(previews.length, 1));
   assert.deepEqual(reprints(calls)[0].pages, [7, 9, 30, 32]);
 
   await fireEvent.click(button("7"));
-  for (const page of [7, 9, 30, 32]) await fireEvent.click(button(words.deletePage(page)));
+  for (const page of [7, 9, 30, 32]) await fireEvent.click(button(words.removePage));
   assert.equal(screen.queryByLabelText(words.next), null);
 });
 
@@ -452,14 +452,14 @@ test("the page shown is not taken off while what is typed is another one", async
   await add("7, 9");
   await shows(7);
   await fireEvent.input(number(), { target: { value: "41" } });
-  assert.ok(button(words.deletePage(7)).disabled);
+  assert.ok(button(words.removePage).disabled);
   await fireEvent.click(button(words.next));
   await shows(9);
   await find("777");
-  assert.ok(button(words.deletePage(9)).disabled);
+  assert.ok(button(words.removePage).disabled);
   await fireEvent.click(button(words.previous));
   await shows(7);
-  assert.equal(button(words.deletePage(7)).disabled, false);
+  assert.equal(button(words.removePage).disabled, false);
 });
 
 test("pages passed over quickly are not all drawn, and no picture stands under another page's number", async () => {

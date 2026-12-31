@@ -57,5 +57,5 @@ export const rangeTexts = {
       ? "No orders"
       : `${count(orders, "order", "orders")} · ${count(units, "unit", "units")} · ${count(batches, "batch", "batches")}`,
   openDate: "Click to open",
-  openTitle: (day: string) => `Open ${formatDay(day)}`,
+  openTitle: "Open this date",
 };

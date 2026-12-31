@@ -2,7 +2,6 @@
 // (`texts.reminders`).
 
 import type { Question } from "./lib/confirm.svelte";
-import { formatDay } from "./dates";
 
 export const remindersTexts = {
   title: "Reminders",
@@ -45,7 +44,7 @@ export const remindersTexts = {
   // Under the two boxes, the cursor in that order's notes.
   listed: (orderId: string) => `${orderId} is already in the list.`,
   notFound: "Not found",
-  openDate: (day: string) => `Open ${formatDay(day)}`,
+  openDate: "Open this date",
   delete: "Delete",
   // The same button, read by a screen reader.
   deleteOne: (orderId: string) => `Delete ${orderId}`,

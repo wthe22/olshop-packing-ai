@@ -25,8 +25,8 @@ const words = texts.reprint;
 
 // The mark of a group PDF in the list, as the Day screen: ticked **Printed**, only *Sent*, or neither.
 const markOf = ({ printed, sent }: dayData.GroupPdfView): PickItem["mark"] => {
-  if (printed) return { done: true, title: words.printed };
-  return sent ? { done: false, word: words.sent, title: words.sentAt(sent) } : { done: false, title: words.notPrinted };
+  if (printed) return { done: true, title: words.done };
+  return sent ? { done: false, word: words.sent, title: words.sentAt(sent) } : { done: false, title: words.notDone };
 };
 
 export class ReprintState {

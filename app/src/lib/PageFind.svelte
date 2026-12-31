@@ -109,7 +109,7 @@
     <button
       class="add"
       disabled={listed || finder.missed || finder.astray}
-      title={listed ? words.listed(finder.page) : undefined}
+      title={listed ? words.isListed : undefined}
       aria-label={words.addPage(finder.page)}
       onclick={add}>{words.add}</button
     >

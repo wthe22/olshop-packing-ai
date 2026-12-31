@@ -120,7 +120,7 @@
   <div class="lines place">
     {#if found}
       <span>
-        <button class="link found" title={words.openDate(found.day)} onclick={() => onOpenDate(found.day)}
+        <button class="link found" title={words.openDate} onclick={() => onOpenDate(found.day)}
           >{when(found.day, order?.batch_time)}</button
         >
       </span>
@@ -160,7 +160,7 @@
   <div class="lines tools">
     <!-- Without an order **Open**'s line stays empty, so **Delete** is never where **Open** is. -->
     {#if order}
-      <OpenPrinted at={order} input={order.input} greyed onOpen={(file, page) => onOpenOutput(order.day, file, page)} />
+      <OpenPrinted at={order} greyed onOpen={(file, page) => onOpenOutput(order.day, file, page)} />
     {:else}
       <span></span>
     {/if}

@@ -43,8 +43,8 @@ The start screen: what has been saved on the open date, for every account, and t
   pressed, so its ✕ takes the mark back, without a question, when the print was cancelled or failed.
 - **The printed tick** beside each group PDF, as large as **Open**, is the second check: the labels came out
   and the group is done. It can be ticked with or without *Sent* (a small amend whose labels were all
-  printed already is ticked at once); while ticked, *Sent* is not shown. It carries no word; its tooltip and
-  screen-reader name say *Printed* and name the file. It is the group's `is_printed`.
+  printed already is ticked at once); while ticked, *Sent* is not shown. It carries no word; its tooltip says
+  what a press does, *Mark as done*, or *Mark as not done* on a ticked one. It is the group's `is_printed`.
 - Both marks are saved at once in `day.toml`
   ([05 After the save](../workflow/05-after-save.md#16-print-sent-and-printed)), so they survive a restart.
   They are notes only: nothing is enforced or blocked. A batch written again by an **Amend** starts with
@@ -80,7 +80,7 @@ The start screen: what has been saved on the open date, for every account, and t
   | The output PDF | The row shows |
   |---|---|
   | is in the folder | **Print** and **Open** as usual |
-  | is gone, every input PDF it is made from is there | **Print** and **Open** greyed; pressing makes it again (tooltip *`<file>` is not in the folder: Open and Print make it again.*). On a past date that is read only they are off (*… turn Read only off to make it again.*) |
+  | is gone, every input PDF it is made from is there | **Print** and **Open** greyed; pressing makes it again (tooltip *This PDF is not in the folder, so it will be created again*). On a past date that is read only they are off (*… turn Read only off to make it again.*) |
   | is gone, an input PDF it is made from is gone or changed (the date still has other inputs) | *⚠ missing*, no button |
   | is gone, the date holds no input PDF (cleaned up) | *PDF deleted*, no button |
 

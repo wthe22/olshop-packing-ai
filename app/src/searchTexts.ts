@@ -71,9 +71,8 @@ export const searchTexts = {
   savedAgain: (batch: number) => `Saved again in batch ${batch}`,
   // A card's **Open**, named for its group PDF.
   open: "Open",
-  openFile: (file: string) => `Open ${file}`,
   // Its group PDF was removed (Archive's *Output PDFs only*): its label PDF is shown.
-  openInput: (file: string) => `Open ${file}: the input PDF, as the group PDF was deleted`,
+  openInput: "The output PDF was deleted, so this opens the input PDF",
   // The bar under a card's items that opens its details, and the details' heads.
   trace: "Details",
   details: {

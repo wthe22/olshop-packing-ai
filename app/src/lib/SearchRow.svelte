@@ -73,7 +73,7 @@
   </div>
   <div class="cell tools">
     {#if row.saved_again !== null}<span class="mark">{words.savedAgain(row.saved_again)}</span>{/if}
-    <OpenPrinted at={row} input={row.input} onOpen={onOpenOutput} />
+    <OpenPrinted at={row} onOpen={onOpenOutput} />
     <button
       class="icon expand"
       class:open={traced}

@@ -34,9 +34,9 @@ export const dayTexts = {
   // says so, and what is greyed says why.
   editMode: "Edit mode: read only is off",
   lockedTitle: "Read only is on: its switch is at the bottom of the page",
-  goneLocked: (file: string) => `${file} is not in the folder: turn Read only off to make it again.`,
+  goneLocked: "This PDF is not in the folder. Turn off Read only to create it again",
   // *New batch* on a date ahead of today is muted, and asks before the batch starts.
-  newBatchNotToday: (day: string) => `${day} is not today: a new batch is saved into ${day}`,
+  newBatchNotToday: "A new batch will be saved into this date, not today",
   askNotToday: (day: string, today: string): Question => ({
     title: `Are you sure? ${day} is not today.`,
     body: `Today is ${today}. This adds the new batch to a future date.`,
@@ -58,12 +58,14 @@ export const dayTexts = {
   // **Print** opens the print preview over the app; a group PDF is then marked *Sent 09:14*,
   // whose ✕ takes the mark back when the print was cancelled or failed.
   print: "Print",
-  printTitle: (file: string) => `Print ${file}`,
   sent: (time: string) => `Sent ${time}`,
-  unsend: (file: string) => `Not sent: take back the Sent mark of ${file}`,
-  // The **Printed** tick beside *Open* on each group PDF. The tick carries no word, so this is
-  // its accessible name and tooltip; it names the file, so a screen reader reads one row's tick
-  // apart from another's.
+  unsend: "Mark as not sent",
+  unsendLabel: (file: string) => `Mark as not sent: ${file}`,
+  // The **Printed** tick beside *Open* on each group PDF, and Reprint's last button: what a press does. Not
+  // *printed*: a PDF that is not ticked was most likely printed, only not properly.
+  mark: "Mark as done",
+  unmark: "Mark as not done",
+  // The tick carries no word: its name for a screen reader, which reads one row's tick apart from another's.
   printedLabel: (file: string) => `Printed ${file}`,
   openFolder: "Open folder",
   // A batch's *Summary* and *Day summary* open the Summary screen.
@@ -82,10 +84,9 @@ export const dayTexts = {
   // An output PDF not in the folder: the tooltip of its greyed **Print** and **Open**, which make it
   // again; the mark, and its tooltip, when an input PDF it is made from is gone too; and the mark on
   // a date whose PDFs were deleted.
-  notInFolder: (file: string) => `${file} is not in the folder: Open and Print make it again.`,
+  notInFolder: "This PDF is not in the folder, so it will be created again",
   missing: "⚠ missing",
-  missingTitle: (file: string) =>
-    `${file} cannot be created again because one of its input PDFs is missing.`,
+  missingTitle: "This PDF cannot be created again because one of its input PDFs is missing.",
   deleted: "PDF deleted",
   ...dayFilesTexts,
   restoreFailed: (file: string, errors: string[]) =>

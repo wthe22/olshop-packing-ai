@@ -233,13 +233,13 @@ test("the date opens that date and Open its PDF, the input PDF when the group PD
   const place = [found(), found({ opens_input: true }), found({ archived: true }), { ...found(), order: null }];
   const { pressed } = draw({ reminders_list: () => place.map((one, at) => line(`${ONE}${at}`, "", one)) });
   await screen.findByText(`${ONE}0`);
-  await fireEvent.click(screen.getAllByTitle(words.openDate("2026-10-07"))[3]);
+  await fireEvent.click(screen.getAllByTitle(words.openDate)[3]);
   const shown = screen.getAllByRole("button", { name: texts.search.open });
   const opens = shown.filter((button) => !button.disabled);
   assert.equal(shown.length, 3, "none on a line whose files do not read");
   assert.equal(opens.length, 2, "greyed on a date with no PDF");
   assert.equal(shown[2].title, texts.day.deleted, "which says why");
-  assert.equal(opens[1].title, texts.search.openInput("labels.pdf"), "named as Search names it");
+  assert.equal(opens[1].title, texts.search.openInput, "as Search says it");
   await fireEvent.click(opens[0]);
   await fireEvent.click(opens[1]);
   assert.deepEqual(pressed, [
