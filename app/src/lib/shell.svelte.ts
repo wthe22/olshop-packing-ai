@@ -51,8 +51,9 @@ export class Shell {
   exeDir = $state("");
   dataFolder = $state<string | null>(null);
   // Why the data folder could not be opened as usual: while there is one, **Open in Read-only** is
-  // offered and no date opens.
+  // offered, or **Choose another folder** when it is not there, and no date opens.
   openProblem = $state<string | null>(null);
+  folderMissing = $state(false);
   // The dates saved by an older version: while there is one, **Migrate** and **Open in Read-only** are
   // offered, nothing is written and no date opens.
   migration = $state<start.Migration | null>(null);
@@ -117,6 +118,7 @@ export class Shell {
       this.theme = info.theme;
       this.needsFolder = info.data_folder === null;
       this.openProblem = info.problem;
+      this.folderMissing = info.folder_missing;
       this.migration = info.migration ?? null;
       access.readOnly = info.read_only;
       await this.unfinished.set(info.unfinished);
@@ -266,6 +268,7 @@ export class Shell {
     this.setOverview(null);
     this.needsFolder = false;
     this.openProblem = choice.problem;
+    this.folderMissing = choice.folder_missing;
     this.migration = choice.migration ?? null;
     this.migrationLeft = false;
     access.edited = null;
@@ -285,7 +288,7 @@ export class Shell {
   };
 
   chooseFolder = async () => {
-    const picked = await this.pickFolder(texts.start.chooseFolder);
+    const picked = await this.pickFolder(texts.settings.pickFolder);
     if (!picked) return;
     this.busy = true;
     try {

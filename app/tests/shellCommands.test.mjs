@@ -55,7 +55,7 @@ test("the data folder: the start prompt, the program folder and a change", async
   await shell.chooseFolder();
   assert.equal(shell.dataFolder, "C:/Data");
   assert.equal(shell.needsFolder, false);
-  assert.deepEqual(calls.find((call) => call.command === "plugin:dialog|open").args, { options: { directory: true, multiple: false, title: texts.start.chooseFolder } });
+  assert.deepEqual(calls.find((call) => call.command === "plugin:dialog|open").args, { options: { directory: true, multiple: false, title: texts.settings.pickFolder } });
 
   // *Change folder* asks first; a refused answer leaves the folder alone.
   const chosen = calls.filter((call) => call.command === "choose_data_folder").length;
@@ -324,6 +324,37 @@ test("Open in Read-only on the question opens the dates without writing them", a
   assert.ok(calls.some((call) => call.command === "read_only"));
   assert.ok(!calls.some((call) => call.command === "migrate_data"));
   assert.ok(calls.some((call) => call.command === "panel_dates"));
+});
+
+test("a data folder that is not there: another one is chosen on its card, and its date opens", async () => {
+  let picked = null;
+  const calls = useBackend({
+    ...backend(),
+    start_info: () => ({ today: "2026-10-07", exe_dir: "", data_folder: "D:/Data", version: "0.1", problem: "D:/Data was not found.", folder_missing: true, read_only: false }),
+    "plugin:dialog|open": () => picked,
+    choose_data_folder: (args) =>
+      args.path === "E:/Data"
+        ? { data_folder: args.path, problem: "cannot create E:/Data", folder_missing: true, read_only: false }
+        : { data_folder: args.path, problem: null, folder_missing: false, read_only: false },
+  });
+  const shell = new Shell();
+  await shell.load();
+  assert.deepEqual([shell.openProblem, shell.folderMissing, shell.overview], ["D:/Data was not found.", true, null]);
+
+  // Windows' own dialog cancelled: the card stays as it is.
+  await shell.chooseFolder();
+  assert.deepEqual([shell.openProblem, shell.dataFolder], ["D:/Data was not found.", "D:/Data"]);
+
+  // One that is not there either says so on the card, which offers another again.
+  picked = "E:/Data";
+  await shell.chooseFolder();
+  assert.deepEqual([shell.openProblem, shell.folderMissing], ["cannot create E:/Data", true]);
+
+  picked = "D:/Moved";
+  await shell.chooseFolder();
+  assert.deepEqual([shell.openProblem, shell.folderMissing, shell.dataFolder], [null, false, "D:/Moved"]);
+  assert.ok(shell.overview, "the date is open");
+  assert.ok(!calls.some((call) => call.command === "read_only"));
 });
 
 test("Change folder asks about the batch being prepared, and leaves it before the other folder opens", async () => {

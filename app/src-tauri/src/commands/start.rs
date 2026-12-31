@@ -51,6 +51,8 @@ pub struct StartInfo {
     data_folder: Option<String>,
     /// Why the data folder could not be opened as usual: the window offers **Open in Read-only**.
     pub(crate) problem: Option<String>,
+    /// It is not there, so there is no data to view: **Choose another folder** is offered instead.
+    pub(crate) folder_missing: bool,
     /// The owner chose to look at the data folder without changing it.
     pub(crate) read_only: bool,
     /// The changes that did not finish: the window asks about each before anything else.
@@ -84,6 +86,8 @@ pub(crate) fn start_information(state: &AppState) -> Result<StartInfo, String> {
     state.ensure_worker();
     Ok(StartInfo {
         exe_dir: program.display().to_string(),
+        folder_missing: problem.is_some()
+            && data_folder.as_deref().is_some_and(|dir| !dir.is_dir()),
         data_folder: data_folder.map(|dir| dir.display().to_string()),
         problem,
         read_only: state.with_data(|data| Ok(data.read_only)).unwrap_or(false),
@@ -101,7 +105,7 @@ pub(crate) fn start_information(state: &AppState) -> Result<StartInfo, String> {
 pub(crate) fn open_data(state: &AppState, dir: PathBuf) -> Result<(), String> {
     let data = Data::new(dir).map_err(|error| match error {
         StoreError::NoDataFolder(dir) => format!(
-            "{} was not found. If it was moved or renamed, put it back, then start the app again.",
+            "{} was not found. If it was moved or renamed, choose it where it is now. If its drive is not connected, connect the drive and start the app again.",
             dir.display()
         ),
         error => error.to_string(),
@@ -123,6 +127,8 @@ pub struct FolderChoice {
     pub(crate) data_folder: String,
     /// The window offers **Open in Read-only**, as at start.
     pub(crate) problem: Option<String>,
+    /// It is not there and cannot be made: **Choose another folder** is offered instead, as at start.
+    pub(crate) folder_missing: bool,
     /// The folder in use was chosen again and stays read-only.
     pub(crate) read_only: bool,
     /// The changes that did not finish: the window asks about each before anything else.
@@ -154,6 +160,7 @@ pub(crate) fn use_folder(state: &AppState, dir: &Path) -> Result<FolderChoice, S
     };
     Ok(FolderChoice {
         data_folder: dir.display().to_string(),
+        folder_missing: problem.is_some() && !dir.is_dir(),
         problem,
         read_only: state.with_data(|data| Ok(data.read_only)).unwrap_or(false),
         unfinished,

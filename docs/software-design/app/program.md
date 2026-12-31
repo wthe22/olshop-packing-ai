@@ -4,7 +4,7 @@
 
 | Command | Does | Returns |
 |---|---|---|
-| `start_info()` | The data folder, opened as at [Start](#start) | The folder, why it did not open (then **Open in Read-only** is offered), whether it is open read-only, the dates of an older schema (then **Migrate** and **Open in Read-only** are offered) |
+| `start_info()` | The data folder, opened as at [Start](#start) | The folder, why it did not open (then **Open in Read-only** is offered, or **Choose another folder** when it is not there), whether it is open read-only, the dates of an older schema (then **Migrate** and **Open in Read-only** are offered) |
 | `read_only()` | **Open in Read-only**: the folder opens without its lock; every command that writes is refused | — |
 | `dates_list()` | The panel: the dates of the data folder from their summaries ([search](search.md#reading-the-dates)) | Per date its orders, whether it is damaged, its folder; whether today has a group PDF not printed |
 | `day_open(date)` | Open a date: the open-time checks ([save](../data/save.md#when-a-date-opens)) | Its batches, groups, Sent times and printed ticks, findings; or the damage message |
@@ -80,8 +80,8 @@ Packing\
 
 1. **The data folder.** Read `packing-app.toml` beside the program. Missing, or its `data_dir`
    missing: the [Start](../ui/start.md) screen asks once and writes the file.
-2. **Read-only.** When step 3 or 4 fails, the window names why and offers **Open in Read-only**
-   ([Start](../ui/start.md#a-data-folder-that-does-not-open), [D-APP-47](../decisions/app.md)). Read-only, the
+2. **Read-only.** When step 3 or 4 fails, the window names why and offers **Open in Read-only**, or **Choose
+   another folder** when the folder is not there ([Start](../ui/start.md#a-data-folder-that-does-not-open), [D-APP-47](../decisions/app.md)). Read-only, the
    steps below write nothing: no `.lock`, no rules file.
 3. **The data folder is there and can be written**: its `.lock` file opens ([data](../data/README.md#one-writer)).
    Only a choice of the data folder makes one, never the start.

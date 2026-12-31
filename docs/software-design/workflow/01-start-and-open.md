@@ -6,7 +6,8 @@
    the program's folder. Missing: the [Start](../ui/start.md) screen asks once (**Use `Packing\packing-data`** or
    **Choose a folder**) and writes the file.
 2. **Read-only.** When step 3 or 4 fails, the [Start](../ui/start.md#a-data-folder-that-does-not-open)
-   screen names why and offers **Open in Read-only** ([D-APP-47](../decisions/app.md)); choosing another data
+   screen names why and offers **Open in Read-only**, or **Choose another folder** when the folder is not there
+   ([D-APP-47](../decisions/app.md)); choosing another data
    folder does the same. Read-only, the steps below run without writing: no lock is taken, no rules file is
    written, and every date opens for viewing only ([D-APP-33](../decisions/app.md)).
 3. **Writable.** Open `{data_dir}/.lock`: a folder that cannot be written stops here. Another copy of the
@@ -26,7 +27,7 @@
    date's month, on its own thread; the other dates when needed ([search](../app/search.md#reading-the-dates)).
 
 **Stops:** `parser.toml`, `config.toml` or `app.toml` that does not parse (its name, line and column); a data folder that is
-not there or cannot be written. Each offers **Open in Read-only** (step 2).
+not there or cannot be written. Each offers what step 2 says.
 
 **Check:** is today the right date to open on?
 

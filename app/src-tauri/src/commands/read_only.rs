@@ -35,6 +35,7 @@ pub(crate) fn leave(state: &AppState) -> Result<FolderChoice, String> {
     Ok(FolderChoice {
         data_folder: dir.display().to_string(),
         problem: None,
+        folder_missing: false,
         read_only: false,
         unfinished: unfinished::pending(state)?,
         migration: migrate::pending(state)?,

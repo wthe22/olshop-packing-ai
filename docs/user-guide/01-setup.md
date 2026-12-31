@@ -55,9 +55,13 @@ A data folder used by version 0.1 (with `labels\`, `state.json`, `categories.tom
 
 ### When the data folder cannot be opened
 
-If the data folder is not where it was (moved, renamed, a drive not connected), cannot be written (a shared folder that became read-only, say), or `parser.toml` or
-`config.toml` has an error, Packing does not open it as usual: the card *The data folder cannot be opened*
-says why (for a file: its name, line and column) and offers **Open in Read-only**. Read-only shows the data as
+The card *The data folder cannot be opened* says why Packing did not open it as usual.
+
+**The folder was not found.** If you moved or renamed it, press **Choose another folder** and pick it where it is now.
+If it is on a drive that is not connected, connect the drive and start Packing again.
+
+**It cannot be written** (a shared folder that became read-only, say), **or `parser.toml` or `config.toml` has an
+error** (the card names the file, its line and column): the card offers **Open in Read-only**. Read-only shows the data as
 it is and changes nothing in the data folder. The title bar says *Read-only*, and what would change
 something is not shown: **+ New batch**, **Amend**, **Revert**, **Print**, the **Printed** tick, **Read
 labels again**, and the changes on the Accounts and Sort rules screens. A screen that needs the

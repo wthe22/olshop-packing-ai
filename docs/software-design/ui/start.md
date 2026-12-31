@@ -45,8 +45,10 @@ never made again, empty, in its old place), it cannot be written (its `.lock` fi
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-A folder that is not there: *D:\Packing\packing-data was not found. If it was moved or renamed, put it back,
-then start the app again.* When it goes while the app runs, the next change is refused: *The data folder
+A folder that is not there has no data to view, so its card has **Choose another folder** in place of **Open in
+Read-only** and its line: *D:\Packing\packing-data was not found. If it was moved or renamed, choose it where it is
+now. If its drive is not connected, connect the drive and start the app again.* The folder chosen opens as at a first
+start. When it goes while the app runs, the next change is refused: *The data folder
 D:\Packing\packing-data was not found, so nothing was changed. Put it back or connect its drive, then try again.*
 
 **Open in Read-only** opens the Day screen in read-only mode; the two other questions of the start offer it too. A screen that needs the

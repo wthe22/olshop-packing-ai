@@ -1169,7 +1169,13 @@ take for new labels.
 The bug review's three questions (2027-01-01, in chat, no picture), answered *"q1 q2 q3 yea"*:
 
 - **A data folder moved or renamed** was made again, empty, without a word. Now the start's card *The data folder cannot be
-  opened* names it. The agent's words: *was not found. If it was moved or renamed, put it back, then start the app again.* While the app runs: *…, so nothing was changed. Put it back or connect its drive, then try again.*
+  opened* names it. While the app runs, the agent's words: *…, so nothing was changed. Put it back or connect its drive, then try again.*
+  The card then offered **Open in Read-only** on a folder with no data to view. Asked whether it offers **Choose another
+  folder** in its place, the owner: *"q2 yes"* (2027-01-01). The agent's: its line, *was not found. If it was moved or renamed,
+  choose it where it is now. If its drive is not connected, connect the drive and start the app again.*, and the title of
+  Windows' own folder window, *Choose the data folder*, as Settings has it (was *Choose another folder*, at a first start too).
+  The text reviewer: *another* may read as other data when the folder was only renamed (it would say *Choose the data
+  folder*), and after connecting the drive there is no **Try again**; both passed on to the owner, neither built.
 - **An order saved in two batches of a date** counts once on the day summary, from the newer batch. None of the owner's
   31,639 orders was ever saved so.
 - **Save to PDF** on Stats and the Summary screen is grey while labels are read, in place of a dialog with no way out. The

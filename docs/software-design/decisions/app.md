@@ -157,11 +157,12 @@ owner must be able to look at data without changing it.
 
 **Decision.** When the data folder cannot be opened as usual — it is not there, it cannot be written, or `parser.toml` or
 `config.toml` does not load — the start (and a data folder chosen later) names why and offers one button,
-**Open in Read-only**; there is no *Try again*. Read-only is as D-APP-33 says. A screen that needs the rules
+**Open in Read-only**, or **Choose another folder** when it is not there; there is no *Try again*. Read-only is as D-APP-33 says. A screen that needs the rules
 names the file that does not load. A single damaged date stays as it is: viewable, nothing written to it.
 
 **Why.** The owner's words (2026-12-01): read-only mode stays for when some data cannot be read; trying
-again is very unlikely to help, so the card offers read-only alone.
+again is very unlikely to help, so the card offers read-only alone. A folder that is not there has no data to view:
+**Choose another folder** opens it where it is now (the owner's *"yes"*, 2027-01-01).
 
 **Applies to.** [Start](../ui/start.md#a-data-folder-that-does-not-open), [program › Start](../app/program.md#start),
 [01 Start](../workflow/01-start-and-open.md#1-start).

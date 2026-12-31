@@ -64,10 +64,11 @@ export interface ResumeResult {
 }
 
 // The data folder chosen, and why it could not be opened as usual (start.md, *Read-only*): then
-// the window offers **Open in Read-only**.
+// the window offers **Open in Read-only**, or **Choose another folder** when it is not there.
 export interface FolderChoice {
   data_folder: string;
   problem: string | null;
+  folder_missing: boolean;
   // The folder in use was chosen again and stays read-only.
   read_only: boolean;
   // The changes that did not finish: asked about before anything else.
@@ -82,6 +83,8 @@ export interface StartInfo {
   data_folder: string | null;
   // Why the data folder could not be opened as usual; no date opens until the owner answers.
   problem: string | null;
+  // It is not there, so there is no data to view: the window offers **Choose another folder**.
+  folder_missing: boolean;
   // The owner chose to look at the data folder without changing it.
   read_only: boolean;
   // The changes that did not finish: asked about before anything else.

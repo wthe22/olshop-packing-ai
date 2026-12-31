@@ -104,9 +104,11 @@
   <ReadOnlyPrompt
     version={shell.version}
     problem={shell.openProblem}
+    folderMissing={shell.folderMissing}
     busy={shell.busy}
     error={shell.error}
     onOpen={shell.openReadOnly}
+    onChoose={shell.chooseFolder}
   />
 {:else}
   <div class="window">

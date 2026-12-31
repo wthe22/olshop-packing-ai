@@ -93,7 +93,7 @@ fn a_first_start_opens_the_data_folder_and_writes_its_two_files() {
 }
 
 #[test]
-fn a_data_folder_that_was_renamed_is_named_and_never_made_again() {
+fn a_data_folder_that_was_renamed_is_named_never_made_again_and_can_be_chosen_in_its_new_place() {
     let _guard = testkit::pdfium_lock();
     let program = TempDir::new("app-start-renamed");
     let state = AppState::new(program.path().to_path_buf());
@@ -105,18 +105,27 @@ fn a_data_folder_that_was_renamed_is_named_and_never_made_again() {
     fs::rename(&dir, program.path().join("moved")).unwrap();
 
     let state = AppState::new(program.path().to_path_buf());
-    let problem = start_information(&state).unwrap().problem;
+    let info = start_information(&state).unwrap();
     assert_eq!(
-        problem,
+        info.problem,
         Some(format!(
-            "{} was not found. If it was moved or renamed, put it back, then start the app again.",
+            "{} was not found. If it was moved or renamed, choose it where it is now. If its drive is not connected, connect the drive and start the app again.",
             dir.display()
         ))
     );
+    assert!(info.folder_missing, "there is no data to view");
     assert!(!dir.exists(), "no empty folder takes its place");
 
+    // Put back, it opens; so does the renamed one, chosen.
     fs::rename(program.path().join("moved"), &dir).unwrap();
-    assert_eq!(start_information(&state).unwrap().problem, None);
+    let info = start_information(&state).unwrap();
+    assert_eq!((info.problem, info.folder_missing), (None, false));
+    fs::rename(&dir, program.path().join("moved")).unwrap();
+    let state = AppState::new(program.path().to_path_buf());
+    assert!(start_information(&state).unwrap().folder_missing);
+    let chosen = use_folder(&state, &program.path().join("moved")).unwrap();
+    assert_eq!((chosen.problem, chosen.folder_missing), (None, false));
+    assert!(!dir.exists());
 }
 
 #[test]
