@@ -3,7 +3,7 @@
   // this batch only, or a form is added that finds it on every read, drafted from the ID typed: an
   // Order ID form, or the form of the courier the label (or its logo) names; with no courier named,
   // *New courier* makes one with its form.
-  // A tracking ID question has **Try disabled** when a profile is off: those that fit in its place.
+  // A tracking ID question has **Try disabled profiles** when a profile is off: those that fit in its place.
   // Only the view lives here; the flow is in `fixSteps.ts` and the answers are sent by the caller.
   import { untrack } from "svelte";
   import type { NewCourier } from "./api/couriers";
@@ -43,12 +43,13 @@
     step: string;
     onSkip: () => void;
     onClose: () => void;
-    // *Try disabled*; none when every profile is on, and on the Order ID question.
+    // *Try disabled profiles*; none when every profile is on, and on the Order ID question.
     tryDisabled?: TryDisabled | null;
   } = $props();
 
   const words = texts.questions;
   const asked = $derived(question.asked);
+  const field = $derived(question.kind === "order_id" ? words.orderId : words.trackingId);
   const courier = $derived(question.kind === "tracking_id" ? question.asked.courier : null);
   const last = $derived(question.kind === "order_id" ? question.asked.last : question.asked.at.page);
 
@@ -114,7 +115,7 @@
     <QuestionPage at={asked.at} />
     <div class="answers">
       <p class="where">{words.where(asked.file, asked.at.page, last)}</p>
-      <p>{question.kind === "order_id" ? words.orderId.intro : words.trackingId.intro}</p>
+      <p>{field.intro}</p>
 
       {#if tryDisabled !== null && disabledFits !== null}
         <DisabledFits
@@ -168,7 +169,12 @@
           {#if courier}<span class="hint">{words.trackingId.courierForm(courier.name, courier.profile, courier.new_profile)}</span
             >{:else if question.kind === "order_id"}<span class="hint">{words.orderId.formSaved}</span>{/if}
           <div class="row">
-            <button class="primary" type="submit" disabled={saving || form.trim() === "" || fit === null}>{words.save}</button>
+            <button
+              class="primary"
+              type="submit"
+              disabled={saving || form.trim() === "" || fit === null}
+              title={form.trim() === "" ? words.form.typeFirst : undefined}>{words.save}</button
+            >
             <button type="button" onclick={() => (mode = "type")}>{words.back}</button>
           </div>
         </form>
@@ -180,14 +186,19 @@
           }}
         >
           <label>
-            <span>{question.kind === "order_id" ? words.orderId.field : words.trackingId.field}</span>
+            <span>{field.field}</span>
             <input class="mono" bind:value={typed} spellcheck="false" />
           </label>
           <span class="hint">{words.thisBatch}</span>
           {#if trying.none(question.key)}<span class="hint">{words.disabled.none}</span>{/if}
           {#if error}<p class="refused">{error}</p>{/if}
           <div class="row">
-            <button class="primary" type="submit" disabled={busy || typed.trim() === ""}>{words.use}</button>
+            <button
+              class="primary"
+              type="submit"
+              disabled={busy || typed.trim() === ""}
+              title={typed.trim() === "" ? field.typeFirst : undefined}>{words.use}</button
+            >
             {#if question.kind === "order_id" || courier}
               <button type="button" disabled={busy} onclick={openForm}>{courier ? words.changeForm : words.addForm}</button>
             {:else}
@@ -199,7 +210,7 @@
               <button
                 type="button"
                 disabled={busy || trying.busy || none}
-                title={none ? words.disabled.none : words.disabled.title}
+                title={none ? words.disabled.none : undefined}
                 onclick={() => trying.run(question.key, find)}>{words.disabled.button}</button
               >
             {/if}
@@ -287,6 +298,7 @@
 
   .row {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.5rem;
     margin-left: 7.25rem;
   }

@@ -112,7 +112,7 @@
   /* Each copy on its own row, the file, courier and tracking ID in columns. */
   label {
     display: grid;
-    grid-template-columns: 1.5rem 8rem 9rem minmax(0, 1fr);
+    grid-template-columns: 1.5rem 10.5rem 9rem minmax(0, 1fr);
     align-items: center;
     padding: 0.15rem 0 0.15rem 0.5rem;
     cursor: pointer;

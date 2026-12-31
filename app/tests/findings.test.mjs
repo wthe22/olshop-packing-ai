@@ -45,9 +45,9 @@ test("a kind about one file is a finding per file; problems and warnings are num
     ["P1", "3 pages with no Order ID", [2]],
     ["P2", "1 order with no tracking ID", [2]],
     ["P3", "1 order with an unknown courier", [3]],
-    ["W1", "1 order with values given by hand", [2]],
+    ["W1", "1 order with values entered by hand", [2]],
     ["W2", "1 order saved in batch 1, left out", [3]],
-    ["W3", "1 order with no area read", [4]],
+    ["W3", "1 order with no delivery area", [4]],
     ["W4", "1 order with no packing list", [4]],
   ]);
   assert.deepEqual(findings.map((finding) => finding.problem), [true, true, true, false, false, false, false]);
@@ -81,9 +81,9 @@ test("a warning kind in several files is one finding naming them all; a problem 
   assert.deepEqual(shown(findings), [
     ["P1", "2 pages with no Order ID", [2]],
     ["P2", "1 page with no Order ID", [3]],
-    ["W1", "2 orders with no ship-by date read", [1, 3]],
+    ["W1", "2 orders with no ship-by date", [1, 3]],
     ["W2", "4 orders with no packing list", [1, 2, 3]],
-    ["W3", "2 orders saved in batch 1 and 2, left out", [2, 3]],
+    ["W3", "2 orders saved in batches 1 and 2, left out", [2, 3]],
   ]);
   const table = (mark) => findings.find((finding) => finding.mark === mark).lines.map((line) => [line.order, line.file, line.detail]);
   assert.deepEqual(table("W2"), [
@@ -104,7 +104,7 @@ test("a finding's table: its orders or pages, and what more is known under the k
   const lines = (kind) => findings.find((finding) => finding.kind === kind).lines;
   assert.deepEqual(lines("no_order_id"), [{ order: "", input: 1, file: "b.pdf", pages: "p. 1–3", firstPage: 1, detail: null }]);
   assert.deepEqual(lines("courier_unknown"), [
-    { order: "580000000000000002", input: 2, file: "c.pdf", pages: "p. 2", firstPage: 2, detail: "Logo J&T Express, tracking ID fits SiCepat" },
+    { order: "580000000000000002", input: 2, file: "c.pdf", pages: "p. 2", firstPage: 2, detail: "Logo J&T Express, tracking ID matches SiCepat" },
   ]);
   assert.equal(lines("typed")[0].detail, "Courier");
   assert.equal(lines("saved_earlier")[0].detail, null, "one batch: the words say it");
@@ -172,8 +172,8 @@ test("the clues of an unknown courier, a page that is no label and no ship-by da
     const one = { report: { summary: [], files: [fileReport("f.pdf", [reportRow([1, 1], "580000000000000007", what)])] }, repeats: [], inputs: [] };
     return findingsOf(one)[0].lines[0].detail;
   };
-  assert.equal(clues({ kind: "courier_unknown" }), "No logo, tracking ID fits none");
-  assert.equal(clues({ kind: "courier_doubt", logos: ["Anteraja", "IDX"], forms: ["IDX"] }), "Logos Anteraja and IDX, tracking ID fits IDX");
+  assert.equal(clues({ kind: "courier_unknown" }), "No logo, tracking ID matches no courier");
+  assert.equal(clues({ kind: "courier_doubt", logos: ["Anteraja", "IDX"], forms: ["IDX"] }), "Logos Anteraja and IDX, tracking ID matches IDX");
   assert.equal(clues({ kind: "unknown_page", page: 2 }), "p. 2");
   assert.equal(clues({ kind: "no_ship_by" }), null);
 });

@@ -18,7 +18,7 @@
     onGo?: (() => void) | null;
   } = $props();
 
-  const title = $derived(texts.findings.markTitle(mark, problem, solved));
+  const title = $derived(texts.findings.markTitle(problem, solved));
 </script>
 
 {#if onGo}

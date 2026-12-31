@@ -1,6 +1,6 @@
 <script lang="ts">
   // A list of one-line boxes, each with ×, and + Add for another: the courier form's *Prints* and
-  // the Parse rules page's list forms. A box of a form (a regex) says *Not a regex* under it while it
+  // the Parse rules page's list forms. A box of a form (a regex) says *Not a valid regex* under it while it
   // is not one.
   import { texts } from "../texts";
   import { fits } from "./courierForm";

@@ -55,7 +55,7 @@ test("Fix asks each page with no Order ID in turn; the list waits for Read label
   });
   await press(found.close);
   await waitFor(() => assert.equal(screen.queryByText(texts.questions.orderId.title), null));
-  assert.ok(screen.getByText(found.fixed(1)), "1 fixed: read again");
+  assert.ok(screen.getByText(found.fixed(1)));
   const words = found.finding({ kind: "no_order_id", count: 2, batches: [], left: [] });
   assert.ok(screen.getByRole("button", { name: words }), "the line still counts the read");
   assert.deepEqual(marksOf("b.pdf"), ["P1"], "half of it fixed: not solved");
@@ -163,6 +163,22 @@ test("after × the pick names each copy's file by the list's number, which the b
   await screen.findByText(found.picksTitle(1));
   assert.ok(screen.getByText(texts.repeats.copy(2, 1)), "b.pdf is still file 2 on the list");
   assert.ok(screen.getByText(texts.repeats.copy(3, 1)));
+});
+
+test("the shops with no account: Save is grey and says what is missing until each row has a shop and an account", async () => {
+  const lastRead = readOf(["a.pdf"], {
+    report: { summary: [line("no_account", 1)], files: [fileReport("a.pdf", [reportRow(1, "580000000000000001", { kind: "no_account" })])] },
+    shops: { accounts: ["Toko Alfa"], shops: [{ name: "Toko Beta", orders: 1, files: [0], at: at(0, 1) }] },
+  });
+  useBackend({ question_page: () => null });
+  inWindow();
+  renderScreen({ files: [file("a.pdf")], lastRead, draftOpen: true });
+  await press(found.fix);
+  await screen.findByText(texts.shops.title(1));
+  const save = screen.getByRole("button", { name: texts.shops.save });
+  assert.deepEqual([save.disabled, save.title], [true, texts.shops.saveWaits]);
+  await fireEvent.change(screen.getByRole("combobox"), { target: { value: "listed:Toko Alfa" } });
+  assert.deepEqual([save.disabled, save.title], [false, ""]);
 });
 
 test("Fix fixes its own finding only: the pages of another file are not asked", async () => {

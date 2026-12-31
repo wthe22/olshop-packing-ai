@@ -59,10 +59,8 @@ pub(crate) fn emit(
     for page_ops in pages {
         draw_page(&mut doc, page_ops, &fonts, measure)?;
     }
-    doc.save_to_file(path).map_err(|e| PdfError::Io {
-        path: path.to_path_buf(),
-        message: e.to_string(),
-    })?;
+    doc.save_to_file(path)
+        .map_err(|error| PdfError::unwritten(path, &error))?;
     Ok(pages.len())
 }
 

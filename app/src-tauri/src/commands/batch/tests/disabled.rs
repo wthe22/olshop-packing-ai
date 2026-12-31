@@ -1,4 +1,4 @@
-//! *Try disabled*: the orders no label profile that is on names are tried with each one that is
+//! *Try disabled profiles*: the orders no label profile that is on names are tried with each one that is
 //! off; one that fits is used for this batch only, or switched on for every read.
 
 use std::fs;

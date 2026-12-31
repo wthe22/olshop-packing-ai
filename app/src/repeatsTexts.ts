@@ -29,7 +29,7 @@ export const repeatsTexts = {
   difference: (what: Difference) => `Differs: ${DIFFERS[what]}`,
   // A changed order that a batch of the date saved: its legend, and the choice that leaves it so.
   savedIn: (batch: number) => `Saved in batch ${batch}`,
-  keep: (batch: number) => `Keep batch ${batch}'s`,
+  keep: (batch: number) => `Keep batch ${batch}'s copy`,
   copy: (file: number, page: number) => `File ${file} p. ${page}`,
   leaveOut: "Leave out, save it later",
   // The copies left out, on New batch, the Plan screen and a Day card's foot, where the pages in no

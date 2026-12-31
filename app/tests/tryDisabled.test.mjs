@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// *Try disabled* on a Fix's questions (new-batch.md › Try disabled): shown only while a label profile
-// is off, on the logo, courier and tracking-ID questions, never the Order ID one. None fitting says so
+// *Try disabled profiles* on a Fix's questions (new-batch.md › Try disabled profiles): shown only while a label
+// profile is off, on the logo, courier and tracking-ID questions, never the Order ID one. None fitting says so
 // under the answers and greys the button; those that fit take the answers' place, each with **Use** (this batch only) and
 // **Enable**, and **Back** returns to the answers. Use and Enable answer the question.
 //
@@ -65,7 +65,7 @@ test("with every profile on, no question offers to try; the Order ID question ne
 
   draw(asking({ tracking_ids: [trackingQuestion] }), "no_tracking_id");
   await screen.findByText(texts.questions.trackingId.title("580000000000000003"));
-  assert.equal(screen.getByRole("button", { name: words.button }).title, words.title);
+  assert.equal(screen.getByRole("button", { name: words.button }).title, "", "its word says it");
   cleanup();
 });
 
@@ -93,7 +93,7 @@ test("a courier question tries the profiles that are off: none, then one that fi
   await screen.findByText(texts.questions.courier.title(2));
   await press(words.button);
   await screen.findByText(words.fits(2, 2));
-  assert.equal(words.fits(2, 2), "fits these 2 orders.");
+  assert.equal(words.fits(2, 2), "matches these 2 orders.");
   assert.ok(screen.getByText(texts.parseRules.profileTitle("SPX", "Unsure")));
   assert.equal(screen.queryByRole("button", { name: "SPX" }), null, "in the answers' place");
   assert.ok(screen.getByText(words.hint));

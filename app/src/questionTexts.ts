@@ -18,9 +18,11 @@ export const questionTexts = {
     `${file} · ${page === last ? `page ${page}` : `pages ${page}–${last}`}`,
   page: "The label page",
   orderId: {
-    title: "Which order is this page?",
+    title: "What is the Order ID of this page?",
     intro: "No Order ID was read on this page.",
     field: "Order ID",
+    // The tooltip of **Use** while the box is empty.
+    typeFirst: "Type the Order ID first",
     // Where Save writes the form.
     formSaved: "Save writes it into Parse rules: Order ID.",
   },
@@ -28,6 +30,7 @@ export const questionTexts = {
     title: (orderId: string) => `What is the tracking ID of order ${orderId}?`,
     intro: "No tracking ID was read on this label.",
     field: "Tracking ID",
+    typeFirst: "Type the tracking ID first",
     // The form is a label profile's: the line names the one Save writes it into, the courier and its
     // profile kept on one line by no-break spaces.
     courierForm: (courier: string, profile: string, made: boolean) => {
@@ -39,14 +42,14 @@ export const questionTexts = {
   },
   courier: {
     title: (orders: number) =>
-      orders === 1 ? "Which courier is this order?" : `Which courier are these ${count(orders, "order", "orders")}?`,
+      orders === 1 ? "Which courier delivers this order?" : `Which courier delivers these ${count(orders, "order", "orders")}?`,
     // Two logos that disagree are both named, so a logo answered wrongly shows.
     clues: (logos: string[], forms: string[]) => {
-      const fits = forms.length > 0 ? `the tracking ID fits ${either(forms)}` : "the tracking ID fits no courier";
-      if (logos.length > 1) return `The logos say ${both(logos)}, ${fits}.`;
-      if (logos.length === 1) return `The logo says ${logos[0]}, ${fits}.`;
-      if (forms.length > 0) return `The tracking ID fits ${either(forms)}, and no logo says which.`;
-      return "No clue on the label names a courier.";
+      const matches = `the tracking ID matches ${forms.length > 0 ? either(forms) : "no courier"}`;
+      if (logos.length > 1) return `The logos say ${both(logos)}, ${matches}.`;
+      if (logos.length === 1) return `The logo says ${logos[0]}, ${matches}.`;
+      if (forms.length > 0) return `The tracking ID matches ${either(forms)}, and no logo says which.`;
+      return "Nothing on the label shows the courier.";
     },
     orders: (n: number) => count(n, "order", "orders"),
   },
@@ -56,12 +59,14 @@ export const questionTexts = {
   // The form editor.
   form: {
     field: "Pattern",
-    hint: "A regex the whole ID fits, saved in the parse rules for every read.",
+    hint: "A regex that matches the whole ID, saved in Parse rules for every batch.",
+    // The tooltip of **Save** while the box is empty.
+    typeFirst: "Type a pattern first",
     // Under the Read after box.
     readAfter: "The words printed just before the ID. Leave it empty to find the ID anywhere.",
-    fits: (token: string) => `Fits ${token}`,
-    fitsNot: (token: string) => `Does not fit ${token}`,
-    notRegex: "Not a regex",
+    fits: (token: string) => `Matches ${token}`,
+    fitsNot: (token: string) => `Does not match ${token}`,
+    notRegex: "Not a valid regex",
   },
   use: "Use",
   addForm: "Add pattern",
@@ -71,20 +76,19 @@ export const questionTexts = {
   back: "Back",
   newCourier: "New courier",
   skip: "Skip",
-  // *Try disabled*: the label profiles that are off, tried on the label.
+  // *Try disabled profiles*: the label profiles that are off, tried on the label.
   disabled: {
-    button: "Try disabled",
-    title: "Match this label with the disabled label profiles",
-    none: "No disabled profile fits this label.",
-    // After the profile's name: "fits this label.", "fits 3 of 4 orders."
+    button: "Try disabled profiles",
+    none: "No disabled profile matches this label.",
+    // After the profile's name: "matches this label.", "matches 3 of 4 orders."
     fits: (orders: number, asked: number) =>
       asked === 1
-        ? "fits this label."
+        ? "matches this label."
         : orders === asked
-          ? `fits these ${count(asked, "order", "orders")}.`
-          : `fits ${orders} of ${count(asked, "order", "orders")}.`,
+          ? `matches these ${count(asked, "order", "orders")}.`
+          : `matches ${orders} of ${count(asked, "order", "orders")}.`,
     reads: (trackingId: string) => `It reads the tracking ID ${trackingId}.`,
     enable: "Enable",
-    hint: "Use: for this batch only. Enable: this batch and every read from now on.",
+    hint: "Use: for this batch only. Enable: for this batch and every later one.",
   },
 };

@@ -2,6 +2,7 @@ use std::fmt;
 use std::path::{Path, PathBuf};
 
 use jiff::civil::Date;
+use packing_engine::text::windows_sentence;
 use packing_engine::workflows::WorkflowsError;
 
 use crate::archive::NotArchivable;
@@ -21,8 +22,8 @@ pub enum StoreError {
     /// date until it is back.
     FilesChanged,
     /// Another copy of the app kept writing to the data folder longer than a write waits; the
-    /// text says which copy.
-    LockHeld { holder: String },
+    /// text says which copy, where that could be read.
+    LockHeld { holder: Option<String> },
     /// Another copy of the app committed to the date after it was read: nothing was written.
     DateChanged { path: PathBuf },
     /// The copy of an input does not hash to what was read: the input is not stored.
@@ -66,18 +67,27 @@ impl fmt::Display for StoreError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             StoreError::Io { path, error } => {
-                write!(f, "Cannot use {}: {}.", path.display(), sentence(error))
+                write!(
+                    f,
+                    "Cannot use {}: {}.",
+                    path.display(),
+                    windows_sentence(error)
+                )
             }
             StoreError::Damaged(damage) => write!(f, "The date's files are damaged: {damage}"),
             StoreError::Rejected(reason) => write!(f, "Nothing was saved: {reason}."),
             StoreError::FilesChanged => f.write_str(
                 "Nothing was saved: a file of this date is missing. Put it back, then try again.",
             ),
-            StoreError::LockHeld { holder } => write!(
-                f,
-                "Another copy of the app ({holder}) is still saving to the data folder, so nothing \
-                 was changed. Try again in a moment."
-            ),
+            StoreError::LockHeld { holder } => {
+                let named =
+                    (holder.as_ref()).map_or_else(String::new, |holder| format!(" ({holder})"));
+                write!(
+                    f,
+                    "Another copy of the app{named} is still saving to the data folder, so nothing \
+                     was changed. Try again in a moment."
+                )
+            }
             StoreError::DateChanged { path } => write!(
                 f,
                 "Another copy of the app changed {} at the same time. Nothing was saved: try again.",
@@ -113,19 +123,6 @@ impl fmt::Display for StoreError {
 }
 
 impl std::error::Error for StoreError {}
-
-/// Windows' sentence of an I/O error without its " (os error 5)" and its last full stop, so it ends
-/// a sentence of ours: "Access is denied".
-fn sentence(error: &std::io::Error) -> String {
-    let text = error.to_string();
-    let code = error
-        .raw_os_error()
-        .map(|code| format!(" (os error {code})"));
-    let text = code
-        .and_then(|code| text.strip_suffix(code.as_str()))
-        .unwrap_or(&text);
-    text.strip_suffix('.').unwrap_or(text).to_string()
-}
 
 #[cfg(test)]
 mod tests {

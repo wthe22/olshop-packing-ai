@@ -62,16 +62,13 @@ impl DataLock {
     }
 }
 
-/// What `.lock-holder` says, as the message shows it, or a plain name while it is being written.
-fn holder(data_dir: &Path) -> String {
+/// What `.lock-holder` says, as the message shows it; none while it is being written.
+fn holder(data_dir: &Path) -> Option<String> {
     fs::read_to_string(data_dir.join(LOCK_HOLDER))
         .map(|text| text.trim().to_string())
         .ok()
         .filter(|text| !text.is_empty())
-        .map_or_else(
-            || "another copy of the app".to_string(),
-            |text| shown(&text),
-        )
+        .map(|text| shown(&text))
 }
 
 /// `PC-2, process 4242, since 2026-10-07T10:42:13+07:00` as `PC-2, since 10:42`; a holder of
@@ -102,6 +99,8 @@ fn holder_text() -> String {
 
 #[cfg(test)]
 mod tests {
+    use testkit::TempDir;
+
     use super::*;
 
     #[test]
@@ -121,12 +120,25 @@ mod tests {
             assert_eq!(shown(written), wanted, "{written}");
         }
         let held = StoreError::LockHeld {
-            holder: shown(cases[0].0),
+            holder: Some(shown(cases[0].0)),
         };
         assert_eq!(
             held.to_string(),
             "Another copy of the app (PC-2, since 10:42) is still saving to the data folder, so \
              nothing was changed. Try again in a moment."
+        );
+    }
+
+    #[test]
+    fn a_holder_that_cannot_be_read_is_not_named() {
+        let dir = TempDir::new("lock-holder");
+        assert_eq!(holder(dir.path()), None, "no file yet");
+        fs::write(dir.path().join(LOCK_HOLDER), "\n").unwrap();
+        assert_eq!(holder(dir.path()), None, "being written");
+        assert_eq!(
+            StoreError::LockHeld { holder: None }.to_string(),
+            "Another copy of the app is still saving to the data folder, so nothing was changed. Try \
+             again in a moment."
         );
     }
 }

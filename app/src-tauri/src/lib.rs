@@ -365,7 +365,7 @@ impl AppState {
         keep
     }
 
-    /// Run `f` with the open draft, or return the "no batch is open" message.
+    /// Run `f` with the open draft, or say that no batch is being prepared.
     pub(crate) fn with_draft<R>(
         &self,
         f: impl FnOnce(&mut OpenDraft) -> Result<R, String>,
@@ -373,7 +373,7 @@ impl AppState {
         let mut guard = self.draft.lock().unwrap();
         let open = guard
             .as_mut()
-            .ok_or_else(|| "No batch is open.".to_string())?;
+            .ok_or_else(|| "No batch is being prepared.".to_string())?;
         f(open)
     }
 

@@ -1,7 +1,7 @@
 <script lang="ts">
   // The courier question: orders whose clues name no courier, what the clues say, the first
   // order's label page, and a button for each courier. The courier picked is for these orders in
-  // this batch only; *New courier* writes one into the parse rules and picks it; **Try disabled**, when
+  // this batch only; *New courier* writes one into the parse rules and picks it; **Try disabled profiles**, when
   // a profile is off, shows those that fit in the buttons' place. Only the view lives here; the
   // answers are sent by the caller.
   import type { NewCourier } from "./api/couriers";
@@ -39,7 +39,7 @@
     step: string;
     onSkip: () => void;
     onClose: () => void;
-    // *Try disabled*; none when every profile is on.
+    // *Try disabled profiles*; none when every profile is on.
     tryDisabled?: TryDisabled | null;
   } = $props();
 
@@ -104,7 +104,7 @@
             {@const none = trying.none(question.key)}
             <button
               disabled={busy || trying.busy || none}
-              title={none ? words.disabled.none : words.disabled.title}
+              title={none ? words.disabled.none : undefined}
               onclick={() => trying.run(question.key, find)}>{words.disabled.button}</button
             >
           {/if}

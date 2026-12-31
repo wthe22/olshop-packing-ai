@@ -326,7 +326,7 @@ this migration feature is necessary"; asked whether to keep the old file, "Keep 
 ## D-APP-65 — A label the profiles that are on cannot name is tried with those that are off
 
 **Decision.** While a label profile is off, the logo prompt, the courier question and the tracking-ID
-question of a read offer **Try disabled**: each profile that is off is tried alone, as if it were on, on the
+question of a read offer **Try disabled profiles**: each profile that is off is tried alone, as if it were on, on the
 labels the question asks about. None fitting is said and the question stays. Those that fit are shown in
 the answers' place with **Use**, **Enable** and **Back**. **Use** gives those orders the courier and the
 tracking ID it reads for this batch only, as a value typed is, and on the logo prompt passes the image over
@@ -342,7 +342,7 @@ is found, confirm use, or cancel (go back to the first dialog, which will allow 
 to enable that label profile". The owner's *cancel* is **Back**, as every other question's way back is
 named; *Use* is for this batch only, as every answer of the read questions is. Both were the agent's picks.
 
-**Applies to.** [New batch](../ui/new-batch.md#try-disabled), [courier](../labels/courier.md).
+**Applies to.** [New batch](../ui/new-batch.md#try-disabled-profiles), [courier](../labels/courier.md).
 
 ## D-APP-70 — A logo's picture is stored and shown
 

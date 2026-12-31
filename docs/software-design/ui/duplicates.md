@@ -45,7 +45,7 @@ the two cards under the list:
 │  │ W2  1 order saved in batch 1, left out ▸      2 10-07_14…_1.pdf                  │  │
 │  └──────────────────────────────────────────────────────────────────────────────────┘  │
 │  Saved on the 7 dates before: not checked [Check]                                      │
-│  Selected: 2 files · 260 pages   [ ] Check the 7 dates before                          │
+│  2 files · 260 pages             [ ] Check the 7 dates before                          │
 │                                           [Ignore and continue]  [Read labels]         │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -59,14 +59,14 @@ the two cards under the list:
 - **Copies that differ** (the tracking ID, the item lines, the pages) are a problem, *2 orders whose copies
   differ*. Its **Fix** lists each order with each copy's file and page, courier and tracking ID. Nothing is
   picked for the owner: the owner checks the order in the seller centre and picks the copy to save, or
-  **Leave out, save it later**. A pick is kept at once; **Close** ends the fix, and the row says *2 fixed:
-  read again* until **Read labels**. At most one copy is saved ([D-APP-23](../decisions/app-features.md)).
+  **Leave out, save it later**. A pick is kept at once; **Close** ends the fix, and the row says *2 fixed*
+  until **Read labels**. At most one copy is saved ([D-APP-23](../decisions/app-features.md)).
   A pick that would leave out every order of the batch is refused, its message in the question. Ignored,
   the first copy is kept.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ Which copies of these 2 orders are saved?                                              │
+│ Which copies of these 2 orders should be saved?                                        │
 │ Order data differ. Check them and choose which one to save to prevent duplicate        │
 │ orders.                                                                                │
 │ 580000000000000042   Differs: the tracking ID                                          │
@@ -74,14 +74,14 @@ the two cards under the list:
 │   ( ) File 2 p. 3     SPX           SPXID000000000042                                  │
 │   ( ) Leave out, save it later                                                         │
 │ 580000000000000043   Saved in batch 1   Differs: the courier                           │
-│   ( ) Keep batch 1's  J&T Express   JY0000001235                                       │
-│   ( ) File 2 p. 9     SPX           SPXID000000000043                                  │
+│   ( ) Keep batch 1's copy  J&T Express   JY0000001235                                  │
+│   ( ) File 2 p. 9          SPX           SPXID000000000043                             │
 │                                                                               [Close]  │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 - **An order saved earlier today** ([below](#an-order-saved-earlier-today)) is a warning, or a problem with
-  **Keep batch 1's** among its copies.
+  **Keep batch 1's copy** among its copies.
 - **Check** looks at the 7 dates before ([below](#check-the-dates-before)).
 - **An order left out** is not saved. Once it is checked, the file that holds its right copy is read as a
   later batch: the other orders of that file are already saved, so only that order goes in. Until then the
@@ -99,7 +99,7 @@ An order that a live batch of the date saved (of any account; an amend leaves ou
   saved in batch 1, left out ▸*, and opens a table of each with its file and pages.
   **Save batch** of nothing else is refused: *No order is left to save.*
 - **A copy prints otherwise** (as after a change of shipping): the order is among *orders whose copies
-  differ*, its **Fix** marking it *Saved in batch 1* and what differs. **Keep batch 1's**, with that batch's courier and tracking ID, leaves
+  differ*, its **Fix** marking it *Saved in batch 1* and what differs. **Keep batch 1's copy**, with that batch's courier and tracking ID, leaves
   every copy out; a copy picked is saved in this batch too, and the date then holds the order twice, once
   per batch, as its print history ([D-UI-37](../decisions/ui-screens.md)). Nothing is picked for the owner.
 

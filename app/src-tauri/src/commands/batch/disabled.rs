@@ -1,4 +1,4 @@
-//! *Try disabled* on the read's questions (new-batch.md): the label profiles that are off, each
+//! *Try disabled profiles* on the read's questions (new-batch.md): the label profiles that are off, each
 //! tried alone on the label pages of the orders a question asks about, as if it were on. A profile
 //! that fits is used for those orders in this batch only, or switched on in `parser.toml`, after
 //! which the draft is read again.
@@ -99,7 +99,7 @@ fn fits_of(
     found
 }
 
-/// *Try disabled*: the profiles that are off which fit the asked orders.
+/// *Try disabled profiles*: the profiles that are off which fit the asked orders.
 pub(super) fn try_disabled(
     state: &AppState,
     asked: &Asked,
@@ -139,7 +139,7 @@ pub(super) fn use_disabled(
         let found = fits_of(&open.draft, &workflows, &copies);
         let Some((_, list)) = found.into_iter().find(|(known, _)| *known == key) else {
             return Err(format!(
-                "The label profile \"{name}\" fits none of these orders."
+                "The label profile \"{name}\" matches none of these orders."
             ));
         };
         give(open, list);

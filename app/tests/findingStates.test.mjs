@@ -180,7 +180,7 @@ test("orders whose copies differ: only those that still differ count; a file of 
   assert.deepEqual(lines(files, ["c"], { read: { tracking }, latest: { tracking } })[0], "P1 1 order whose copies differ (files 3 struck)");
   assert.deepEqual(lines(files, ["d"], { read: { tracking }, latest: { tracking } })[0], "P1 2 orders whose copies differ");
   const picked = { read: { tracking }, latest: { tracking, picked: [id(1)] } };
-  assert.deepEqual(lines(files, ["c"], picked)[0], "P1 1 order whose copies differ · 1 fixed: read again (fixed)");
+  assert.deepEqual(lines(files, ["c"], picked)[0], "P1 1 order whose copies differ · 1 fixed (fixed)");
   assert.deepEqual(lines(files, ["b", "c"], { read: { tracking }, latest: { tracking } })[0], "P1 2 orders whose copies differ (taken_off)");
 });
 

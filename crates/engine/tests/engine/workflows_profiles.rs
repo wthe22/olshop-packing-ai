@@ -457,10 +457,7 @@ fn a_refused_profile_says_why_and_writes_nothing() {
                 tracking_ids: vec![rule("", r"00\d{10")],
                 ..base()
             },
-            ProfileError::BadForm(
-                r"00\d{10".into(),
-                "is not a regex: unclosed counted repetition".into(),
-            ),
+            ProfileError::BadForm(r"00\d{10".into(), "is not a valid regex".into()),
         ),
         (
             ProfileEdit {

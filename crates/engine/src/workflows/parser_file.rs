@@ -5,6 +5,8 @@
 //! empty keyword or caption, a date format that gives no whole date, a profile named twice, a
 //! header image or a keyword given to two couriers.
 
+use std::fmt;
+
 use regex::Regex;
 use serde::Deserialize;
 use toml::Spanned;
@@ -151,17 +153,32 @@ pub(super) fn read(file: &File) -> Result<Parser, WorkflowsError> {
     })
 }
 
-/// Why `source` cannot be an ID pattern, in plain words to follow the pattern; `None` when it can.
+/// Why a text cannot be an ID pattern; shown in plain words that follow the pattern.
+pub(super) enum FormFault {
+    /// No regex, with the regex crate's reason: for a file edited by hand, where it helps to find
+    /// the place.
+    NotRegex(String),
+    MatchesEmpty,
+}
+
+impl fmt::Display for FormFault {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            FormFault::NotRegex(_) => "is not a valid regex",
+            FormFault::MatchesEmpty => "also matches empty text, so it would match every word",
+        })
+    }
+}
+
+/// Why `source` cannot be an ID pattern; `None` when it can.
 /// It is compiled as written first: wrapped to be matched whole, a stray `)` would make another
 /// regex of it (`a)|(b` would fit any word starting with `a`). A pattern an empty text fits would
 /// fit every word.
-pub(super) fn form_fault(source: &str) -> Option<String> {
+pub(super) fn form_fault(source: &str) -> Option<FormFault> {
     let full = Regex::new(source).and_then(|_| Regex::new(&format!("^(?:{source})$")));
     match full {
-        Err(error) => Some(format!("is not a regex: {}", plain_error(&error))),
-        Ok(full) if full.is_match("") => {
-            Some("fits an empty text, so it would fit every word".to_string())
-        }
+        Err(error) => Some(FormFault::NotRegex(plain_error(&error))),
+        Ok(full) if full.is_match("") => Some(FormFault::MatchesEmpty),
         Ok(_) => None,
     }
 }
@@ -345,7 +362,14 @@ impl File<'_> {
         };
         let source = rule.pattern.get_ref();
         if let Some(fault) = form_fault(source) {
-            return Err(self.error(&rule.pattern.span(), format!("pattern {source:?} {fault}")));
+            let why = match &fault {
+                FormFault::NotRegex(why) => format!(": {why}"),
+                FormFault::MatchesEmpty => String::new(),
+            };
+            return Err(self.error(
+                &rule.pattern.span(),
+                format!("pattern {source:?} {fault}{why}"),
+            ));
         }
         Ok(IdRule {
             caption,

@@ -12,7 +12,7 @@ batch can still be saved ([D-APP-59](../decisions/app.md), [D-UI-49](../decision
 | Not added | A dropped file that is no PDF | Under the list: *Not a PDF, not added: `<names>`* |
 | Block | A file that does not start as a PDF | **Not a PDF** · Remove this file. |
 | Block | A file locked by a password | **Password protected** · Open it in a PDF reader, save a copy without the password, and add that copy. |
-| Block | A file that does not open | **Damaged PDF** · It may be damaged or still downloading. Download it again. |
+| Block | A file that does not open | **Damaged PDF** · The download may not have finished. Download it again. |
 | Block | The same bytes as a file above it | **Same file as file `<n>`** · Remove one of them. |
 | Block | An input of a live batch of this date | **Used in batch `<b>`** · This file was already saved in batch `<b>`. Remove it to continue. |
 | Block | Any of the above, under the list | *`<n>` files cannot be read. Remove them to read the labels.*; **Read labels**' tooltip *Remove the files marked in red first* |
@@ -20,36 +20,36 @@ batch can still be saved ([D-APP-59](../decisions/app.md), [D-UI-49](../decision
 | Stop | `parser.toml` still holds `instant_tags` or lacks `[order_id] captioned`, `[ship_by] captions` or `[packing_list] text` | A card: **parser.toml needs new lines**, the line to take out, a short reason, the lines to add in a block, *Save the file, then read again.* ([D-APP-60](../decisions/app.md)) |
 | Problem | A logo no rule knows | *`<n>` orders with an unknown logo* **Fix** ([the logo prompt](new-batch.md#the-logo-prompt)) |
 | Problem | A label page with no Order ID | *`<n>` pages with no Order ID* **Fix** ([the read questions](new-batch.md#the-read-questions)) |
-| Problem | No clue names the courier, or two do | *`<n>` orders with an unknown courier* **Fix**; its table's *Clues*: *Logo J&T Express, tracking ID fits SiCepat*, *No logo, tracking ID fits none* |
+| Problem | No clue names the courier, or two do | *`<n>` orders with an unknown courier* **Fix**; its table's *Clues*: *Logo J&T Express, tracking ID matches SiCepat*, *No logo, tracking ID matches no courier* |
 | Problem | No tracking ID read | *`<n>` orders with no tracking ID* **Fix** |
 | Problem | A sender no account lists | *`<n>` orders from a shop with no account* **Fix** ([the shop prompt](new-batch.md#the-shop-prompt)) |
 | Problem | Copies of one order that differ | *`<n>` orders whose copies differ* **Fix** ([the pick](new-batch.md#the-pick)) |
-| Problem | A fix given, not yet read | Beside its row: *`<n>` fixed: read again* |
+| Problem | A fix given, not yet read | Beside its row: *`<n>` fixed* |
 | Warning | Pages left out | *`<n>` pages left out*; its table's *Why*: *Not a label*, *Another order's page* |
 | Warning | Packing list pages | *`<n>` packing list pages left out* |
-| Warning | Values typed or picked | *`<n>` orders with values given by hand*; its table's *Given*: *Order ID*, *Tracking ID*, *Courier* |
+| Warning | Values typed or picked | *`<n>` orders with values entered by hand*; its table's *Entered*: *Order ID*, *Tracking ID*, *Courier* |
 | Warning | A label without a packing slip | *`<n>` orders with no packing list* |
 | Warning | The slip on the page after the label | *`<n>` labels with the packing list on the next page* |
-| Warning | A page kept with an order that is no label | *`<n>` orders with a page that is no label*; its table's *Not a label*: *p. `<p>`*; under the table: *Add the shop's packing-list heading in Parse rules, Packing list.* |
-| Warning | No area read | *`<n>` orders with no area read* |
-| Warning | No ship-by date read | *`<n>` orders with no ship-by date read*; under the table: *Add the words printed before the date, and its format, in Parse rules, Ship by.* |
-| Warning | `Qty Total` differs from the lines | *`<n>` orders whose packing list total differs*; its table's *Total*: *`<a>`, its lines add up to `<b>`* |
+| Warning | A page kept with an order that is not a label | *`<n>` orders with a page that is not a label*; its table's *Not a label*: *p. `<p>`*; under the table: *Add the shop's packing-list heading in Parse rules, Packing list.* |
+| Warning | No area read | *`<n>` orders with no delivery area* |
+| Warning | No ship-by date read | *`<n>` orders with no ship-by date*; under the table: *Add the words printed before the date, and its format, in Parse rules, Ship by.* |
+| Warning | `Qty Total` differs from the lines | *`<n>` orders whose packing list total does not add up*; its table's *Total*: *`<a>`, but the items add up to `<b>`* |
 | Warning | Repeated copies | *`<n>` orders repeated: the copies in file `<f>` left out*, one line per set of files, opening the copies' table |
-| Warning | Orders already saved on this date, the same label | *`<n>` orders saved in batch `<b>`, left out* |
-| Warning | Two files with the same orders | *All `<n>` orders repeated: the copies in file `<f>` left out* |
+| Warning | Orders already saved on this date, the same label | *`<n>` orders saved in batch `<b>`, left out* (*in batches 1 and 2*) |
+| Warning | Two files with the same orders | *All `<n>` orders repeated: the copies in file `<f>` left out* (no *All* with one order) |
 | Refused | **Save batch** of a batch with no order left | **No order is left to save.** |
 | Warning | **Check** found the batch's orders on the 7 dates before | **`<n>` orders also saved on the 7 dates before ▸**, an order counted once, closed at first, then *⚠ `<s>` with the same label on every date · `<d>` differ on some date* (*1 differs*) (after *each on Fri 11 to Thu 17 Dec* when every order has the same dates), then on New batch and Sort the files that hold them; it opens a table, one row an order: *Order* (⚠ on a true repeat), *File*, *Pages*, *Saved on* (*Sat 12, Tue 15, Wed 16 Dec*, *Fri 11 to Thu 17 Dec*; gone when the line says the dates), *Label* (*Same* / *Tracking ID differs on Thu 17 Dec* / *Courier differs* / …) |
 | Refused | The open batch changed while **Check** ran | **The batch changed while it was checked. Check again.** |
 | Refused | A shop name another account lists, or an account name taken | Under the field: **`<name>` is already a shop of `<account>`.** / **There is already an account `<name>`.** |
-| Refused | A value typed that is empty or holds other than letters, digits and `-` | Under the box, and nothing is used |
-| Refused | **Save** of a form with Read after that reads no ID on the label asked about | Under the form, in place of *Fits*: *"`<words>`" is not printed on this label.* or *No ID that fits this pattern comes right after "`<words>`" on this label.*; nothing is written, and it goes when either box is changed |
+| Refused | A value typed that is empty or holds other than letters, digits and `-` | Under the box, and nothing is used: *An Order ID can only have letters, digits and -.* |
+| Refused | **Save** of a form with Read after that reads no ID on the label asked about | Under the form, in place of *Matches*: *"`<words>`" is not printed on this label.* or *No ID that matches this pattern comes right after "`<words>`" on this label.*; nothing is written, and it goes when either box is changed |
 
 ## Saving and reverting
 
 | Kind | When | Message |
 |---|---|---|
 | Stop | A file to replace or delete is open in another program | **`<file>` is open in another program.** Close it and try again. Nothing was changed. |
-| Stop | Disk full or folder not writable | **Cannot use `<file>`:** `<reason>`, Windows' sentence without its error number (*Cannot use D:\…\day.toml: Access is denied.*) |
+| Stop | Disk full or folder not writable | **Cannot use `<file>`:** `<reason>`, Windows' sentence without its error number (*Cannot use D:\…\day.toml: Access is denied.*); a new PDF, *Cannot write D:\…\1-A Sepatu.pdf: Access is denied.* |
 | Stop | The verifier found something | The dialog of [Sort › Saving](sort.md#saving): **Save anyway** or **Cancel**. An output written again has no *anyway*: **`<file>` is not in the data folder and could not be created again: the new file did not pass the check.** `<findings>` |
 | Stop | The pages copied for a [reprint](reprint.md) are not the group PDF's | **The pages to print did not match `<file>`.** Nothing was printed. |
 | Note | Saved, but a file could not be moved into place | **Saved, but `<file>` is open in another program.** Close it, then complete the operation. The [card](start.md#a-change-that-did-not-finish) opens at once. |

@@ -347,7 +347,7 @@ goes on. An order of the batch that a live batch of the date saved:
 
 - **printing the same** (tracking ID, courier, page count) is left out as before, and named under the list
   with its batch: *1 order already saved today, the same label: left out*, then `580… · batch 1`.
-- **printing otherwise** joins **Changed orders** as *Saved in batch 1*: **Keep batch 1's** leaves it out, a
+- **printing otherwise** joins **Changed orders** as *Saved in batch 1*: **Keep batch 1's copy** leaves it out, a
   copy picked saves it in this batch too. Nothing is picked for the owner.
 
 **Check**, under the list, looks for the batch's orders on the 7 dates before and lists each with its date,
@@ -594,7 +594,7 @@ list stand two cards, a row a kind with its count, each opening the table of its
 - **Problems**, each with **Fix**: an unknown logo, a page with no Order ID, an unknown courier, no tracking
   ID, a shop with no account, copies that differ. **Fix** asks that row's questions one at a time, with the
   page beside them, **Skip** and **Close**; an answer goes into the batch at once, but the list stays as read
-  until **Read labels**, the row saying *13 fixed: read again*.
+  until **Read labels**, the row saying *13 fixed*.
 - **Warnings**, with nothing to fix: pages left out, packing lists, no area, values given by hand, no
   packing list, a split label, a slip total that differs, repeats left out, orders saved in an earlier batch,
   files holding the same orders. A read with warnings only waits for **Continue** too *(since
@@ -641,7 +641,7 @@ not useful for customizing rules. basically its useless and ugly for daily use";
 
 **Decision.** The label page beside the logo question (New batch and Check data) has a box drawn round the
 logo being asked about, so the owner sees which of the page's header images it is. When a page's logos
-name two couriers, the courier question says both (*The logos say Anteraja and IDX, the tracking ID fits
+name two couriers, the courier question says both (*The logos say Anteraja and IDX, the tracking ID matches
 IDX.*) in place of *no logo says which*, both couriers' buttons in bold, and the problems table says
 *Logos Anteraja and IDX*. Neither stores anything.
 

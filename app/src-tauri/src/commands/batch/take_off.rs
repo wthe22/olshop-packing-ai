@@ -16,7 +16,9 @@ pub(super) fn take_off(state: &AppState, path: &Path) -> Result<ReadResult, Stri
     state.with_draft(|open: &mut OpenDraft| {
         let file = (open.draft.files.iter())
             .position(|file| file.path == path)
-            .ok_or_else(|| "The file is not in the batch read.".to_string())?;
+            .ok_or_else(|| {
+                "The file was removed from the list only. It was not in the batch.".to_string()
+            })?;
         open.draft
             .take_off(file, &workflows)
             .map_err(|error| error.to_string())?;

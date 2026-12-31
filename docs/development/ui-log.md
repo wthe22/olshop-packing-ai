@@ -28,7 +28,7 @@ a review. **Why a look was needed:**
 | [Changelog](#changelog) | 0.12 | 2 | words, looks | Look 1, 2026-12-25: too verbose; headlines alone, in alpha.8; look 2, 2026-12-28: each page over its changes, the owner's layout, in beta.1; waits for the owner's look |
 | [A past date, read only](#a-past-date-read-only) | 0.12 | 2 | looks, words | Drawn 2026-12-24 at *"try to design the drawing first"*; look 1, 2026-12-25: the switch at the bottom; look 2: its words, and at the end of the page; built in alpha.6; waits for the owner's try of it |
 | [Reprint](#reprint) | 0.12 | 20 | job, hard data, looks | **Failure (20 looks).** Looks 12 to 20, 2026-12-31: the list gone through page by page, **Mark as done**, the tooltips, the texts no picture showed, the keys ← and →, the arrows to the first and the last page; for alpha.12, not built. Before: Look 1: the pages of each PDF in its list, in alpha.2; look 2: the page shown as large as the window allows, in alpha.3; look 3: *today* in its title, in alpha.4; looks 4 to 6: the printed mark, the chips, in alpha.9; look 7, 2026-12-28: each name of the list on one line, *"so far it looks good"*; look 8, the same day: a printer for a PDF sent and not ticked, a clearer dash; look 9, the same day: a thin grey clock in the printer's place; look 10, the same day: *"it still feels off"*, six signs side by side: the owner picked the word *Sent*, and heads that start with a capital; look 11, the same day: accepted, built in beta.2 |
-| [Every screen's texts](#every-screens-texts) | 0.13 | 0 | words | Day, 2026-12-31: every text read by the text-reviewer, the changes read by a fresh one; for alpha.12, not built; the other screens follow |
+| [Every screen's texts](#every-screens-texts) | 0.13 | 0 | words | Day and New batch, 2026-12-31: every text read by the text-reviewer, the changes read by a fresh one; for alpha.12, not built; the other screens follow |
 | [The workflow checked for traps](#the-workflow-checked-for-traps) | 0.12 | 0 | | Eight faults fixed in alpha.5, 2026-12-24; waits for the owner's try of it |
 | [A past day, told from today](#a-past-day-told-from-today) | 0.12 | 3 | wish, hard data | Seven ideas drawn 2026-12-24 at the owner's word, one chosen, drawn again and built in alpha.5; look 3, 2026-12-28: the sidebar's *today* cut off, fixed in beta.1 |
 | [Day, New batch and Sort, small changes](#day-new-batch-and-sort-small-changes) | 0.12 | 2 | job, looks, words | Built in alpha.4, 2026-12-24, from the owner's words; waits for the owner's look |
@@ -709,6 +709,31 @@ Kept:
 - No tooltip on what is greyed during a read or a check: the line that says why stands on the screen, for a moment.
 - *Changed since saved: used as it is*: the check and a PDF created again use that file as it is too.
 - The grey **Reprint**'s *No group PDF of this date can be printed*: it says why, and there is nothing to do.
+
+**New batch.**
+
+Changed, the agent's:
+
+- One word for a pattern or a label profile that reads an ID, *matches* (was *fits*), and *Not a valid regex*: on the
+  questions and on Parse rules alike. The button is **Try disabled profiles**.
+- The questions name what they want: *What is the Order ID of this page?*, *Which courier delivers this order?*, *Which
+  courier uses this logo?*, *Which copy of this order should be saved?*
+- The findings: *no delivery area*, *a packing list total that does not add up*, *values entered by hand*; *1 fixed*
+  without *read again*, as going on needs no new read; a file added says which button to press.
+- Tooltips: a mark says *Problem* or *Warning* without its number; **Open** and **Ignore and continue** have none; the
+  grey **×**, **Use** and **Save** say why.
+- Messages: a pattern refused in a box is named, without the regex library's reason, which stays for a rules file edited
+  by hand; an amend whose batch another copy changed says so in the Day screen's words; a PDF that cannot be written, in
+  Windows' words.
+- Two rows widened for the longer words: on the tracking ID's question **Try disabled profiles** takes a line of its own,
+  as on the logo's; on the copies' question the first column holds *Keep batch 12's copy*. Both looked at in 1026 × 700,
+  light and dark, on made-up data, not in the running program.
+
+Kept:
+
+- The tick *Check the 7 dates before*, beside the owner's **Check**.
+- **Add** of the courier form without a tooltip: several things grey it, and each fault stands in red under its box.
+- The top **Cancel** drops a batch read without a question: a behaviour, not a text.
 
 ## A past day, told from today
 

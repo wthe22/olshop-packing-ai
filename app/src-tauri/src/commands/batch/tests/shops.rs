@@ -60,8 +60,8 @@ fn a_shop_answer_is_written_into_the_settings_and_gives_the_orders_their_account
             "Toko Lain: another account has that name.",
             "Toko Lain: another account has that name.",
             "Toko Lain: there is no account by that name.",
-            "Toko Tiada is not on its labels: type the sender as the label prints it.",
-            " is not on its labels: type the sender as the label prints it.",
+            r#""Toko Tiada" is not printed on these labels. Type the sender as the label prints it."#,
+            r#""" is not printed on these labels. Type the sender as the label prints it."#,
         ]
     );
     assert_eq!(settings::accounts(program.path()).unwrap(), [contoh()]);

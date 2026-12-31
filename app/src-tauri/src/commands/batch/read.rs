@@ -25,6 +25,7 @@ use packing_pdf::PdfError;
 use packing_pdf::worker::Progress;
 use packing_store::{DateFolder, Day};
 
+use crate::commands::day::check_newest;
 use crate::settings;
 use crate::{AppState, OpenDraft, Pictures};
 
@@ -157,10 +158,8 @@ fn rule_of(
             .map(|rule| (rule, None))
             .ok_or_else(|| format!("There is no sort rule \"{}\".", reading.rule));
     };
+    check_newest(day, batch)?;
     let redo = amend(folder, day, workflows).map_err(|error| error.to_string())?;
-    if redo.batch != batch {
-        return Err("The batch to redo is no longer the newest.".to_string());
-    }
     Ok((redo.rule, Some(day.live[&batch].saved.clone())))
 }
 
@@ -205,7 +204,7 @@ fn first_of(
 
 /// The label profiles that are on, in file order, each with its courier's name; then each courier
 /// with no profile at all, under the name the profile an answer makes for it gets (one whose
-/// profiles are off is found by **Try disabled**).
+/// profiles are off is found by **Try disabled profiles**).
 fn profiles_on(workflows: &Workflows) -> Vec<ProfileOn> {
     let on = (workflows.profiles_on()).map(|profile| ProfileOn {
         courier: profile.courier.as_str().to_string(),

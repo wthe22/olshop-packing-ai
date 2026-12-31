@@ -129,7 +129,7 @@ fn each_kept_order_is_warned_for_what_its_read_lacks() {
     assert!(
         findings[0]
             .text
-            .contains("printed 2, its lines add up to 1")
+            .contains("printed 2, but the items add up to 1")
     );
     assert!(
         findings[1].text.contains("JY0000000001"),

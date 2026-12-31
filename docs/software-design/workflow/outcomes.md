@@ -42,11 +42,11 @@ card, in this order, and its **Fix** asks one question at a time, with **Skip** 
 
 | Case | What its Fix asks |
 |---|---|
-| A header image never seen | *Which courier is this logo?*: a courier, **New courier**, *Not a courier*, *I don't know*. The answer goes into `parser.toml` |
-| A real courier logo on an instant label that names another courier | *Which courier is this logo?*, answered the same way ([D-APP-60](../decisions/app.md)) |
-| A label page with no Order ID (alpha.12) | *Which order is this page?*: type it (this batch only), or **Add pattern**: a regex every Order ID fits, saved in `parser.toml` for every read |
+| A header image never seen | *Which courier uses this logo?*: a courier, **New courier**, *Not a courier*, *I don't know*. The answer goes into `parser.toml` |
+| A real courier logo on an instant label that names another courier | *Which courier uses this logo?*, answered the same way ([D-APP-60](../decisions/app.md)) |
+| A label page with no Order ID (alpha.12) | *What is the Order ID of this page?*: type it (this batch only), or **Add pattern**: a regex that matches every Order ID, saved in `parser.toml` for every read |
 | An order with no tracking ID read (alpha.12) | *What is the tracking ID of order …?*: type it (this batch only), or **Add pattern** to the order's courier, or **New courier** when it has none |
-| Orders whose logo and tracking ID name different couriers, or none (alpha.12) | *Which courier are these orders?*, with what the clues say: a courier (this batch only), or **New courier** |
+| Orders whose logo and tracking ID name different couriers, or none (alpha.12) | *Which courier delivers these orders?*, with what the clues say: a courier (this batch only), or **New courier** |
 | A shop name no account lists | *Which account are these orders for?*: an account or a new account; ignored, saved under **No account**, the shop as read (alpha.10) |
 | An order whose copies differ | The pick of the copy to save, or *Leave out, save it later*; ignored, the first copy is kept |
 
@@ -63,13 +63,13 @@ findings or *OK*, and under the list the Problems and Warnings cards; a line a k
 | Kind | The row |
 |---|---|
 | Pages left out | *2 pages left out*, *1 packing list page left out* |
-| A page kept with an order that shows no label and no items | *1 order with a page that is no label* |
-| No area read | *4 orders with no area read* |
-| No ship-by date read | *2 orders with no ship-by date read* |
-| Values typed or chosen | *3 orders with values given by hand* |
+| A page kept with an order that shows no label and no items | *1 order with a page that is not a label* |
+| No area read | *4 orders with no delivery area* |
+| No ship-by date read | *2 orders with no ship-by date* |
+| Values typed or chosen | *3 orders with values entered by hand* |
 | No packing list | *1 order with no packing list* |
 | The packing list on the next page | *1 label with the packing list on the next page* |
-| `Qty Total` differs from the item lines | *1 order whose packing list total differs* |
+| `Qty Total` differs from the item lines | *1 order whose packing list total does not add up* |
 | Repeated copies | *2 orders repeated: the copies in file 6 left out*, one line per set of files |
 | Saved earlier today, the same label | *12 orders saved in batch 1, left out* |
 | Two files with the same orders | *All 6 orders repeated: the copies in file 5 left out* |
@@ -82,12 +82,12 @@ in every table), and what more is known; a kind a parse rule puts right says whe
 | Case | What happens |
 |---|---|
 | No tracking ID read | A problem while it has none; none for an instant label, whose pickup code stands in |
-| Courier unknown | A problem; ignored, sorted normally, only a filter on `courier` cannot see it |
+| Courier unknown | A problem; ignored, sorted as usual, but a filter on courier will not find it |
 | `Qty Total` differs from the item lines | A warning: check the slip when packing |
 | No sender on the label | Saved under **No account** |
 | No area read | A warning |
-| No ship-by date read | A warning: every label prints one, so none read means no `[[ship_by]]` rule fits it ([D-UI-53](../decisions/ui-screens.md)); a filter on it cannot see the order |
-| Weight not read | Left empty, no warning (an instant label prints none); a filter on it cannot see the order |
+| No ship-by date read | A warning: every label prints one, so none read means no `[[ship_by]]` rule matches it ([D-UI-53](../decisions/ui-screens.md)); a filter on it will not find the order |
+| Weight not read | Left empty, no warning (an instant label prints none); a filter on it will not find the order |
 | A page after the label with no label part and no items (a packing list whose heading no rule names) | Kept with the order as before, and a warning naming the page |
 
 ## Each Order ID ([steps 7–8](03-plan.md#7-orders-already-saved), [Repeated orders](../ui/duplicates.md))
@@ -98,7 +98,7 @@ in every table), and what more is known; a kind a parse rule puts right says whe
 | Several copies, all printing the same | The first in reading order is saved, the rest left out; a warning counts the orders, a line for each set of files |
 | Several copies that differ | A problem, *2 orders whose copies differ*: its **Fix** picks the copy to save, or **Leave out, save it later**; ignored, the first copy is saved |
 | Saved earlier today, the same label (tracking ID, courier, page count) | Left out, named with its batch (alpha.9). A batch of nothing else is refused at **Save batch**: *No order is left to save* (alpha.12) |
-| Saved earlier today, another label | The same problem, *Saved in batch 1*: **Keep batch 1's** leaves it out, a copy picked is saved again in this batch (alpha.9) |
+| Saved earlier today, another label | The same problem, *Saved in batch 1*: **Keep batch 1's copy** leaves it out, a copy picked is saved again in this batch (alpha.9) |
 | Picks that would leave the batch empty | Refused |
 | Saved on the 7 dates before | Saved. **Check** under the file list warns with its file, pages, dates and label; found by the read's own check, the batch waits for **Continue**; the Sort screen lists it too; never stored |
 

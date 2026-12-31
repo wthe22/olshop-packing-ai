@@ -295,7 +295,7 @@ Problem {
 
 Worked out when shown, not stored: *files hold the same orders* (from `pages.csv`), *from a shop with no
 account* (the shop against `config.toml`'s accounts) and *changed outside the program* (from
-`checksum.toml`, and an input against its SHA-256). *Values given by hand* is shown before the save only.
+`checksum.toml`, and an input against its SHA-256). *Values entered by hand* is shown before the save only.
 
 ## `summary.toml`
 

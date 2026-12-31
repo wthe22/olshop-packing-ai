@@ -40,6 +40,19 @@ pub struct PageText {
     pub logos: Vec<LogoImage>,
 }
 
+/// Windows' sentence of an I/O error without its " (os error 5)" and its last full stop, so it ends
+/// a sentence of ours: "Access is denied".
+pub fn windows_sentence(error: &std::io::Error) -> String {
+    let text = error.to_string();
+    let code = error
+        .raw_os_error()
+        .map(|code| format!(" (os error {code})"));
+    let text = code
+        .and_then(|code| text.strip_suffix(code.as_str()))
+        .unwrap_or(&text);
+    text.strip_suffix('.').unwrap_or(text).to_string()
+}
+
 /// `text` with every space taken out.
 pub(crate) fn spaceless(text: &str) -> String {
     text.chars().filter(|c| !c.is_whitespace()).collect()

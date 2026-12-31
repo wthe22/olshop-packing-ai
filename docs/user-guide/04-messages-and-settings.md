@@ -17,8 +17,8 @@ can still be saved. The full list is in [the screens' messages](../software-desi
 | **`<n>` orders already saved in batch `<b>`, left out** | Those labels were done in an earlier batch of this date. Take the file off if you did not mean to read it again. |
 | **No order is left to save.** | Every order of the files was saved already. Nothing to do. |
 | **`<n>` orders repeated: the copies in file `<f>` left out** | The copy of each order was settled on the file list ([Repeated orders](02-a-day.md#repeated-orders)). *All `<n>` orders repeated* means a whole file is a download printed again: only the first file's copies are kept. |
-| **Cannot read all info of `<n>` orders** | No tracking ID or courier: they are sorted normally; only a filter on those cannot see them. |
-| **Packing list total differs** | Check that order when you pack it. |
+| **Cannot read all info of `<n>` orders** | No tracking ID or courier: they are sorted as usual, but a filter on courier or tracking ID will not find them. |
+| **Packing list total does not add up** | Check that order when you pack it. |
 | **`<file>` is open in another program.** | Close the PDF viewer, then press the button again. |
 | **The data folder cannot be opened** | It cannot be written, or `parser.toml`, `config.toml` or `app.toml` has an error (its line and column are named). **Open in Read-only** to look at the data; fix the cause, then start Packing again ([When the data folder cannot be opened](01-setup.md#when-the-data-folder-cannot-be-opened)). |
 | **An unexpected error occurred** | Packing stopped in the middle: **View Batch** opens the page, which asks to try again ([When a change did not finish](01-setup.md#when-a-change-did-not-finish)). |

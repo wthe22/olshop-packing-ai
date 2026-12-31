@@ -83,7 +83,9 @@
       <div class="buttons">
         <span class="grow"></span>
         <button disabled={busy} onclick={onClose}>{texts.findings.close}</button>
-        <button class="primary" disabled={!ready || busy} onclick={go}>{words.save}</button>
+        <button class="primary" disabled={!ready || busy} title={ready ? undefined : words.saveWaits} onclick={go}
+          >{words.save}</button
+        >
       </div>
     </div>
   </div>

@@ -287,7 +287,7 @@ fn a_file_that_cannot_be_converted_names_the_line_of_the_converted_text() {
     ))
     .unwrap_err();
     assert_eq!(error.file, "parser.toml");
-    assert!(error.message.contains("is not a regex"), "{error}");
+    assert!(error.message.contains("is not a valid regex"), "{error}");
     assert!(error.line > 1);
     let not_older = migrate_parser(&load_bundled_text()).unwrap_err();
     assert!(not_older.message.contains("1.x"));

@@ -745,6 +745,6 @@ fn another_data_folder_takes_no_batch_prepared_in_the_one_before() {
     let other = program.path().join("other");
     use_folder(&state, &other).unwrap();
     let error = save_draft(&state, false, &|_| {}).err();
-    assert_eq!(error.as_deref(), Some("No batch is open."));
+    assert_eq!(error.as_deref(), Some("No batch is being prepared."));
     assert!(!other.join(DAY).exists());
 }

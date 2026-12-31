@@ -248,14 +248,16 @@ fn courier_questions(
     asked
 }
 
-/// An ID as typed: trimmed, letters, digits and dashes only.
-fn typed(value: &str, what: &str) -> Result<String, String> {
+/// An ID as typed: trimmed, letters, digits and dashes only; `what` it is, after its `article`.
+fn typed(value: &str, article: &str, what: &str) -> Result<String, String> {
     let id = value.trim();
     if id.is_empty() {
         return Err(format!("Type the {what}."));
     }
     if !id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
-        return Err(format!("A {what} holds only letters, digits and -."));
+        return Err(format!(
+            "{article} {what} can only have letters, digits and -."
+        ));
     }
     Ok(id.to_string())
 }
@@ -296,7 +298,7 @@ pub(super) fn give_order_id(
     at: PageView,
     order_id: &str,
 ) -> Result<ReadResult, String> {
-    let order_id = OrderId::new(typed(order_id, "Order ID")?);
+    let order_id = OrderId::new(typed(order_id, "An", "Order ID")?);
     let (_, workflows) = settings::workflows(state.program())?;
     state.with_draft(|open| {
         open.draft.given.order_ids.insert(at.into(), order_id);
@@ -312,7 +314,7 @@ pub(crate) fn not_after(caption: &str, pages: &[PageItem]) -> String {
     let caption = Caption::new(words);
     match pages.iter().any(|(_, _, page)| caption.on(page)) {
         true => {
-            format!("No ID that fits this pattern comes right after \"{words}\" on this label.")
+            format!("No ID that matches this pattern comes right after \"{words}\" on this label.")
         }
         false => format!("\"{words}\" is not printed on this label."),
     }
@@ -381,7 +383,7 @@ pub(super) fn give_tracking_id(
     order_id: &str,
     tracking_id: &str,
 ) -> Result<ReadResult, String> {
-    let tracking_id = TrackingId::new(typed(tracking_id, "tracking ID")?);
+    let tracking_id = TrackingId::new(typed(tracking_id, "A", "tracking ID")?);
     let (_, workflows) = settings::workflows(state.program())?;
     state.with_draft(|open| {
         let at = kept(&open.draft)

@@ -140,7 +140,7 @@ export const dayTexts = {
   // prepared is thrown away. (The Plan screen's top *Back* never asks.)
   askDiscardDraft: {
     title: "Discard the batch being prepared?",
-    body: "It is not saved yet and will be lost.",
+    body: "It is not saved yet and will be lost. Saved batches stay as they are.",
     warning: true,
     ok: "Discard",
   },

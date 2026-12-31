@@ -157,10 +157,10 @@
           <span class="pages">{file.pages === null ? "" : texts.newBatch.pages(file.pages)}</span>
           <span class="time">{texts.newBatch.downloaded(file.time)}</span>
           <span class="tools">
-            <button class="open" title={texts.newBatch.openTitle} onclick={() => onOpen(file)}>{texts.newBatch.open}</button>
+            <button class="open" onclick={() => onOpen(file)}>{texts.newBatch.open}</button>
             <button
               class="remove"
-              title={texts.newBatch.removeTitle}
+              title={reading !== null ? texts.newBatch.removeWaits : texts.newBatch.removeTitle}
               disabled={reading !== null}
               onclick={() => onRemove(file.path)}>{texts.newBatch.remove}</button
             >

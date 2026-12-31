@@ -243,16 +243,13 @@ fn a_refused_list_says_why() {
         ),
         (
             ListEdit::OrderId(vec![id_rule(None, "", r"5\d{17", "")]),
-            ListError::BadForm(
-                r"5\d{17".into(),
-                "is not a regex: unclosed counted repetition".into(),
-            ),
+            ListError::BadForm(r"5\d{17".into(), "is not a valid regex".into()),
         ),
         (
             ListEdit::OrderId(vec![id_rule(None, "Order ID", r"\d*", "")]),
             ListError::BadForm(
                 r"\d*".into(),
-                "fits an empty text, so it would fit every word".into(),
+                "also matches empty text, so it would match every word".into(),
             ),
         ),
         (
@@ -280,8 +277,8 @@ fn a_refused_list_says_why() {
         ),
         (ListError::NoForm("C".into()), "Type what follows C."),
         (
-            ListError::BadForm("F".into(), "is not a regex: why".into()),
-            "F is not a regex: why.",
+            ListError::BadForm("F".into(), "is not a valid regex".into()),
+            "The pattern F is not a valid regex.",
         ),
         (
             ListError::NotDateForm("%d".into()),

@@ -8,6 +8,7 @@
 use std::fmt;
 use std::path::{Path, PathBuf};
 
+use packing_engine::text::windows_sentence;
 use pdfium_render::prelude::{Pdfium, PdfiumError};
 
 /// The pinned PDFium release the program binds (`tools/get-pdfium.sh` downloads the same tag);
@@ -44,7 +45,7 @@ pub fn bind(dll_dir: &Path) -> Result<Pdfium, PdfError> {
 pub enum PdfError {
     /// `pdfium.dll` could not be loaded.
     Bind(String),
-    /// A file could not be opened or read from disk.
+    /// A new PDF could not be written to disk.
     Io { path: PathBuf, message: String },
     /// A file could not be opened as a PDF (damaged, still downloading, wrong file).
     Open { path: PathBuf, message: String },
@@ -58,17 +59,30 @@ pub enum PdfError {
     Pdfium(String),
 }
 
+impl PdfError {
+    /// The new PDF at `path` could not be written.
+    pub(crate) fn unwritten(path: &Path, error: &PdfiumError) -> Self {
+        PdfError::Io {
+            path: path.to_path_buf(),
+            message: match error {
+                PdfiumError::IoError(error) => windows_sentence(error),
+                other => other.to_string(),
+            },
+        }
+    }
+}
+
 impl fmt::Display for PdfError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             PdfError::Bind(message) => write!(f, "cannot load pdfium.dll: {message}"),
             PdfError::Io { path, message } => {
-                write!(f, "cannot read {}: {message}", path.display())
+                write!(f, "Cannot write {}: {message}.", path.display())
             }
             PdfError::Open { path, .. } => write!(
                 f,
-                "{} cannot be read as a PDF. It may be damaged or still downloading. \
-                 Download it again.",
+                "{} cannot be read as a PDF. The download may not have finished. Download it \
+                 again.",
                 path.display()
             ),
             PdfError::Font { path, message } => {
@@ -104,5 +118,15 @@ mod tests {
             .create_page_at_end(PdfPagePaperSize::a4())
             .expect("add an A4 page");
         assert_eq!(doc.pages().len(), 1);
+    }
+
+    #[test]
+    fn a_pdf_that_cannot_be_written_says_why_in_windows_sentence() {
+        let denied = PdfiumError::IoError(std::io::Error::from_raw_os_error(5));
+        let path = Path::new(r"D:\packing-data\1-A Sepatu.pdf");
+        assert_eq!(
+            PdfError::unwritten(path, &denied).to_string(),
+            r"Cannot write D:\packing-data\1-A Sepatu.pdf: Access is denied."
+        );
     }
 }

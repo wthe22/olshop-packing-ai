@@ -166,7 +166,7 @@ test("× takes the file out of the batch: its findings struck, numbers kept, the
   assert.equal(statusOf("d.pdf"), found.notRead);
   assert.ok(screen.getByText(found.unread(1)), "a file not read: going on waits for Read labels");
   assert.equal(go.disabled, true);
-  assert.equal(go.title, found.unreadTitle(1));
+  assert.equal(go.title, found.unreadTitle);
   assert.equal(screen.getByRole("button", { name: texts.repeats.check }).disabled, false, "Check works on what was read");
   assert.ok(screen.getByRole("button", { name: texts.newBatch.read }).classList.contains("primary"));
   const number = (name) => rowOf(name).querySelector(".number").textContent;

@@ -13,7 +13,7 @@ Choose the label files of this batch, then read them. The sort rule is chosen on
 │  2  10-07_11-02-21_Shipping label+Packing slip_2.pdf  57 pages downloaded 11:02 [Open] [×] │
 │  3  labels (1).pdf  Same file as file 2 ▸          57 pages downloaded 11:02    [Open] [×] │
 │  1 file cannot be read. Remove it to read the labels.                                      │
-│  Selected: 3 files · 314 pages            [ ] Check the 7 dates before  [ Read labels ]    │
+│  3 files · 314 pages                      [ ] Check the 7 dates before  [ Read labels ]    │
 └────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -30,7 +30,8 @@ Choose the label files of this batch, then read them. The sort rule is chosen on
   amend's selection page the batch being redone is never named so). A line under the list counts them, *1
   file cannot be read. Remove it to read the labels.*, and **Read labels** is grey, its tooltip saying
   why. **×** takes a file off the list, and with it only what was about that file
-  ([D-UI-33](../decisions/ui-screens.md)).
+  ([D-UI-33](../decisions/ui-screens.md)); while the labels are read it is grey (*Files cannot be removed while
+  the labels are being read*).
 - **Open** on a file's row shows the file in the app's own viewer at its first page
   ([D-UI-26](../decisions/ui-screens.md#d-ui-26--open-shows-a-pdf-in-the-app-with-open-to-the-pcs-viewer)),
   titled with its name; the viewer's **Open with default app** opens it in the PC's PDF viewer. Closing
@@ -129,7 +130,7 @@ list stand the **Problems** card, the **Warnings** card and **Check** of the 7 d
 │  │ W2  1 order repeated: the copy in file 2 left out ▸              1 …_1.pdf  2 …_2.pdf                │  │
 │  │ W3  1 page left out ▸                                            2 10-07_…slip_2.pdf                 │  │
 │  └──────────────────────────────────────────────────────────────────────────────────────────────────────┘  │
-│  Selected: 3 files · 314 pages   [ ] Check the 7 dates before  [Ignore and continue] [Read labels]         │
+│  3 files · 314 pages             [ ] Check the 7 dates before  [Ignore and continue] [Read labels]         │
 ```
 
 - **A finding is one kind for one set of files.** A problem about one file is a finding per file, as its
@@ -147,7 +148,7 @@ list stand the **Problems** card, the **Warnings** card and **Check** of the 7 d
 - **Repeated orders' words** name the files whose copies are left out: *1 order repeated: the copy in
   file 2 left out*, *2 orders repeated: the copies in file 6 left out*, *1 order repeated: the copies in
   files 6 and 7 left out*. Files that hold only orders all of them hold say *All 6 orders repeated: the
-  copies in file 5 left out*.
+  copies in file 5 left out*, without *All* for one order.
 - **Hovering** a finding lights its files; hovering a file lights its findings. A press on a mark beside a
   file scrolls to its finding's line.
 - **A problem has a Fix; a warning needs none.** **Fix** asks about that finding only: its own files'
@@ -163,19 +164,20 @@ list stand the **Problems** card, the **Warnings** card and **Check** of the 7 d
   | *orders whose copies differ* | [The pick](#the-pick) of the copy to save |
 
   The warnings: pages left out (not a label, another order's page), packing list pages left out, orders
-  with a page that is no label (a packing list whose heading no rule names), orders with no area read,
-  orders with no ship-by date read, values given by hand, no packing list, the packing list on the next
-  page, a packing list total that differs, repeated orders, orders saved earlier today left out
+  with a page that is not a label (a packing list whose heading no rule names), orders with no delivery area,
+  orders with no ship-by date, values entered by hand, no packing list, the packing list on the next
+  page, a packing list total that does not add up, repeated orders, orders saved earlier today left out
   ([outcomes](../workflow/outcomes.md#done-reading)).
 - **A fix waits for Read labels.** What a fix gives is saved at once, where its question says (Parse
-  rules, Shops, or this batch only), but the list does not change: the line says *1 fixed: read again*.
+  rules, Shops, or this batch only), but the list does not change: the line says *1 fixed*. Going on needs no
+  new read.
 - **A change of the list keeps every mark and number.** After **×** or a file added, every finding keeps
   its mark and every file its number until **Read labels**. **Fix** and **Check** work at any time on what
   was read; only going on needs every listed file read.
 - **A file added** is not in the batch and changes no finding. It gets the next unused number and says
-  *Not read*; a line under the list says *1 file not read. Read labels to go on.*, **Continue** or
-  **Ignore and continue** is grey, and **Read labels** is the main button. **×** on that file brings
-  them back.
+  *Not read*; a line under the list says *1 file is not read yet. Press Read labels to continue.*,
+  **Continue** or **Ignore and continue** is grey (*Press Read labels first*), and **Read labels** is the
+  main button. **×** on that file brings them back.
 - **× on a file of the read** takes it out of the batch: its pages, what was given on them and the copies
   picked in it go, and the batch is worked out again from the pages already read, no file read again.
   Each line then says what is left of it in the batch as it now is, matched by what it is about (its
@@ -199,7 +201,7 @@ list stand the **Problems** card, the **Warnings** card and **Check** of the 7 d
   The last file of the read taken off leaves nothing to go on with: going on is grey until a file is read.
 - **Solved.** A line with nothing left, or one a Fix put all of right, is solved. It stays until the next
   read: grey, its mark struck beside the files and on its line, its words struck, no **Fix**. A Fix keeps
-  the line's count and adds *1 fixed: read again*. **Read labels** gives a fresh read: the files numbered
+  the line's count and adds *1 fixed*. **Read labels** gives a fresh read: the files numbered
   1 … n, the findings numbered again, nothing struck.
 - **Ignore and continue**, while a problem is left unsolved, opens the Sort screen with the batch as it is,
   every fix given so far in it: what is left stays as it was read (a page left out, an order with no
@@ -219,7 +221,7 @@ left; on the right the image as printed, how many pages carry it, the answers, a
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│  Which courier is this logo?                                                           │
+│  Which courier uses this logo?                                                         │
 │  ┌────────────┐   [ SICEPAT EKSPRES ]   4 pages · 4 orders                             │
 │  │  (the      │   [J&T Express] [SiCepat] [SPX · Default] [SPX · Hemat] [IDX] [JNE]    │
 │  │   label    │   [New courier] [Not a courier]                                        │
@@ -249,27 +251,28 @@ left; on the right the image as printed, how many pages carry it, the answers, a
 
   ```
   ┌────────────────────────────────────────────────────────────────────────────────────────┐
-  │  Which courier is this logo?                                                           │
+  │  Which courier uses this logo?                                                         │
   │    [ JNE ]                                              1 page · 1 order               │
   │    Name         [JNE                                  ]                                │
   │    Courier ID   [jne                                  ]                                │
-  │                 How saved orders and sort rules name it. It cannot change once saved.  │
+  │                 Saved orders and sort rules use this ID for the courier. It cannot be  │
+  │                 changed later.                                                         │
   │    Tracking ID  [TG\d{10}                             ]                                │
-  │                 Fits TG0000001234 on this label                                        │
+  │                 Matches TG0000001234 on this label                                     │
   │    [Add] [Back]                                                                        │
   └────────────────────────────────────────────────────────────────────────────────────────┘
   ```
 
   *Courier ID* is drafted from the name as it is typed, as on [Parse rules](parse-rules.md#the-courier-form),
   and said wrong while another courier has it ([D-UI-48](../decisions/ui-screens.md)).
-  *Tracking ID* is a regex the whole tracking ID fits, drafted from the token of the page most like a
+  *Tracking ID* is a regex that matches the whole tracking ID, drafted from the token of the page most like a
   tracking ID (the one printed most often with eight digits or more in a row, not the order ID): the
   letters an ID starts with as they are, its digits after them `\d{n}`, then what is left, which differs
   from one ID to the next, as letters `[A-Z]{n}` or letters and digits `[0-9A-Z]{n}`; any other sign as it
   is (`TG0000001234` → `TG\d{10}`, `SPXID00000000001A` → `SPXID\d{11}[A-Z]`, `260000ABCD1EFG` →
   `\d{6}[0-9A-Z]{8}`). The owner puts it right
-  when it is wrong; the line under it says *Fits TG0000001234 on this label*, *Does not fit …* or *Not a
-  regex*. **Add** is off until the three are right; it writes the courier and a label profile named *Default*
+  when it is wrong; the line under it says *Matches TG0000001234 on this label*, *Does not match …* or
+  *Not a valid regex*. **Add** is off until the three are right; it writes the courier and a label profile named *Default*
   into `parser.toml` ([parser](../rules-file/parser.md)), then names the image with that profile. A refused name
   or form is said under the boxes and nothing is written. **Back** (and Esc) returns to the buttons.
 - **Not a courier** answers for a buying channel's strip (`tokopedia | TikTok`, `TikTok Shop`, `Shopee`, …):
@@ -279,7 +282,7 @@ left; on the right the image as printed, how many pages carry it, the answers, a
 - An instant-service label's header images are never asked about: they are channel strips. A real courier
   logo on an instant label that names another courier gives the courier question
   ([D-APP-60](../decisions/app.md)). There is no question about a tag.
-- **Try disabled**, only while a label profile is off: see [Try disabled](#try-disabled). On New batch
+- **Try disabled profiles**, only while a label profile is off: see [below](#try-disabled-profiles). On New batch
   only; Check data's prompt has none.
 
 ## The read questions
@@ -287,12 +290,12 @@ left; on the right the image as printed, how many pages carry it, the answers, a
 The **Fix** of a problem about what the labels do not print ([D-APP-59](../decisions/app.md)) asks about
 it one question at a time: each label page with no Order ID, each group of orders whose courier the clues
 do not name, or each order with no tracking ID, the count saying which of how many (*2 of 5*). A question
-whose answer a rule just saved has fixed too (another page the new form fits) is not asked. The label page
+whose answer a rule just saved has fixed too (another page the new form matches) is not asked. The label page
 stands on the left, the answers on the right:
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│  Which order is this page?                                                             │
+│  What is the Order ID of this page?                                                    │
 │  ┌────────────┐   labels_1.pdf · page 3                                                │
 │  │  (the      │   No Order ID was read on this page.                                   │
 │  │   label    │   Order ID  [ZZ0000000803                      ]                       │
@@ -303,7 +306,7 @@ stands on the left, the answers on the right:
 │  │            │               The words printed just before the ID. Leave it empty to  │
 │  │            │               find the ID anywhere.                                    │
 │  │            │   Form        [\d{18}                       ]                          │
-│  │            │               Fits ZZ0000000803                                        │
+│  │            │               Matches ZZ0000000803                                     │
 │  │            │               Save writes it into Parse rules: Order ID.               │
 │  │            │   [Save] [Back]                                                        │
 │  └────────────┘   ─────────────────────────────────────────────────────────────────    │
@@ -314,21 +317,23 @@ stands on the left, the answers on the right:
 - **The box** starts on the token of the page most like the ID, as **New courier** drafts it. **Use** gives
   the value typed to this batch only; it is kept with the batch, so **Read labels** reads it again, and a
   new batch or an amend asks again: the line under the box says so, and that Parse rules keep it for every
-  batch ([D-UI-52](../decisions/ui-screens.md)), as **Add pattern** and **Change pattern** do. A value refused (empty, or other than letters, digits and `-`) is said
-  under the box.
-- **Add pattern** (Order ID) opens a box for a regex every Order ID of this style fits, drafted from the ID in
-  the box (the page's token, or what the owner typed over it) and with the same *Fits …* line, for that ID,
+  batch ([D-UI-52](../decisions/ui-screens.md)), as **Add pattern** and **Change pattern** do. A value
+  other than letters, digits and `-` is refused under the box (*An Order ID can only have letters, digits and
+  -.*); while the box is empty **Use** is grey, *Type the Order ID first* or *Type the tracking ID first*.
+- **Add pattern** (Order ID) opens a box for a regex that matches every Order ID of this style, drafted from the ID in
+  the box (the page's token, or what the owner typed over it) and with the same *Matches …* line, for that ID,
   as the courier form, under a *Read after* box: the words printed just before the ID, empty (*Anywhere*)
   for an ID found anywhere on the label ([D-UI-53](../decisions/ui-screens.md)). **Save** adds the rule to
   `[[order_id]]` in `parser.toml` ([parser](../rules-file/parser.md)), so every such page finds its Order
   ID at the next **Read labels**: a rule with no Read after after the last such rule, one with it last; a
   rule the file already has (the same Read after and form) is not added twice. The line under the form
   says where: *Save writes it into Parse rules: Order ID.* With a Read after, **Save** first reads the page
-  with the new rule; reading no Order ID there, it writes nothing and says which, in place of the *Fits*
-  line, until either box is changed: *"No. Pesanan" is not printed on this label.* or *No ID of this form
-  comes right after "No. Pesanan" on this label.* **Change pattern** (tracking ID, of an order
-  whose courier is known, or whose logo names one while the ID fits no form) opens that courier's form the
-  same way, the draft of the ID in the box added after a `|` when the form does not fit it, so its other
+  with the new rule; reading no Order ID there, it writes nothing and says which, in place of the
+  *Matches* line, until either box is changed: *"No. Pesanan" is not printed on this label.* or *No ID that
+  matches this pattern comes right after "No. Pesanan" on this label.* With the pattern's box empty **Save** is
+  grey, *Type a pattern first*.
+- **Change pattern** (tracking ID, of an order whose courier is known, or whose logo names one while the ID
+  matches no form) opens that courier's form the same way, the draft of the ID in the box added after a `|` when the form does not match it, so its other
   IDs still do. It changes the first of that courier's profiles that is on, named under the box, on one
   line: *Save writes it into Parse rules: J&T Express · Default.*; a courier with no profile gets one, *Save
   writes it into Parse rules, in a new label profile: JNE · Default.* Its rule with the same Read after
@@ -336,9 +341,9 @@ stands on the left, the answers on the right:
   has its form changed; with none, the rule is added, with no Read after on top, else last. With a Read
   after, **Save** reads the order's label with it first, and refuses as **Add pattern** does. **New courier** (tracking ID, no courier) opens the courier form. **Back** and Esc return to
   the box.
-- *Which courier are these 3 orders?* says what the clues say (*The logo says J&T Express, the tracking ID
-  fits SiCepat.*; two logos naming two couriers, *The logos say Anteraja and IDX, …*,
-  [D-UI-51](../decisions/ui-screens.md)) and has a button per courier, those a clue names in bold, and **New
+- *Which courier delivers these 3 orders?* says what the clues say (*The logo says J&T Express, the tracking ID
+  matches SiCepat.*; none, *Nothing on the label shows the courier.*; two logos naming two
+  couriers, *The logos say Anteraja and IDX, …*, [D-UI-51](../decisions/ui-screens.md)) and has a button per courier, those a clue names in bold, and **New
   courier**, whose *Tracking ID* may stay empty when the page shows none: the courier then comes with no
   label profile. A courier picked is for these orders in this batch only, the same line under the buttons
   saying that Parse rules keep it.
@@ -346,31 +351,30 @@ stands on the left, the answers on the right:
   ends it; what was answered stays answered. Nothing is passed over for good: an unanswered question stays
   a problem until **Ignore and continue**, which leaves the page out, or the order with no tracking ID or
   courier.
-- **Try disabled**, on the courier and tracking-ID questions while a label profile is off: see below. The
+- **Try disabled profiles**, on the courier and tracking-ID questions while a label profile is off: see below. The
   Order ID question has none.
 
-## Try disabled
+## Try disabled profiles
 
 While a label profile is off, the logo prompt, the courier question and the tracking-ID question have
-**Try disabled** after their answers, on the courier question on a line of its own with **New courier**
-(*Match this label with the disabled label profiles* on hover)
+**Try disabled profiles** after their answers, on the courier question on a line of its own with **New courier**
 ([D-APP-65](../decisions/app.md)). It tries each profile that is off alone, as if it were on, on the label
 of each order the question asks about that has no courier or no tracking ID (for the logo prompt, those
-whose label carries the image); a profile fits an order when it names that order's courier as a profile
-that is on would: logo and tracking ID agreeing, else its keywords. None fitting says *No disabled profile
-fits this label.* under the answers, which stay, and greys **Try disabled** with that line on hover. Those
-that fit take the answers' place, the line about the buttons on top, a row each, set apart by a rule:
+whose label carries the image); a profile matches an order when it names that order's courier as a profile
+that is on would: logo and tracking ID agreeing, else its keywords. None matching says *No disabled profile
+matches this label.* under the answers, which stay, and greys **Try disabled profiles** with that line on hover.
+Those that match take the answers' place, the line about the buttons on top, a row each, set apart by a rule:
 
 ```
-│  Use: for this batch only. Enable: this batch and every read from now on.   │
-│  SPX · Unsure fits these 2 orders.                                          │
+│  Use: for this batch only. Enable: for this batch and every later one.      │
+│  SPX · Unsure matches these 2 orders.                                       │
 │  [Use] [Enable] [Back]                                                      │
 ```
 
 With several, **Back** stands under the last row.
 
-- *fits this label.* for one order, with *It reads the tracking ID SPXID000000001.* when it reads one the
-  order lacks; *fits 3 of 4 orders.* when it names only some.
+- *matches this label.* for one order, with *It reads the tracking ID SPXID000000001.* when it reads one the
+  order lacks; *matches 3 of 4 orders.* when it names only some.
 - **Use** gives those orders the courier and the tracking IDs it reads, for this batch only, as a value
   typed is: kept with the batch, asked again by a new batch. On the logo prompt the image is passed over
   for this batch: the next batch asks about it again.
@@ -410,11 +414,11 @@ shop in a box and one list ([D-APP-37](../decisions/accounts.md)), the label pag
   only of labels that print no name ([reading](../labels/reading.md#the-sender)). **New account** starts
   on the shop in the box. **Save** writes every shop into `config.toml` with its account, so it is never asked
   again; a shop another copy of the app listed meanwhile keeps that account. A shop its labels do not print
-  is refused above the buttons (*Toko Tiada is not on its labels: type the sender as the label prints it.*)
+  is refused above the buttons (*"Toko Tiada" is not printed on these labels. Type the sender as the label prints it.*)
   and nothing is written: it would find none of them.
 - **Where a row starts**: with no account yet, a shop on **New account** with its name.
-- **Save** is off until every row has a shop and an account and every new account a name; a name refused
-  ([accounts › Names](../app/accounts.md#names)) is said above the buttons. **Close** (and `Esc`) writes
+- **Save** is grey (*Fill in the shop and the account on each row first*) until every row has a shop and an account
+  and every new account a name; a name refused ([accounts › Names](../app/accounts.md#names)) is said above the buttons. **Close** (and `Esc`) writes
   nothing: the problem stays, and **Ignore and continue** saves those orders under **No account**, their
   shop saved as read, asked about again at the next batch ([D-APP-58](../decisions/accounts.md)).
 - A label with no sender is not asked about and its order is under **No account**.

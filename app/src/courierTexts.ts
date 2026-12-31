@@ -10,16 +10,16 @@ export const courierTexts = {
   name: "Name",
   courierId: "Courier ID",
   // Under a new courier's ID box, drafted from its name; under a written courier's ID.
-  codeHint: "How saved orders and sort rules name it. It cannot change once saved.",
-  codeKept: "How saved orders and sort rules name it, so it does not change.",
-  notCode: "Not an ID: only a to z, 0 to 9 and -",
+  codeHint: "Saved orders and sort rules use this ID for the courier. It cannot be changed later.",
+  codeKept: "Saved orders and sort rules use this ID for the courier, so it cannot be changed.",
+  notCode: "Use only a to z, 0 to 9 and -",
   codeTaken: "Another courier has this ID",
   trackingId: "Tracking ID",
-  // Under the tracking-ID box: whether the form fits the label's tracking ID, else how it is written.
-  formHint: "A regex the whole tracking ID fits: TG\\d{10} is TG and ten digits.",
-  fits: (token: string) => `Fits ${token} on this label`,
-  fitsNot: (token: string) => `Does not fit ${token} on this label`,
-  notRegex: "Not a regex",
+  // Under the tracking-ID box: whether the form matches the label's tracking ID, else how it is written.
+  formHint: "A regex that matches the whole tracking ID: TG\\d{10} is TG and ten digits.",
+  fits: (token: string) => `Matches ${token} on this label`,
+  fitsNot: (token: string) => `Does not match ${token} on this label`,
+  notRegex: "Not a valid regex",
   delete: "Delete",
   // The tooltip of **Delete** while a sort rule picks the courier.
   picked: (rule: string) => `Sort rule ${rule} picks it`,

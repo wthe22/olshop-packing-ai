@@ -149,7 +149,7 @@ export const readDraftAgain = (): Promise<ReadResult> => invoke("read_draft_agai
 // A question's label page as a PNG data URL; `null` when it cannot be drawn.
 export const questionPage = (at: PageAt): Promise<string | null> => invoke("question_page", { at });
 
-// The orders a question asks about, for *Try disabled*: those whose label carries an unseen logo, or
+// The orders a question asks about, for *Try disabled profiles*: those whose label carries an unseen logo, or
 // those listed.
 export type AskedOrders = { kind: "logo"; hash: string } | { kind: "orders"; order_ids: string[] };
 

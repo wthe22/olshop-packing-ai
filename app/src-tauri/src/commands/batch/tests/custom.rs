@@ -242,7 +242,10 @@ fn a_rules_file_that_does_not_load_stops_the_read_at_its_line() {
         "the line as written: {rules}"
     );
     assert!(
-        rules["reason"].as_str().unwrap().contains("not a regex"),
+        rules["reason"]
+            .as_str()
+            .unwrap()
+            .contains("not a valid regex"),
         "{rules}"
     );
 }

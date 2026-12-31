@@ -1,6 +1,6 @@
 // The logo question's buttons on Check data, from the parse rules: each label profile that is on,
 // then each courier with no profile at all, under *Default*, the profile its answer makes. A courier
-// whose profiles are all off gets none: *Try disabled* finds those.
+// whose profiles are all off gets none: *Try disabled profiles* finds those.
 //
 // Run in `app/`: `npm test`.
 

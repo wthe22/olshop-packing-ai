@@ -249,7 +249,7 @@ fn a_parser_that_cannot_be_converted_is_left_as_it_is_and_the_dates_go_on() {
     fs::write(dir.join(PARSER_FILE), bad).unwrap();
     let left = migrate(&state, &|_, _| ()).unwrap();
     let parser = left.parser.unwrap();
-    assert!(parser.reason.unwrap().contains("is not a regex"));
+    assert!(parser.reason.unwrap().contains("is not a valid regex"));
     assert_eq!(left.files, []);
     assert_eq!(fs::read_to_string(dir.join(PARSER_FILE)).unwrap(), bad);
     assert!(!dir.join("parser 1.0.toml").exists());

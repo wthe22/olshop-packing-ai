@@ -18,7 +18,7 @@ export const readTexts = {
   help: {
     not_pdf: "Remove this file.",
     locked: "Open it in a PDF reader, save a copy without the password, and add that copy.",
-    damaged: "It may be damaged or still downloading. Download it again.",
+    damaged: "The download may not have finished. Download it again.",
     same_file: "Remove one of them.",
     used_in: (batch: number) => `This file was already saved in batch ${batch}. Remove it to continue.`,
   },

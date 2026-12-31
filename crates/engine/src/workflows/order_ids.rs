@@ -27,7 +27,7 @@ pub fn add_order_id_form(
         return Err(FormError::Empty);
     }
     if let Some(fault) = form_fault(form) {
-        return Err(FormError::BadForm(fault));
+        return Err(FormError::BadForm(form.to_string(), fault.to_string()));
     }
     let workflows = load_workflows(parser, config)?;
     let anywhere = |rule: &super::IdRule| rule.caption.is_none();
@@ -67,8 +67,8 @@ pub enum FormError {
     /// The file, as edited, fails a check.
     Check(WorkflowsError),
     Empty,
-    /// Why the form cannot be one: not a regex, or it fits an empty text.
-    BadForm(String),
+    /// The pattern, and why it cannot be one: not a regex, or it fits an empty text.
+    BadForm(String, String),
     /// The file already holds this form.
     Known,
 }
@@ -84,7 +84,7 @@ impl fmt::Display for FormError {
         match self {
             FormError::Check(error) => error.fmt(f),
             FormError::Empty => f.write_str("Type the pattern."),
-            FormError::BadForm(why) => write!(f, "The pattern {why}."),
+            FormError::BadForm(form, why) => write!(f, "The pattern {form} {why}."),
             FormError::Known => f.write_str("Parse rules already have this pattern."),
         }
     }

@@ -83,7 +83,7 @@ The **Day** screen shows what has been saved on the open date and is the way to 
    - **Problems**, a line each, such as *P1 16 orders with an unknown courier*, with **Fix** and the files
      it is about. **Fix** asks that line's questions one at a time, the label page beside them (below).
      What you answer is used at once, but the list stays until you click **Read labels** again; the line
-     says *13 fixed: read again*. **Read labels** reads the files with problems first and shows them as
+     says *13 fixed*. **Read labels** reads the files with problems first and shows them as
      soon as they are read.
    - **Warnings**, such as *W1 4 orders with no packing list*: nothing to fix, just to know when packing.
      *2 orders repeated: the copies in file 3 left out* names the files that share them.
@@ -98,7 +98,7 @@ The **Day** screen shows what has been saved on the open date and is the way to 
 
 A courier is named from two clues, and only when they agree: the **logo** on the label and the form of
 its **tracking ID**. A logo the app has not seen is a problem, *orders with an unknown logo*; its **Fix**
-asks about each such logo once: **Which courier is this logo?**, the logo as printed and "4 pages · 4
+asks about each such logo once: **Which courier uses this logo?**, the logo as printed and "4 pages · 4
 orders", then a button per label profile (one label layout of a courier: the courier's name, or *SPX ·
 Hemat* when the courier has more than one), **Not a courier**, **I don't know** and **Close**.
 
@@ -107,7 +107,7 @@ Hemat* when the courier has more than one), **Not a courier**, **I don't know** 
 - **New courier** is for a courier not in the list: type its name; *Courier ID* follows it (`j-t-express`
   for J&T Express) and can be typed over: saved orders and sort rules name the courier by it, and it never
   changes once added. The *Tracking ID* box is filled from the label (`TG\d{10}` is TG and ten digits), so
-  put it right if the line under it says it does not fit. It comes with a label profile named *Default*. Couriers and profiles can also be added and changed on
+  put it right if the line under it says it does not match. It comes with a label profile named *Default*. Couriers and profiles can also be added and changed on
   **More** › **Parse rules** in the title bar.
 - **Not a courier** is for a buying channel's strip (`TikTok Shop`, `Shopee`, …); it is remembered too.
   The known strips are already in the file. An instant (same-day) label is read by its pickup code
@@ -121,15 +121,15 @@ Hemat* when the courier has more than one), **Not a courier**, **I don't know** 
 The **Fix** of a row about what a label does not print asks one question at a time, with the label page
 beside it and "2 of 5" saying where you are:
 
-- **Which order is this page?** No Order ID was read. Type it and **Use** (this batch only), or **Add
-  form** to teach the app this kind of Order ID for every read.
+- **What is the Order ID of this page?** No Order ID was read. Type it and **Use** (this batch only), or **Add
+  pattern** to teach the app this kind of Order ID for every batch.
 - **What is the tracking ID of order …?** Type it and **Use**, or **Change pattern** of its courier, or
   **New courier** when it has none.
-- **Which courier are these orders?** The logo and the tracking ID disagree, or say nothing: pick the
+- **Which courier delivers these orders?** The logo and the tracking ID disagree, or say nothing: pick the
   courier (this batch only), or **New courier**.
 
 While a label profile is switched off, the logo, tracking ID and courier questions also have **Try
-disabled**: each profile that is off is tried on the label. One that fits shows with **Use** (this batch
+disabled profiles**: each profile that is off is tried on the label. One that matches shows with **Use** (this batch
 only), **Enable** (switch it on and read again) and **Back** to answer by hand.
 
 **Skip** shows the next question; **Close** (or **Esc**) ends the fix. A question left unanswered stays a
@@ -148,7 +148,7 @@ page of the row last entered at its left.
 
 - A **shop** row shows the shop in a box, as it was read, and its orders. A shop read wrong is typed over, as
   the label prints it; *Read as …* stays under the box. A text the labels do not print is refused when saved
-  (*Toko Tiada is not on its labels*), and a phone only counts for labels that print no name. Its list holds the accounts, a new account another row names (*New: Toko Gamma*), and **New
+  (*"Toko Tiada" is not printed on these labels*), and a phone only counts for labels that print no name. Its list holds the accounts, a new account another row names (*New: Toko Gamma*), and **New
   account**, which opens a box for the name, starting on the shop. The shop is remembered with its account in
   `config.toml` and never asked about again.
 - A label that prints no shop at all, neither a name nor a phone, is not asked about: its order is saved
@@ -178,7 +178,7 @@ order printed again after its shipping changed.
   later batch; its other orders are already saved, so only that order goes in.
 - **An order saved earlier today**: printed the same, it is left out and counted under its file
   (*12 orders saved in batch 1, left out*). Printed otherwise, its copies differ: in the **Fix**, **Keep
-  batch 1's** leaves it out, or pick the new copy to save it again in this batch.
+  batch 1's copy** leaves it out, or pick the new copy to save it again in this batch.
 - **Check**, last under the list, looks for the batch's orders on the 7 dates before: one line counts them,
   "30 orders also saved on the 7 dates before ▸ ⚠ 18 with the same label on every date · 12 differ on some
   date", and a

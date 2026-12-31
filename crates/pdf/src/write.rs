@@ -58,10 +58,7 @@ impl<'a> Joined<'a> {
         }
         copied(self.pdfium, &self.document, &numbers)?
             .save_to_file(out)
-            .map_err(|e| PdfError::Io {
-                path: out.to_path_buf(),
-                message: e.to_string(),
-            })
+            .map_err(|error| PdfError::unwritten(out, &error))
     }
 }
 

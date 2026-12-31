@@ -263,7 +263,7 @@ pub fn give_courier(
     questions::give_courier(&state, &order_ids, &courier)
 }
 
-/// *Try disabled* on a question: the label profiles that are off which, each switched on alone,
+/// *Try disabled profiles* on a question: the label profiles that are off which, each switched on alone,
 /// fit the orders asked about.
 #[tauri::command(async)]
 pub fn try_disabled(

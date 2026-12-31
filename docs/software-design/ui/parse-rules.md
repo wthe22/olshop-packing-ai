@@ -41,7 +41,7 @@ of every courier or profile beside it.
 | Tab | Line under the tabs | Card |
 |---|---|---|
 | Couriers | *The names orders show. A label gets its courier from a label profile.* | **Courier**, **Courier ID** (mono, as the file and a sort rule's text write it) and **Label profiles** (a chip each profile that names it, a disabled one dashed and faint with *Disabled* as its tooltip; *None* when none), the couriers A–Z wherever the file has them |
-| Label profiles | *One for each label layout of a courier. A label gets that courier when its logo and tracking ID fit.* | [The profiles' table](#the-profiles-table); with no courier yet, its one row says *No couriers yet. A label profile names one: add it on Couriers.*, *Couriers* a link that opens that tab Under the card, always, a row *Not couriers: 5 images*, *The buying channels' strips, never asked about.*, no button: they are edited in **Edit** ([Not couriers](#not-couriers)) |
+| Label profiles | *One for each label layout of a courier. A label gets that courier when its logo and tracking ID match.* | [The profiles' table](#the-profiles-table); with no courier yet, its one row says *No couriers yet. A label profile names one: add it on Couriers.*, *Couriers* a link that opens that tab Under the card, always, a row *Not couriers: 5 images*, *The buying channels' strips, never asked about.*, no button: they are edited in **Edit** ([Not couriers](#not-couriers)) |
 | Order ID | *Tried from the top. With Read after, the ID right after those words.* | The [rule rows](#rule-rows): **Read after**, **Pattern**, **Description** |
 | Ship by | *Tried from the top: the date right after those words, in its format: %d day, %m month, %Y year.* | The rule rows: **Read after**, **Format**, **Description**; a format that does not read a whole date is refused on **Save** |
 | Packing list | *A page headed by one of these, with no courier logo, is the shop's packing list, not a label.* | A box each heading, **×** and **+ Add** |
@@ -128,18 +128,18 @@ under the list.
 │ ┌──────────────────┐ ┌──────────────────────────────────────────────────────────────┐ │
 │ │ ▌ Grab           │ │ Name          [Grab                                    ]       │ │
 │ │   J&T Express    │ │ Courier ID    grab                                             │ │
-│ │ + New courier    │ │               How saved orders and sort rules name it, so it … │ │
+│ │ + New courier    │ │               Saved orders and sort rules use this ID for t… │ │
 │ │                  │ │ [Delete]                    Unsaved changes  [Reset]  [Save]   │ │
 │ │                  │ └──────────────────────────────────────────────────────────────┘ │
 ```
 
 - **Name**: what orders show.
 - **Courier ID**: the courier's `code`, which saved orders and sort rules name it by. A written courier
-  shows it as text, mono, to read and copy, with *How saved orders and sort rules name it, so it does not
-  change.* under it: it is never changed. **+ New courier** has a box for it, mono, drafted from the name as
+  shows it as text, mono, to read and copy, with *Saved orders and sort rules use this ID for the courier,
+  so it cannot be changed.* under it. **+ New courier** has a box for it, mono, drafted from the name as
   it is typed (its letters and digits in lower case, each run of other signs a `-`, `-2`, `-3`, … past the
-  IDs taken: `J&T Express` → `j-t-express`) until the owner types one; under it *How saved orders and sort
-  rules name it. It cannot change once saved.*, or, in red, *Not an ID: only a to z, 0 to 9 and -* or
+  IDs taken: `J&T Express` → `j-t-express`) until the owner types one; under it *Saved orders and sort
+  rules use this ID for the courier. It cannot be changed later.*, or, in red, *Use only a to z, 0 to 9 and -* or
   *Another courier has this ID*, **Save** grey (*Some boxes are not right yet*) while it says one.
 - **+ New courier** asks the name and the ID only: no tracking ID, and no label profile comes with it
   ([D-UI-48](../decisions/ui-screens.md)). The courier goes after the others in the file; its profiles are
@@ -210,14 +210,14 @@ the foot.
 ## Rule rows
 
 Rules tried from the top, a row each, under heads in capitals: **Read after** (empty, showing *Anywhere*:
-anywhere on the label), **Pattern** (a regex; *Not a regex* under it while it is not one) or **Format** (a
+anywhere on the label), **Pattern** (a regex; *Not a valid regex* under it while it is not one) or **Format** (a
 strptime date format), and **Description** (the owner's note), with **↑** **↓** to move a row, **×** to take
 it out and **+ Add** for another. A row moved or changed keeps the keys a newer copy wrote in it. An empty
 row is left out. A list that would be empty is refused over the foot: *Keep at least one.*
 
 Under the rows of patterns (Order ID, a profile's tracking IDs), on their columns, *Example ID* under
 **Read after**, its box under **Pattern**, and under **Description** *Paste an ID from a label to see which
-pattern fits it.*, then *Fits the marked pattern.*, *Fits the 2 marked patterns.* or *No pattern fits it.*;
-the box of each pattern it fits is shaded green. It is never saved, and Enter in it does nothing
+pattern matches it.*, then *Matches the marked pattern.*, *Matches the 2 marked patterns.* or *No pattern matches
+it.*; the box of each pattern that matches is shaded green. It is never saved, and Enter in it does nothing
 ([D-UI-53](../decisions/ui-screens.md)). A description longer than its box ends in …, shown whole on
 hover.

@@ -300,14 +300,14 @@ fn every_check_names_its_line_and_column() {
             In::Parser,
             format!("{PROFILE}tracking_id = [{{ pattern = 'J[XY' }}]\n"),
             (8, 28),
-            "pattern \"J[XY\" is not a regex",
+            "pattern \"J[XY\" is not a valid regex: unclosed character class",
         ),
         (
             "a pattern an empty text fits",
             In::Parser,
             format!("{PROFILE}tracking_id = [{{ caption = \"Kode\", pattern = '\\d*' }}]\n"),
             (8, 46),
-            "fits an empty text",
+            "also matches empty text",
         ),
         (
             "an empty keyword",
@@ -331,7 +331,7 @@ fn every_check_names_its_line_and_column() {
             In::Parser,
             format!("{PARSER_HEAD}[[order_id]]\npattern = '\\d{{18'\n"),
             (6, 11),
-            "is not a regex",
+            "is not a valid regex",
         ),
         (
             "an Order ID caption with no words",

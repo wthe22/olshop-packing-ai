@@ -30,6 +30,8 @@ test("a PDF added while the others are read keeps the batch on the list: it is n
   });
   await press(texts.newBatch.read);
   await waitFor(() => assert.ok(finish));
+  const remove = screen.getByRole("button", { name: texts.newBatch.remove });
+  assert.deepEqual([remove.disabled, remove.title], [true, texts.newBatch.removeWaits]);
   view.rerender({ files: [file("a.pdf"), file("late.pdf")] });
   finish(readOf(["a.pdf"]));
   await screen.findByRole("button", { name: found.continue });

@@ -451,7 +451,7 @@
     go={opened && !reading
       ? {
           label: problemsLeft ? words.ignore : words.continue,
-          title: unread > 0 ? words.unreadTitle(unread) : problemsLeft ? words.ignoreTitle : undefined,
+          title: unread > 0 ? words.unreadTitle : undefined,
           primary: !problemsLeft && canGo,
           busy: going,
           disabled: !canGo,

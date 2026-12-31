@@ -16,7 +16,7 @@ export const parseRulesTexts = {
   // Drawn after a plus icon.
   newCourier: "New courier",
   profiles: "Label profiles",
-  profilesHint: "One for each label layout of a courier. A label gets that courier when its logo and tracking ID fit.",
+  profilesHint: "One for each label layout of a courier. A label gets that courier when its logo and tracking ID match.",
   profileHead: "Label profile",
   trackingHead: "Tracking ID",
   keywordsHead: "Keywords",
@@ -78,10 +78,10 @@ export const parseRulesTexts = {
   moveTitle: "Give this logo to another courier now",
   // The box under patterns: an ID from a label tried on them, never saved, and the line beside it.
   example: "Example ID",
-  exampleHint: "Paste an ID from a label to see which pattern fits it.",
-  // How many patterns the example fits, each marked in its row.
+  exampleHint: "Paste an ID from a label to see which pattern matches it.",
+  // How many patterns match the example, each marked in its row.
   exampleFits: (n: number) =>
-    n === 0 ? "No pattern fits it." : n === 1 ? "Fits the marked pattern." : `Fits the ${n} marked patterns.`,
+    n === 0 ? "No pattern matches it." : n === 1 ? "Matches the marked pattern." : `Matches the ${n} marked patterns.`,
   // An empty Read after box: the pattern is looked for anywhere on the label.
   anywhere: "Anywhere",
   pattern: "Pattern",
@@ -91,7 +91,7 @@ export const parseRulesTexts = {
   up: "Up",
   down: "Down",
   remove: "Remove",
-  notRegex: "Not a regex",
+  notRegex: "Not a valid regex",
   // A logo's column head, and what its box says while it holds no hash.
   hash: "Hash",
   notHash: "Not a hash: 16 characters, 0 to 9 and a to f",

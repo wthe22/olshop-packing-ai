@@ -15,7 +15,7 @@ interface FindingWords {
 }
 
 // Why a finding is solved, on its mark's hover.
-const SOLVED = { fixed: ": fixed, read again", taken_off: ": its file was removed" };
+const SOLVED = { fixed: ": fixed", taken_off: ": its file was removed" };
 
 const orders = (n: number) => (n === 1 ? "order" : "orders");
 const pages = (n: number) => (n === 1 ? "page" : "pages");
@@ -34,11 +34,12 @@ export const findingsTexts = {
   reading: "Reading",
   notRead: "Not read",
   // Under the list while files added since the read are listed, and on the buttons that wait.
-  unread: (n: number) => `${count(n, "file", "files")} not read. Read labels to go on.`,
-  unreadTitle: (n: number) => `${count(n, "file", "files")} not read. Read labels first.`,
-  // A finding's mark on hover: "Problem P1", "Warning W2: its file was removed".
-  markTitle: (mark: string, problem: boolean, solved: "fixed" | "taken_off" | null) =>
-    `${problem ? "Problem" : "Warning"} ${mark}${solved === null ? "" : SOLVED[solved]}`,
+  unread: (n: number) =>
+    `${count(n, "file", "files")} ${n === 1 ? "is" : "are"} not read yet. Press Read labels to continue.`,
+  unreadTitle: "Press Read labels first",
+  // A finding's mark on hover: "Problem", "Warning: its file was removed".
+  markTitle: (problem: boolean, solved: "fixed" | "taken_off" | null) =>
+    `${problem ? "Problem" : "Warning"}${solved === null ? "" : SOLVED[solved]}`,
   // A file a finding names, taken off since the read, on hover.
   takenOff: (name: string) => `${name} (removed)`,
   // A finding's words: "2 pages with no Order ID", "1 order repeated: the copy in file 2 left out".
@@ -48,7 +49,7 @@ export const findingsTexts = {
     const files = `${left.length === 1 ? "file" : "files"} ${listed(left)}`;
     const what = copies === 1 ? "copy" : "copies";
     const repeated = `${count(n, "order", "orders")} repeated: the ${what} in ${files} left out`;
-    return kind === "same_orders" ? `All ${repeated}` : repeated;
+    return kind === "same_orders" && n > 1 ? `All ${repeated}` : repeated;
   },
   // The cards' heads; on the Sort screen the problems left are ignored.
   problemsHead: "Problems",
@@ -64,25 +65,26 @@ export const findingsTexts = {
     differs: (n: number) => `${orders(n)} whose copies differ`,
     not_read: (n: number) => `${pages(n)} left out`,
     packing_list: (n: number) => `packing list ${pages(n)} left out`,
-    unknown_page: (n: number) => `${orders(n)} with a page that is no label`,
-    no_area: (n: number) => `${orders(n)} with no area read`,
-    no_ship_by: (n: number) => `${orders(n)} with no ship-by date read`,
-    typed: (n: number) => `${orders(n)} with values given by hand`,
+    unknown_page: (n: number) => `${orders(n)} with a page that is not a label`,
+    no_area: (n: number) => `${orders(n)} with no delivery area`,
+    no_ship_by: (n: number) => `${orders(n)} with no ship-by date`,
+    typed: (n: number) => `${orders(n)} with values entered by hand`,
     no_slip: (n: number) => `${orders(n)} with no packing list`,
     split: (n: number) => `${n === 1 ? "label" : "labels"} with the packing list on the next page`,
-    total_differs: (n: number) => `${orders(n)} whose packing list total differs`,
+    total_differs: (n: number) => `${orders(n)} whose packing list total does not add up`,
     repeats: (n: number) => `${orders(n)} repeated`,
-    saved_earlier: (n: number, batches: number[]) => `${orders(n)} saved in batch ${listed(batches)}, left out`,
+    saved_earlier: (n: number, batches: number[]) =>
+      `${orders(n)} saved in ${batches.length === 1 ? "batch" : "batches"} ${listed(batches)}, left out`,
   } satisfies Record<SummaryKind, (n: number, batches: number[]) => string>,
   fix: "Fix",
-  // After *Fix*, until *Read labels*: "1 fixed: read again".
-  fixed: (n: number) => `${n} fixed: read again`,
+  // After *Fix*, until *Read labels*: "1 fixed".
+  fixed: (n: number) => `${n} fixed`,
   // The table a row opens: its column heads, and the head of the column only some kinds have.
   columns: { order: "Order ID", file: "File", pages: "Pages" },
   detailHead: {
     not_read: "Why",
     courier_unknown: "Clues",
-    typed: "Given",
+    typed: "Entered",
     unknown_page: "Not a label",
     total_differs: "Total",
     saved_earlier: "Saved in",
@@ -104,15 +106,15 @@ export const findingsTexts = {
     no_order_id: "No Order ID",
     other_order: "Another order's page",
   } satisfies Record<PageReason, string>,
-  // An order whose clues name no one courier: "Logo J&T Express, tracking ID fits SiCepat"; two logos
+  // An order whose clues name no one courier: "Logo J&T Express, tracking ID matches SiCepat"; two logos
   // that disagree, "Logos Anteraja and IDX, …".
   clues: (logos: string[], forms: string[]) =>
     [
       logos.length === 0 ? "No logo" : `${logos.length > 1 ? "Logos" : "Logo"} ${both(logos)}`,
-      forms.length === 0 ? "tracking ID fits none" : `tracking ID fits ${either(forms)}`,
+      `tracking ID matches ${forms.length === 0 ? "no courier" : either(forms)}`,
     ].join(", "),
   given: { order_id: "Order ID", tracking_id: "Tracking ID", courier: "Courier" },
-  totals: (printed: number, sum: number) => `${printed}, its lines add up to ${sum}`,
+  totals: (printed: number, sum: number) => `${printed}, but the items add up to ${sum}`,
   batch: (batch: number) => `batch ${batch}`,
   // A Fix's place among its questions: "2 of 5", "Logo 1 of 3".
   step: (at: number, of: number) => `${at} of ${of}`,
@@ -120,10 +122,10 @@ export const findingsTexts = {
   close: "Close",
   // *Ignore and continue*, while a problem is left; *Continue* once none is.
   ignore: "Ignore and continue",
-  ignoreTitle: "Go on to Sort: the problems left stay as they are",
   continue: "Continue",
   // The pick of the orders whose copies differ, opened by its Fix.
-  picksTitle: (n: number) => (n === 1 ? "Which copy of this order is saved?" : `Which copies of these ${count(n, "order", "orders")} are saved?`),
+  picksTitle: (n: number) =>
+    n === 1 ? "Which copy of this order should be saved?" : `Which copies of these ${count(n, "order", "orders")} should be saved?`,
   // The progress of a read again: the files with problems first, then the rest.
   readingFirst: (page: number, pages: number) => `Reading the files with problems: page ${page} of ${pages}`,
   readingRest: (page: number, pages: number) => `Reading the other files: page ${page} of ${pages}`,

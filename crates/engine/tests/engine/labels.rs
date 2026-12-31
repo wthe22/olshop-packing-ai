@@ -246,15 +246,18 @@ caption = \"Order ID\"";
     let refused = |form: &str| add_order_id_form(&written, BUNDLED_CONFIG, "", form).unwrap_err();
     assert_eq!(refused("ORD-\\d{8}"), FormError::Known);
     assert_eq!(refused("  "), FormError::Empty);
-    assert!(matches!(refused("ORD-(\\d"), FormError::BadForm(_)));
+    assert!(matches!(refused("ORD-(\\d"), FormError::BadForm(..)));
     assert_eq!(
         refused(r"ORD-\d*|"),
-        FormError::BadForm("fits an empty text, so it would fit every word".into())
+        FormError::BadForm(
+            r"ORD-\d*|".into(),
+            "also matches empty text, so it would match every word".into()
+        )
     );
     // Compiled as written first: wrapped whole, a stray `)` would make another regex of it.
     assert_eq!(
         refused(r"ORD)|(X").to_string(),
-        "The pattern is not a regex: unopened group."
+        "The pattern ORD)|(X is not a valid regex."
     );
 }
 

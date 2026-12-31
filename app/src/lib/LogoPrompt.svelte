@@ -4,7 +4,7 @@
   // answers. Only the view lives here; the caller sends the answers and nothing is written by this
   // component. A logo is named by a label profile's button, the couriers on lines of their own;
   // **New courier** swaps the answers for the courier form, the label page still beside it, and the
-  // logo goes to the new courier's profile. **Try disabled**, when a profile is off, shows those that
+  // logo goes to the new courier's profile. **Try disabled profiles**, when a profile is off, shows those that
   // fit the label in the answers' place. The foot is the questions': *I don't know*, the step, the end.
   import type { LogoAnswer, LogoView, ProfileOn } from "./api/batch";
   import type { NewCourier } from "./api/couriers";
@@ -43,7 +43,7 @@
     onEnd: () => void;
     // Which logo of the fix this is: "Logo 1 of 3"; none on Check data.
     step?: string | null;
-    // *Try disabled*; none when every profile is on.
+    // *Try disabled profiles*; none when every profile is on.
     tryDisabled?: TryDisabled | null;
   } = $props();
 
@@ -131,7 +131,7 @@
             {@const none = trying.none(logo.hash)}
             <button
               disabled={busy || trying.busy || none}
-              title={none ? texts.questions.disabled.none : texts.questions.disabled.title}
+              title={none ? texts.questions.disabled.none : undefined}
               onclick={() => trying.run(logo.hash, find)}>{texts.questions.disabled.button}</button
             >
           {/if}

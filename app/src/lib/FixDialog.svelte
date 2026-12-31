@@ -126,7 +126,7 @@
     return null;
   }
 
-  // *Try disabled* on the step shown, for the orders `asked`; none while every profile is on.
+  // *Try disabled profiles* on the step shown, for the orders `asked`; none while every profile is on.
   function tryFor(asked: read.AskedOrders): TryDisabled | null {
     if (!latest.any_disabled) return null;
     return {

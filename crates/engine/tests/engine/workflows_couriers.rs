@@ -104,14 +104,12 @@ fn a_refused_courier_says_why_and_writes_nothing() {
         // No courier is named so, but a profile is.
         (
             new("kc", "Kurir Contoh", Some(r"KC\d{10")),
-            CourierError::Profile(
-                r"The tracking ID KC\d{10 is not a regex: unclosed counted repetition.".into(),
-            ),
+            CourierError::Profile(r"The pattern KC\d{10 is not a valid regex.".into()),
         ),
         (
             new("kc", "Kurir Contoh", Some(r"KC\d*|")),
             CourierError::Profile(
-                r"The tracking ID KC\d*| fits an empty text, so it would fit every word.".into(),
+                r"The pattern KC\d*| also matches empty text, so it would match every word.".into(),
             ),
         ),
     ];

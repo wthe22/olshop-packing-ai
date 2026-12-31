@@ -307,7 +307,10 @@ fn checked(
             }
         }
         if let Some(fault) = form_fault(pattern) {
-            return Err(ProfileError::BadForm(pattern.to_string(), fault));
+            return Err(ProfileError::BadForm(
+                pattern.to_string(),
+                fault.to_string(),
+            ));
         }
         tracking_ids.push(TrackingEdit {
             origin: rule.origin,
@@ -362,7 +365,7 @@ impl fmt::Display for ProfileError {
             ProfileError::NameTaken(name) => write!(f, "There is already a profile {name:?}."),
             ProfileError::NoProfile(name) => write!(f, "There is no profile {name:?}."),
             ProfileError::NoCourier(code) => write!(f, "There is no courier {code:?}."),
-            ProfileError::BadForm(pattern, why) => write!(f, "The tracking ID {pattern} {why}."),
+            ProfileError::BadForm(pattern, why) => write!(f, "The pattern {pattern} {why}."),
             ProfileError::NoPattern(caption) => {
                 write!(f, "Type the tracking ID's pattern after {caption}.")
             }

@@ -1,4 +1,4 @@
-// *Try disabled* on a question of the read (new-batch.md): the label profiles that are off, each
+// *Try disabled profiles* on a question of the read (new-batch.md): the label profiles that are off, each
 // tried alone on the label, as if it were on. A dialog keeps one of these: the fits found for the
 // question shown, which take the answers' place until **Back**, or that none fits.
 

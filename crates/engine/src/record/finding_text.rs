@@ -20,8 +20,8 @@ pub fn finding_text(kind: &str, named: &Named<'_>) -> String {
         "qty_total_differs" => {
             let (printed, sum) = named.totals.unwrap_or_default();
             format!(
-                "Packing list total differs for {label}: printed {printed}, its lines add up to \
-                 {sum}. Check that order when packing."
+                "Packing list total does not add up for {label}: printed {printed}, but the items \
+                 add up to {sum}. Check that order when packing."
             )
         }
         "unknown_logo" => format!("Unknown logo on the label of {label}."),
@@ -38,7 +38,7 @@ pub fn finding_text(kind: &str, named: &Named<'_>) -> String {
         ),
         "no_packing_slip" => format!("No packing list for {label}: its items are not known."),
         "slip_next_page" => format!("The packing list of {label} is on the page after its label."),
-        "no_area" => format!("No area read for {label}."),
+        "no_area" => format!("No delivery area read for {label}."),
         "no_ship_by" => {
             format!("No ship-by date read for {label}: see Parse rules, Ship by.")
         }

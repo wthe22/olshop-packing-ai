@@ -144,7 +144,7 @@ four digits, `%y` of two; the date is read with the format directly, and no digi
 that does not read a whole date is refused.
 
 **Checks.** No rule can stop the program or read something else than meant ([D-APP-62](../decisions/app.md)).
-A pattern that is not a regex, or that fits an empty text (it would fit every word), is refused; so are
+A pattern that is not a regex, or that also matches empty text (it would match every word), is refused; so are
 an empty or too long caption, a profile name given twice to one courier, a `courier_code` that names no courier, and a
 logo hash or keyword given to profiles of two couriers that are on, or to a profile and `[not_courier]`,
 each at its second place. Every refusal names its line.
@@ -185,10 +185,10 @@ with none, the rule is added, with no caption first, else last. The logo questio
 with no profile at all writes its profile *Default* with that logo and no tracking ID. **Move to** on Parse
 rules moves a logo, its description with it, from the list that holds it to another profile's `logos` or
 to `not_courier.logos` ([D-UI-53](../decisions/ui-screens.md)). **Enable**
-after **Try disabled** on a read's question sets a profile's `enabled = true`
+after **Try disabled profiles** on a read's question sets a profile's `enabled = true`
 ([D-APP-65](../decisions/app.md)).
 
-**Add pattern** on the question *Which order is this page?* ([New batch](../ui/new-batch.md#the-read-questions))
+**Add pattern** on the question *What is the Order ID of this page?* ([New batch](../ui/new-batch.md#the-read-questions))
 adds an `[[order_id]]` rule with the *Read after* typed as its `caption`: with none, after the last rule
 without a caption, else last; a rule with the same caption and pattern is not added twice
 ([D-APP-59](../decisions/app.md), [D-UI-53](../decisions/ui-screens.md)).

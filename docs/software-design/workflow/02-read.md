@@ -80,7 +80,7 @@ consecutive.
   total and the sum. The Shopee-style slip prints no total and is never checked.
 - **The read never stops to ask** ([D-UI-49](../decisions/ui-screens.md)). What needs an answer is a
   **problem**, a line under the file list for each kind and file, with its **Fix**: an unseen header image (a
-  candidate whose hash is in no list; *Which courier is this logo?*, a courier or *Not a courier* written
+  candidate whose hash is in no list; *Which courier uses this logo?*, a courier or *Not a courier* written
   into `parser.toml` at once, so it is asked once ever, [New batch](../ui/new-batch.md#the-logo-prompt)),
   a label page with no Order ID, an order with no tracking ID, a group of orders whose logo and tracking ID
   name different couriers or none ([New batch](../ui/new-batch.md#the-read-questions)), a sender no
@@ -88,10 +88,10 @@ consecutive.
   it; **Add pattern** and **New courier** write `parser.toml`. A fix changes the open draft at once; the list
   shows it at the next **Read labels**, which reads the files with problems first.
 - **Ignore and continue** goes on with the problems left as read: the page left out, the order with no
-  tracking ID or courier (sorted normally; only a filter on `courier` or `tracking_id` cannot see it),
+  tracking ID or courier (sorted as usual, but a filter on courier or tracking ID will not find it),
   under **No account**, the first copy kept. Everything else found is a **warning**, which needs no fix.
-  Two warnings say a rule does not fit ([D-UI-53](../decisions/ui-screens.md)): an order with no ship-by
-  date read (every label prints one, so no `[[ship_by]]` rule fits it), and a page kept with an order that
+  Two warnings say a rule does not match ([D-UI-53](../decisions/ui-screens.md)): an order with no ship-by
+  date read (every label prints one, so no `[[ship_by]]` rule matches it), and a page kept with an order that
   shows no label and no items (a packing list whose heading `[packing_list]` does not name).
 
 - **The account of each copy**: the longest listed shop name found in its sender names its shop; its account

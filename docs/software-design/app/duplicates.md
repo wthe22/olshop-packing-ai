@@ -58,7 +58,7 @@ others ([New batch](../ui/new-batch.md)); one is taken off before the batch goes
 | **The copies differ** | The one the owner picks; nothing is picked for the owner, and the batch goes on to the plan only once each such order has a pick ([D-UI-35](../decisions/ui-screens.md)) |
 | **Left out** (picked) | None: every copy is left out and the order is not saved, so a later batch that reads its right copy saves it |
 | **Saved earlier today**, every copy the same as saved | None: each copy is left out as `saved_earlier`, named with its batch |
-| **Saved earlier today**, a copy printing otherwise | Nothing until the owner picks: **Keep batch 1's** (every copy left out as `saved_earlier`) or a copy, saved in this batch too ([D-UI-37](../decisions/ui-screens.md)) |
+| **Saved earlier today**, a copy printing otherwise | Nothing until the owner picks: **Keep batch 1's copy** (every copy left out as `saved_earlier`) or a copy, saved in this batch too ([D-UI-37](../decisions/ui-screens.md)) |
 
 At most one copy of each repeated order stays in a batch; the app never writes two and never merges them
 ([D-APP-23](../decisions/app-features.md)). A pick that leaves out every order of the batch is refused. An

@@ -83,6 +83,23 @@ test("Add pattern drafts from the Order ID typed, not from the page's guess", as
   assert.ok(screen.getByText(words.form.fits("260000ABCD1EFG")));
 });
 
+test("Use and Save say what to type while their box is empty; a pattern that is no regex is said under its box", async () => {
+  const title = (name) => screen.getByRole("button", { name }).title;
+  draw(tracking(null, "JY0000001234"));
+  assert.equal(title(words.use), "");
+  await fireEvent.input(box(), { target: { value: " " } });
+  assert.equal(title(words.use), words.trackingId.typeFirst);
+  cleanup();
+
+  draw({ kind: "order_id", key: "o", asked: { at, file: "a.pdf", last: 1, guess: null } });
+  assert.equal(title(words.use), words.orderId.typeFirst);
+  await fireEvent.click(screen.getByRole("button", { name: words.addForm }));
+  assert.equal(title(words.save), words.form.typeFirst);
+  await fireEvent.input(formBox(), { target: { value: "\\d{10" } });
+  assert.equal(title(words.save), "");
+  assert.ok(screen.getByText(words.form.notRegex));
+});
+
 test("Read after starts empty, read anywhere, and is sent with the form", async () => {
   const saved = [];
   draw({ kind: "order_id", key: "o", asked: { at, file: "a.pdf", last: 1, guess: "260000ABCD1EFG" } }, async (caption, form) => {

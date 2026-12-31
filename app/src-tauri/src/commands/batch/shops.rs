@@ -73,7 +73,7 @@ pub(super) fn answer_shop(state: &AppState, answer: &ShopAnswer) -> Result<ReadR
             (answer.shops.iter()).find(|row| !open.draft.labels_print(&row.read, &row.shop))
         {
             return Err(format!(
-                "{} is not on its labels: type the sender as the label prints it.",
+                "\"{}\" is not printed on these labels. Type the sender as the label prints it.",
                 row.shop.trim()
             ));
         }

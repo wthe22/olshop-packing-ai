@@ -7,7 +7,7 @@
   listed as left out with the reason `saved_earlier` and that batch, and named under the file list. An
   amend leaves its own batch out of this set; the newest batch that holds the order is the one compared.
 - Such an order with a copy that prints otherwise waits for the owner's pick, as a changed repeat does:
-  **Keep batch 1's** leaves every copy out as `saved_earlier`; a copy picked is saved in this batch too
+  **Keep batch 1's copy** leaves every copy out as `saved_earlier`; a copy picked is saved in this batch too
   ([D-UI-37](../decisions/ui-screens.md)).
 - The orders taken out are one warning: tracking ID, batch, group and time.
 

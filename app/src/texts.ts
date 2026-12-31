@@ -92,11 +92,12 @@ export const texts = {
     // A file's modify time, which is when it was downloaded: "downloaded 11:02".
     downloaded: (time: string) => `downloaded ${time}`,
     open: "Open",
-    openTitle: "Show this file",
     remove: "×",
     removeTitle: "Remove this file",
+    // The same, grey while the labels are read.
+    removeWaits: "Files cannot be removed while the labels are being read",
     selected: (files: number, pages: number) =>
-      `Selected: ${count(files, "file", "files")} · ${count(pages, "page", "pages")}`,
+      `${count(files, "file", "files")} · ${count(pages, "page", "pages")}`,
     read: "Read labels",
     // "Reading labels: page 143 of 257 (file 1 of 2)".
     reading: (page: number, pages: number, file: number, files: number) =>
@@ -124,10 +125,12 @@ export const texts = {
     newName: "Name of the new account",
     accountOf: (who: string) => `Account of ${who}`,
     save: "Save",
+    // The tooltip of **Save** while a row has no shop or no account.
+    saveWaits: "Fill in the shop and the account on each row first",
   },
 
   logo: {
-    title: "Which courier is this logo?",
+    title: "Which courier uses this logo?",
     // The doc's counts line: "4 pages · 4 orders".
     counts: (pages: number, orders: number) =>
       `${count(pages, "page", "pages")} · ${count(orders, "order", "orders")}`,

@@ -1,7 +1,7 @@
 <script lang="ts">
   // Rows of rules tried in order, each a caption, a pattern or a date format, and a description,
   // with ↑ and ↓ to move a row, × to take it out and + Add for another: a label profile's tracking
-  // IDs, the Order ID and the ship-by date. A pattern box says *Not a regex* under it while it is
+  // IDs, the Order ID and the ship-by date. A pattern box says *Not a valid regex* under it while it is
   // not one; a date format is checked when it is written. Under patterns, an example ID copied from a
   // label is tried on them, and the line says which fit it; it is the screen's only, never saved. A
   // row keeps its `origin`, so what the owner did not change stays as written.

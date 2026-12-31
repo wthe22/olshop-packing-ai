@@ -222,7 +222,7 @@ fn filled(entries: &[String]) -> Vec<&str> {
 
 fn regex(form: &str) -> Result<(), ListError> {
     match form_fault(form) {
-        Some(fault) => Err(ListError::BadForm(form.to_string(), fault)),
+        Some(fault) => Err(ListError::BadForm(form.to_string(), fault.to_string())),
         None => Ok(()),
     }
 }
@@ -367,7 +367,7 @@ impl fmt::Display for ListError {
         match self {
             ListError::Check(error) => error.fmt(f),
             ListError::Empty => f.write_str("Keep at least one."),
-            ListError::BadForm(form, why) => write!(f, "{form} {why}."),
+            ListError::BadForm(form, why) => write!(f, "The pattern {form} {why}."),
             ListError::NotDateForm(format) => {
                 write!(
                     f,

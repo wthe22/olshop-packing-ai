@@ -114,7 +114,7 @@ export const profilesOn = (rules: ParseRules): ProfileOn[] => {
       name: profile.name,
     }));
   // Each courier with no profile at all, under the name the profile an answer makes for it; one whose
-  // profiles are off is found by *Try disabled*.
+  // profiles are off is found by *Try disabled profiles*.
   const none = rules.couriers
     .filter((courier) => !rules.profiles.some((profile) => profile.courier_code === courier.code))
     .map((courier) => ({ courier: courier.code, courier_name: courier.name, name: DEFAULT_PROFILE }));
