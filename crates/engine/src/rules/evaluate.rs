@@ -4,6 +4,7 @@
 use jiff::civil::Date;
 
 use super::condition::{Condition, NumberOp, TextOp};
+use crate::ids::OrderId;
 use crate::names::Names;
 use crate::text::spaceless;
 use crate::workflows::courier_name;
@@ -47,6 +48,10 @@ pub trait FilterFields {
     /// The courier's code; empty when no courier is named.
     fn courier(&self) -> &str;
     fn order_id(&self) -> &str;
+    /// The label's other Order IDs: a comparison with `order_id` is true when one of them all passes.
+    fn other_order_ids(&self) -> &[OrderId] {
+        &[]
+    }
     /// Empty when the label printed none.
     fn tracking_id(&self) -> &str;
     fn ship_by(&self) -> Option<Date>;
@@ -77,9 +82,12 @@ fn filter_text(
     if field == "address" {
         return test(&order.address());
     }
+    if field == "order_id" {
+        let others = order.other_order_ids().iter().map(OrderId::as_str);
+        return std::iter::once(order.order_id()).chain(others).any(test);
+    }
     let single = match field {
         "courier" => Some(order.courier()),
-        "order_id" => Some(order.order_id()),
         "tracking_id" => Some(order.tracking_id()),
         "account" => Some(order.account()),
         "shop" => Some(order.shop()),

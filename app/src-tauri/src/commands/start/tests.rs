@@ -24,7 +24,7 @@ fn about_names_the_schema_of_every_stored_file_and_what_it_migrates() {
         .collect();
     let want: [(&str, &str, &[&str]); 10] = [
         ("day.toml", "4.0", &["3.0", "3.1", "3.2"]),
-        ("pages.csv", "1.0", &[]),
+        ("pages.csv", "1.1", &[]),
         ("order-contents.csv", "1.0", &[]),
         ("problems.toml", "1.0", &[]),
         ("summary.toml", "1.0", &[]),

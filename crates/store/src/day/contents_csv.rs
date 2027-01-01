@@ -33,7 +33,7 @@ pub(super) fn text_of(contents: &BTreeMap<u16, OrderContent>) -> String {
 
 /// The contents by ID, each item in the file's order; the error names the line and what is wrong.
 pub(super) fn contents_of(text: &str) -> Result<BTreeMap<u16, OrderContent>, (usize, String)> {
-    let table = Table::read(text, &HEADER)?;
+    let table = Table::read(text, &HEADER, &[])?;
     let mut contents: BTreeMap<u16, OrderContent> = BTreeMap::new();
     for (line, cell) in table.rows() {
         let needed = |at: usize| -> Result<u16, (usize, String)> {

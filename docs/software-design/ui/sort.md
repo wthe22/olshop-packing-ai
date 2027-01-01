@@ -8,7 +8,7 @@ another rule or untick a group; every other change is made to the rule itself, o
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │  Wed, 7 Oct 2026 (today)                                                               │
-│  Batch 3 · Sort rule: [default ▾] [Edit] · 257 pages · 256 orders                [Back] │
+│  Batch 3 · Sort rule: [default ▾] [Edit] · 257 pages · 256 labels                [Back] │
 │  3 shops: Toko Alfa · Toko Beta · Toko Gamma   2 input PDFs ▸                          │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │  ┌ Reminders ─────────────────────────────────────────────────────────────────────┐    │
@@ -28,7 +28,7 @@ another rule or untick a group; every other change is made to the rule itself, o
 │  ┌ Problems ignored ──────────────────────────────────────────────────────────────┐    │
 │  │   1  order with no tracking ID ▸                                                │    │
 │  ├ Warnings ──────────────────────────────────────────────────────────────────────┤    │
-│  │   3  orders with no packing list ▸                                              │    │
+│  │   3  labels with no packing list ▸                                              │    │
 │  └────────────────────────────────────────────────────────────────────────────────┘    │
 │  Saved on the 7 dates before: not checked                                              │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
@@ -38,7 +38,7 @@ another rule or untick a group; every other change is made to the rule itself, o
 
 - **Rows** are the groups of the chosen sort rule ([The sort rule](#the-sort-rule)), in order; each takes its orders from what the rows above left ([03 Plan](../workflow/03-plan.md#9-the-plan)).
   The header counts *· 12 already saved on this date, left out* when an earlier batch of the date saved some of
-  the read's orders (they are not among its *256 orders*), and leaves it out at 0. Last, under the groups: the **Problems ignored** and **Warnings** cards of
+  the read's orders (they are not among its *256 labels*), and leaves it out at 0. Last, under the groups: the **Problems ignored** and **Warnings** cards of
   the read ([New batch › After the read](new-batch.md#after-the-read)), without **Fix**, the repeated
   copies left out a row of Warnings opening their table; then the dates before, *Saved on the 7 dates before: not checked* (no **Check**
   here), *none*, or *2 orders also saved on the 7 dates before ▸* with the files that hold them, opening their table
@@ -61,7 +61,7 @@ another rule or untick a group; every other change is made to the rule itself, o
 - **Edit**, beside the rule, opens [Sort rules](sort-rules.md) on the chosen rule (on a *Custom* plan, the
   rule it started from), where the groups, their order, their filters and the label orders are changed;
   a saved change rebuilds the plan from that rule at once.
-- A group that takes 0 orders is grey, *0* under Orders and *No PDF* for its file.
+- A group that takes 0 orders is grey, *0* under Labels and *No PDF* for its file.
 - **File name** is the group PDF's, `{batch}-{code} {name} x{count}` ([groups](../labels/groups.md#file-names)),
   as text. Two groups of the rule whose names are equal (upper and lower case count as the same) say so
   beside the second, and **Save batch** is grey, its tooltip *Two groups have the same file name. Rename one

@@ -58,8 +58,8 @@ fn assert_exported(state: &AppState, csv: &Path) {
     let query = shown_query(state).unwrap();
     export_csv(&query, csv, &AtomicBool::new(false), |_| {}).unwrap();
     let text = fs::read_to_string(csv).unwrap();
-    let heads = "\u{feff}Read Time,Batch,Input Hash,Input Page,Shop,Order ID,Courier,Tracking ID,Qty,\
-                 Product Name,Variant,SKU,Weight (g),Ship By,Province,City,District";
+    let heads = "\u{feff}Read Time,Batch,Input Hash,Input Page,Shop,Order ID,Other Order IDs,Courier,\
+                 Tracking ID,Qty,Product Name,Variant,SKU,Weight (g),Ship By,Province,City,District";
     assert_eq!(text.lines().next(), Some(heads));
     assert!(text.ends_with("\r\n"));
     let firsts = text.lines().filter(|line| line.starts_with(DAY)).count();

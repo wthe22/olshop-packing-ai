@@ -18,6 +18,7 @@ interface FindingWords {
 const SOLVED = { fixed: ": fixed", taken_off: ": its file was removed" };
 
 const orders = (n: number) => (n === 1 ? "order" : "orders");
+const labels = (n: number) => (n === 1 ? "label" : "labels");
 const pages = (n: number) => (n === 1 ? "page" : "pages");
 
 // "J&T Express", "J&T Express or SiCepat".
@@ -57,21 +58,21 @@ export const findingsTexts = {
   warningsHead: "Warnings",
   // A kind's words after its count: "pages with no Order ID".
   row: {
-    unknown_logo: (n: number) => `${orders(n)} with an unknown logo`,
+    unknown_logo: (n: number) => `${labels(n)} with an unknown logo`,
     no_order_id: (n: number) => `${pages(n)} with no Order ID`,
-    courier_unknown: (n: number) => `${orders(n)} with an unknown courier`,
-    no_tracking_id: (n: number) => `${orders(n)} with no tracking ID`,
-    no_account: (n: number) => `${orders(n)} from a shop with no account`,
+    courier_unknown: (n: number) => `${labels(n)} with an unknown courier`,
+    no_tracking_id: (n: number) => `${labels(n)} with no tracking ID`,
+    no_account: (n: number) => `${labels(n)} from a shop with no account`,
     differs: (n: number) => `${orders(n)} whose copies differ`,
     not_read: (n: number) => `${pages(n)} left out`,
     packing_list: (n: number) => `packing list ${pages(n)} left out`,
-    unknown_page: (n: number) => `${orders(n)} with a page that is not a label`,
-    no_area: (n: number) => `${orders(n)} with no delivery area`,
-    no_ship_by: (n: number) => `${orders(n)} with no ship-by date`,
-    typed: (n: number) => `${orders(n)} with values entered by hand`,
-    no_slip: (n: number) => `${orders(n)} with no packing list`,
-    split: (n: number) => `${n === 1 ? "label" : "labels"} with the packing list on the next page`,
-    total_differs: (n: number) => `${orders(n)} whose packing list total does not add up`,
+    unknown_page: (n: number) => `${labels(n)} with an unknown page after ${n === 1 ? "it" : "them"}`,
+    no_area: (n: number) => `${labels(n)} with no delivery area`,
+    no_ship_by: (n: number) => `${labels(n)} with no ship-by date`,
+    typed: (n: number) => `${labels(n)} with values entered by hand`,
+    no_slip: (n: number) => `${labels(n)} with no packing list`,
+    split: (n: number) => `${labels(n)} with the packing list on the next page`,
+    total_differs: (n: number) => `${labels(n)} whose packing list total does not add up`,
     repeats: (n: number) => `${orders(n)} repeated`,
     saved_earlier: (n: number, batches: number[]) =>
       `${orders(n)} saved in ${batches.length === 1 ? "batch" : "batches"} ${listed(batches)}, left out`,
@@ -85,7 +86,7 @@ export const findingsTexts = {
     not_read: "Why",
     courier_unknown: "Clues",
     typed: "Entered",
-    unknown_page: "Not a label",
+    unknown_page: "Unknown page",
     total_differs: "Total",
     saved_earlier: "Saved in",
   } as Partial<Record<SummaryKind, string>>,

@@ -60,7 +60,7 @@
             <tr>
               <th class="tick"></th>
               <th>{words.dateHead}</th>
-              <th class="number">{words.ordersHead}</th>
+              <th class="number">{words.labelsHead}</th>
               <th class="number">{words.inputsHead}</th>
               <th class="number">{words.outputsHead}</th>
               <th class="number">{words.dataHead}</th>

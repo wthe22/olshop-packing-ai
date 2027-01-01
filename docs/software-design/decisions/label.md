@@ -237,3 +237,24 @@ product itself. Read again with these rules, the sample input PDFs read exactly 
 
 **Applies to.** [reading](../labels/reading.md#the-label-part), [courier](../labels/courier.md),
 [parser](../rules-file/parser.md).
+
+## D-LABEL-37 — A label of two orders keeps both Order IDs; its items are the label's
+
+**Decision.** A label that prints more than one Order ID is one label. `order_id` of `pages.csv` is its main order, the one
+at the bottom of the page; the others stand in a column of their own, `other_order_ids`, with a `+` between them when there
+are more than one. A page after the first keeps the Order ID printed on it. Search, Reprint, the reminders, the filters and the 7
+dates before find the label by any of its IDs, and the checker names an order that is also on another printed label. Its items
+are the label's: they are never split between its orders. The column makes the file's schema 1.1: dates saved before it open
+as they are, and **Fix** on Check data adds an ID that is missing. The file's new name, `label-pages.csv`, comes with v0.14,
+when every date is migrated anyway.
+
+**Why.** The owner (2027-01-01): "main order id, which is always at the bottom of the page, fills order_id. then other listed
+order ids go to a new column, named other_order_ids, which is a list of order ids, separated by +"; "its continuation pages
+will list down whatever order id is written on that page"; "you have no way to know what items are in order 1 and order 2". The
+platform sends two orders of one buyer in one package now and then: 4 labels of the 31,683 read from the owner's input PDFs, none
+with three orders, and on each the ID printed most often is the one at the bottom. Before, the second ID was dropped without a word.
+A file with a row for each order would say no more, and give every date a seventh file.
+
+**Applies to.** [reading](../labels/reading.md#a-label-of-two-orders), [pages.csv](../data/files.md#pagescsv),
+[duplicates](../app/duplicates.md#1-copies), [verification](../app/verification.md), [Search](../ui/search.md),
+[Reprint](../ui/reprint.md), [Reminders](../ui/reminders.md), [Check data](../ui/check-data.md).

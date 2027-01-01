@@ -1,6 +1,7 @@
 //! `pages.csv`: a row for every page of every input, sorted by input and page. Where the page was
-//! printed (`batch_id`, `group_code`, `output_page`), and what it reads as: its copy's Order ID and
-//! its part, and on part 1 the order's values, with the values the owner typed.
+//! printed (`batch_id`, `group_code`, `output_page`), and what it reads as: its copy's Order ID (the
+//! one the page prints, when its label is for two orders) and its part, and on part 1 the order's
+//! values, with the values the owner typed.
 
 use jiff::civil::Date;
 use packing_engine::ids::{BatchId, CourierCode, OrderId, PdfId, TrackingId};
@@ -9,7 +10,7 @@ use packing_engine::schema::Schema;
 
 use super::csv::{Table, number, text, text_cell};
 
-pub const PAGES_CSV_SCHEMA: Schema = Schema::new(1, 0);
+pub const PAGES_CSV_SCHEMA: Schema = Schema::new(1, 1);
 
 const HEADER: [&str; 17] = [
     "pdf_id",
@@ -31,6 +32,12 @@ const HEADER: [&str; 17] = [
     "district",
 ];
 
+/// The columns a file of schema 1.0 does not have.
+const ADDED: [&str; 1] = ["other_order_ids"];
+
+/// Between the IDs of a cell of several.
+const ID_SEPARATOR: &str = "+";
+
 /// A page as its row holds it.
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct PageRow {
@@ -39,7 +46,8 @@ pub(super) struct PageRow {
     pub batch: BatchId,
     /// The group PDF it is printed in, and its page there; none: not printed.
     pub printed: Option<(String, u16)>,
-    /// Its copy's Order ID and its place in the copy; none: a page in no copy.
+    /// Its copy's Order ID, a later page's the one it prints, and its place in the copy; none: a page
+    /// in no copy.
     pub copy: Option<(OrderId, u8)>,
     /// Part 1 only; empty on another part and on a page in no copy.
     pub values: RowValues,
@@ -56,6 +64,8 @@ pub(super) struct RowValues {
     pub ship_by_date: Option<Date>,
     pub weight: Option<u32>,
     pub area: Area,
+    /// Its label's Order IDs besides the main one.
+    pub other_order_ids: Vec<OrderId>,
 }
 
 impl RowValues {
@@ -80,7 +90,7 @@ impl PageRow {
 
 pub(super) fn text_of<'a>(rows: impl Iterator<Item = &'a PageRow>) -> String {
     text(
-        &HEADER,
+        &[HEADER.as_slice(), &ADDED].concat(),
         &PAGES_CSV_SCHEMA.to_string(),
         rows.map(|row| {
             let some = |value: Option<String>| value.unwrap_or_default();
@@ -103,14 +113,27 @@ pub(super) fn text_of<'a>(rows: impl Iterator<Item = &'a PageRow>) -> String {
                 some(values.area.province.clone()),
                 some(values.area.city.clone()),
                 some(values.area.district.clone()),
+                ids_text(&values.other_order_ids),
             ]
         }),
     )
 }
 
+fn ids_text(ids: &[OrderId]) -> String {
+    let ids: Vec<&str> = ids.iter().map(OrderId::as_str).collect();
+    ids.join(ID_SEPARATOR)
+}
+
+fn ids_of(cell: &str) -> Vec<OrderId> {
+    (cell.split(ID_SEPARATOR).map(str::trim))
+        .filter(|id| !id.is_empty())
+        .map(OrderId::new)
+        .collect()
+}
+
 /// Every row of the file, each with its line; the error names the line and what is wrong.
 pub(super) fn rows_of(text: &str) -> Result<Vec<(usize, PageRow)>, (usize, String)> {
-    let table = Table::read(text, &HEADER)?;
+    let table = Table::read(text, &HEADER, &ADDED)?;
     table
         .rows()
         .map(|(line, cells)| {
@@ -173,6 +196,7 @@ fn read_row(cell: &[&str]) -> Result<PageRow, String> {
                 city: text_cell(cell[15]),
                 district: text_cell(cell[16]),
             },
+            other_order_ids: ids_of(cell[17]),
         },
     })
 }
@@ -199,6 +223,9 @@ mod tests {
                 city: None,
                 district: Some("Wonokromo".into()),
             },
+            other_order_ids: ["580000000000000002", "580000000000000003"]
+                .map(OrderId::new)
+                .to_vec(),
         };
         let second = PageRow::blank(PdfId::new(1), 2, BatchId::FIRST);
         let text = text_of([&first, &second].into_iter());
@@ -207,10 +234,20 @@ mod tests {
             text.lines()
                 .next()
                 .unwrap()
-                .ends_with(",district,schema:1.0")
+                .ends_with(",district,other_order_ids,schema:1.1")
         );
+        assert!(text.contains(",Wonokromo,580000000000000002+580000000000000003,\n"));
         let read = rows_of(&text).unwrap();
         assert_eq!(read, [(2, first), (3, second)]);
+    }
+
+    #[test]
+    fn a_file_saved_before_the_other_order_ids_reads_with_none() {
+        let text = "pdf_id,page,batch_id,group_code,output_page,order_id,part,shop,courier_code,\
+                    tracking_id,content_id,total_quantity,ship_by_date,weight_grams,province,city,\
+                    district,schema:1.0\n1,1,1,A,1,580000000000000001,1,,,,,,,,,,,\n";
+        let read = rows_of(text).unwrap();
+        assert!(read[0].1.copy.is_some() && read[0].1.values.other_order_ids.is_empty());
     }
 
     #[test]

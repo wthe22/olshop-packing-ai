@@ -96,14 +96,14 @@ fn reminders_of(
     (groups.iter())
         .flat_map(|group| (group.contents.iter()).map(move |block| (group, block)))
         .flat_map(|(group, block)| (block.orders.iter()).map(move |&at| (group, at)))
-        .filter_map(|(group, at)| {
-            let order_id = &open.draft.copies[at].order_id;
-            let one = kept.iter().find(|one| one.order_id.same_as(order_id))?;
-            Some(PlanReminder {
-                order_id: one.order_id.to_string(),
-                group: format!("{batch}-{}", group.code),
-                notes: one.notes.clone(),
-            })
+        .flat_map(|(group, at)| {
+            let copy = &open.draft.copies[at];
+            (kept.iter().filter(move |one| copy.is_of(&one.order_id))).map(move |one| (group, one))
+        })
+        .map(|(group, one)| PlanReminder {
+            order_id: one.order_id.to_string(),
+            group: format!("{batch}-{}", group.code),
+            notes: one.notes.clone(),
         })
         .collect()
 }

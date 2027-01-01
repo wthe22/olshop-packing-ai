@@ -1,8 +1,8 @@
 //! `packing-cli dump`: what reading the label files gives, as JSON, with nothing saved — the
 //! local baseline of the owner's sample files is made of it. Read with the bundled rules, whatever
 //! the program folder holds, so the same files always give the same text. A key that is mostly
-//! empty (pages left out, a missing slip, a split label) is written only when it holds something,
-//! so the baseline of a file it does not touch stays as it was.
+//! empty (pages left out, other Order IDs, a missing slip, a split label) is written only when it
+//! holds something, so the baseline of a file it does not touch stays as it was.
 
 use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
@@ -120,6 +120,9 @@ fn copy_json(copy: &Copy, workflows: &Workflows) -> Value {
         "lines": lines,
         "qty_total": copy.total_quantity,
     });
+    if !copy.other_ids.ids.is_empty() {
+        value["other_order_ids"] = json!(copy.other_ids.ids);
+    }
     if copy.slip_missing {
         value["slip_missing"] = json!(true);
     }

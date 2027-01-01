@@ -10,7 +10,7 @@ traces to the pages it was read from.
 | File | Holds |
 |---|---|
 | `day.toml` 4.0 | What the owner did: the inputs, the sort rules as used, the batches and their group PDFs, the printed ticks and *Sent*. No value typed |
-| `pages.csv` 1.0 | A row for every page of every input: where it was printed, and what it reads as, a value typed or picked included |
+| `pages.csv` 1.1 | A row for every page of every input: where it was printed, and what it reads as, a value typed or picked included |
 | `order-contents.csv` 1.0 | The items of each order content; orders packed alike share one ([D-LABEL-15](../decisions/label.md)) |
 | `problems.toml` 1.0 | What to take note of, by page: problems, warnings, why a page was left out; the verifier's findings on a batch saved anyway; the owner's answers, for reference only |
 | `summary.toml` 1.0 | Every count of each batch, kept for speed: counted from the files above |
@@ -30,7 +30,8 @@ traces to the pages it was read from.
   writes it again.
 - **CSV**: the field names are the headers; an absent value is an empty cell; a text with a comma or a quote
   is quoted. The last column's header is `schema:1.0` and its cells are empty: a reader finds a column by its
-  header and passes over that one; a new column goes before it ([D-APP-35](../decisions/versions.md)).
+  header and passes over that one; a new column goes before it ([D-APP-35](../decisions/versions.md)). `pages.csv`
+  says `schema:1.1`: a file of 1.0 has no `other_order_ids`, and reads as one with none.
 - **TOML**: a list with nothing in it is left out. The types are those of
   [data](README.md#types-versions-and-names).
 
@@ -153,15 +154,16 @@ out at the next write.
 ## `pages.csv`
 
 A row for every page of every input, sorted by input and page; a page is never skipped, and a gap is
-damage. A page holds one label at most: the owner's exports are A6, one label a page.
+damage. A page holds one label at most: the owner's exports are A6, one label a page. A label is of one order; a rare
+one, of two orders sent in one package ([D-LABEL-37](../decisions/label.md)).
 
 ```
-pdf_id,page,batch_id,group_code,output_page,order_id,part,shop,courier_code,tracking_id,content_id,total_quantity,ship_by_date,weight_grams,province,city,district,schema:1.0
-1,1,1,A,1,580000000000000001,1,Toko Alfa,jnt-express,JY0000001234,1,,2026-10-08,500,JAWA BARAT,KAB. CONTOH,CONTOH TENGAH,
-1,2,1,Z,1,580000000000000002,1,Toko Alfa,spx,SPXID00000000001,2,,2026-10-08,1000,JAWA BARAT,KAB. CONTOH,CONTOH UTARA,
-1,3,1,,,,,,,,,,,,,,,
-2,1,2,A,1,580000000000000003,1,Toko Beta,jnt-express,JY0000005678,1,,2026-10-09,500,JAWA TIMUR,KOTA CONTOH,CONTOH SELATAN,
-2,2,2,A,2,580000000000000003,2,,,,,,,,,,,
+pdf_id,page,batch_id,group_code,output_page,order_id,part,shop,courier_code,tracking_id,content_id,total_quantity,ship_by_date,weight_grams,province,city,district,other_order_ids,schema:1.1
+1,1,1,A,1,580000000000000001,1,Toko Alfa,jnt-express,JY0000001234,1,,2026-10-08,500,JAWA BARAT,KAB. CONTOH,CONTOH TENGAH,,
+1,2,1,Z,1,580000000000000002,1,Toko Alfa,spx,SPXID00000000001,2,,2026-10-08,1000,JAWA BARAT,KAB. CONTOH,CONTOH UTARA,580000000000000004,
+1,3,1,,,,,,,,,,,,,,,,
+2,1,2,A,1,580000000000000003,1,Toko Beta,jnt-express,JY0000005678,1,,2026-10-09,500,JAWA TIMUR,KOTA CONTOH,CONTOH SELATAN,,
+2,2,2,A,2,580000000000000003,2,,,,,,,,,,,,
 ```
 
 - **Where it was printed**: `batch_id`, `group_code`, `output_page`. A group's rows run from `output_page` 1
@@ -173,6 +175,9 @@ pdf_id,page,batch_id,group_code,output_page,order_id,part,shop,courier_code,trac
   Search match printed rows only.
 - **What it reads as**: the order's values are on its part 1 only; a part 2 row has its Order ID and part. A
   value the owner typed or picked is the row's value.
+- **A label of two orders**: `order_id` is its main order, the one printed at the bottom of the page; `other_order_ids`
+  on its part 1 holds its others, with a `+` between them when there are more than one. A later part has the Order ID
+  printed on that page, which may be another one than the main. Its items are the label's: nothing says whose they are.
 - **Written**: a save or an amend writes its batch's rows whole; an undo takes them out; a Fix writes only
   the values, from `order_id` on, never `part` ([21](../workflow/05-after-save.md#21-check-and-fix)).
 
@@ -183,7 +188,7 @@ Page {
   batch_id: BatchID               // kept for speed: the input's batch in day.toml, so the row reads alone
   group_code: Option<String>      // the group PDF it is printed in; none: not printed
   output_page: Option<u16>        // its page in that group PDF, from 1
-  order_id: String                // its copy's order; empty: a page in no copy
+  order_id: String                // part 1: its copy's main order; a later part: the one it prints; empty: a page in no copy
   part: Option<u8>                // its place in its copy, 1, 2, …; none: a page in no copy
   shop: String                    // part 1: the listed shop found, else the sender as read; empty: no sender
   courier_code: Option<CourierCode>   // part 1; none: no clue named one
@@ -195,6 +200,7 @@ Page {
   province: String                // part 1; the receiver's area as printed (reading.md); empty: not printed or not read
   city: String                    // part 1
   district: String                // part 1
+  other_order_ids: List<String>   // part 1; the label's other orders, joined with "+"; empty: none
 }
 ```
 

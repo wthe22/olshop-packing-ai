@@ -18,22 +18,22 @@ batch can still be saved ([D-APP-59](../decisions/app.md), [D-UI-49](../decision
 | Block | Any of the above, under the list | *`<n>` files cannot be read. Remove them to read the labels.*; **Read labels**' tooltip *Remove the files marked in red first* |
 | Stop | `parser.toml` or `config.toml` has a mistake | A card: **`<file>` has a mistake**, *Line `<n>`* and the line as written, the reason, *Fix this line, then read again.*, **Show** |
 | Stop | `parser.toml` still holds `instant_tags` or lacks `[order_id] captioned`, `[ship_by] captions` or `[packing_list] text` | A card: **parser.toml needs new lines**, the line to take out, a short reason, the lines to add in a block, *Save the file, then read again.* ([D-APP-60](../decisions/app.md)) |
-| Problem | A logo no rule knows | *`<n>` orders with an unknown logo* **Fix** ([the logo prompt](new-batch.md#the-logo-prompt)) |
+| Problem | A logo no rule knows | *`<n>` labels with an unknown logo* **Fix** ([the logo prompt](new-batch.md#the-logo-prompt)) |
 | Problem | A label page with no Order ID | *`<n>` pages with no Order ID* **Fix** ([the read questions](new-batch.md#the-read-questions)) |
-| Problem | No clue names the courier, or two do | *`<n>` orders with an unknown courier* **Fix**; its table's *Clues*: *Logo J&T Express, tracking ID matches SiCepat*, *No logo, tracking ID matches no courier* |
-| Problem | No tracking ID read | *`<n>` orders with no tracking ID* **Fix** |
-| Problem | A sender no account lists | *`<n>` orders from a shop with no account* **Fix** ([the shop prompt](new-batch.md#the-shop-prompt)) |
+| Problem | No clue names the courier, or two do | *`<n>` labels with an unknown courier* **Fix**; its table's *Clues*: *Logo J&T Express, tracking ID matches SiCepat*, *No logo, tracking ID matches no courier* |
+| Problem | No tracking ID read | *`<n>` labels with no tracking ID* **Fix** |
+| Problem | A sender no account lists | *`<n>` labels from a shop with no account* **Fix** ([the shop prompt](new-batch.md#the-shop-prompt)) |
 | Problem | Copies of one order that differ | *`<n>` orders whose copies differ* **Fix** ([the pick](new-batch.md#the-pick)) |
 | Problem | A fix given, not yet read | Beside its row: *`<n>` fixed* |
 | Warning | Pages left out | *`<n>` pages left out*; its table's *Why*: *Not a label*, *Another order's page* |
 | Warning | Packing list pages | *`<n>` packing list pages left out* |
-| Warning | Values typed or picked | *`<n>` orders with values entered by hand*; its table's *Entered*: *Order ID*, *Tracking ID*, *Courier* |
-| Warning | A label without a packing slip | *`<n>` orders with no packing list* |
+| Warning | Values typed or picked | *`<n>` labels with values entered by hand*; its table's *Entered*: *Order ID*, *Tracking ID*, *Courier* |
+| Warning | A label without a packing slip | *`<n>` labels with no packing list* |
 | Warning | The slip on the page after the label | *`<n>` labels with the packing list on the next page* |
-| Warning | A page kept with an order that is not a label | *`<n>` orders with a page that is not a label*; its table's *Not a label*: *p. `<p>`*; under the table: *Add the shop's packing-list heading in Parse rules, Packing list.* |
-| Warning | No area read | *`<n>` orders with no delivery area* |
-| Warning | No ship-by date read | *`<n>` orders with no ship-by date*; under the table: *Add the words printed before the date, and its format, in Parse rules, Ship by.* |
-| Warning | `Qty Total` differs from the lines | *`<n>` orders whose packing list total does not add up*; its table's *Total*: *`<a>`, but the items add up to `<b>`* |
+| Warning | A page kept with an order that is not a label | *`<n>` labels with an unknown page after them*; its table's *Unknown page*: *p. `<p>`*; under the table: *Add the shop's packing-list heading in Parse rules, Packing list.* |
+| Warning | No area read | *`<n>` labels with no delivery area* |
+| Warning | No ship-by date read | *`<n>` labels with no ship-by date*; under the table: *Add the words printed before the date, and its format, in Parse rules, Ship by.* |
+| Warning | `Qty Total` differs from the lines | *`<n>` labels whose packing list total does not add up*; its table's *Total*: *`<a>`, but the items add up to `<b>`* |
 | Warning | Repeated copies | *`<n>` orders repeated: the copies in file `<f>` left out*, one line per set of files, opening the copies' table |
 | Warning | Orders already saved on this date, the same label | *`<n>` orders saved in batch `<b>`, left out* (*in batches 1 and 2*) |
 | Warning | Two files with the same orders | *All `<n>` orders repeated: the copies in file `<f>` left out* (no *All* with one order) |

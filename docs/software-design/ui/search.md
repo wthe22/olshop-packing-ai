@@ -12,7 +12,7 @@ Searching changes nothing ([search](../app/search.md)).
 │ │ [Tracking ID ▾] [contains ▾] [00000012                    ] [ ] not [×]           │ [Reset] [       Search       ]   │ │
 │ │ [+ condition] [+ group]                                                           │                                  │ │
 │ └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘ │
-│ 3 orders in 2 batches                                                                                         [Export]   │
+│ 3 labels in 2 batches                                                                                         [Export]   │
 │       Order                         Tracking                        Saved ↑            Label                             │
 │ ┌──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐ │
 │ │ Toko Alfa 580000000000000042  (J&T Express) JY0000001234      Wed, 7 Oct 09:12   Batch 2 (2-B)                [Open] │ │
@@ -51,7 +51,7 @@ Where the results are 72 rem wide or more, the label column also holds the group
   boxes at the left, the dates and **Search** at the right; when Search is narrower than 60 rem, the dates
   and **Search** stand in one line under the boxes, so the box stays low. The fields are those of the
   filter language ([fields](../rules-file/conditions.md#fields)). The first boxes are *Order ID contains*
-  and *Tracking ID contains*, so part of either ID finds its order; a box left empty holds every order
+  and *Tracking ID contains*, so part of either ID finds its order, a label of two orders by each of its Order IDs; a box left empty holds every order
   ([D-UI-16](../decisions/ui.md), [D-UI-36](../decisions/ui-screens.md)). *Account* and *Shop* narrow it to one
   account or one shop: *Account equals* picks an account from the list, whose
   last entry is *No account*, the orders whose shop no account lists ([D-RULES-6](../decisions/rules.md)). Matching ignores case; an item field
@@ -82,13 +82,14 @@ Where the results are 72 rem wide or more, the label column also holds the group
   stops it too, so the rows always match what is shown; a new search stops the one before.
 - **Enter** in a box searches, so a scanned Order ID finds its order at once; the first box has the
   focus when Search opens.
-- **Results**: the count line, with **Export** at the right ([Export](#export)): *3 orders in 2 batches*
-  once every date of the range is read; while more are to be read, the orders found so far, *200 orders
-  found so far*; after **Cancel**, *Search cancelled: 37 orders found*. Then the **heads** (*Order*, *Tracking*, *Saved*, *Label*)
+- **Results**: the count line, with **Export** at the right ([Export](#export)): *3 labels in 2 batches*
+  once every date of the range is read; while more are to be read, the labels found so far, *200 labels
+  found so far*; after **Cancel**, *Search cancelled: 37 labels found*. Then the **heads** (*Order*, *Tracking*, *Saved*, *Label*)
   and one **card** per order under them, oldest first
   ([D-UI-16](../decisions/ui.md), R-UI-58). The card's **head** is one row on the heads' columns, each as
   wide as its longest entry: its **shop** in grey (*No account* in grey italics when the
-  label printed no sender; a name longer than 16 rem ends with dots, whole in its tooltip) and its **Order ID** in bold;
+  label printed no sender; a name longer than 16 rem ends with dots, whole in its tooltip) and its **Order ID** in bold, on
+  the rare [label of two orders](../labels/reading.md#a-label-of-two-orders) the other one under it, the rest of the row beside the first;
   its courier's name as a pill (*Unknown* when the label named none) and the **tracking ID** (*no tracking
   ID* when the label printed none); the date and time its batch was saved (*Wed, 7 Oct 09:12*); the batch
   and the group's code as a chip (*Batch 2* `2-B`), then, where the results are 72 rem wide or more, the
@@ -122,7 +123,7 @@ Where the results are 72 rem wide or more, the label column also holds the group
   and the page. A line the label does not print is left out. How the courier was named is not shown
   (it is not stored: [D-LABEL-29](../decisions/label.md)).
 - **Saved orders only**: an open draft's orders have no file yet and are not searched.
-- **No match**: "No saved order matches."
+- **No match**: "No saved label matches."
 
 ## Export
 
@@ -142,7 +143,7 @@ the rest:
 | Batch | the batch's number | first line |
 | Input Hash | the short hash of the input PDF it was read from, `e731bbe96035` | first line |
 | Input Page | its page there: `3`, or `4..5` for an order of two pages (Excel reads `4-5` as a date and `4:5` as a time) | first line |
-| Shop, Order ID, Courier (its name), Tracking ID | as on the card | first line |
+| Shop, Order ID, Other Order IDs, Courier (its name), Tracking ID | as on the card; the other Order IDs of a label of two orders, with a `+` between more than one, empty on every other | first line |
 | Qty, Product Name, Variant, SKU | the item line: its quantity, name, variant and Seller SKU | every line |
 | Weight (g), Ship By, Province, City, District | as the label prints them | first line |
 

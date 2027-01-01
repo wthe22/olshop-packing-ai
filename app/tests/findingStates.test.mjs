@@ -80,20 +80,20 @@ test("a warning in several files says what is left in those still listed; a prob
   ];
   assert.deepEqual(lines(files), [
     "P1 1 page with no Order ID",
-    "P2 1 order with an unknown logo",
-    "W1 3 orders with no packing list",
+    "P2 1 label with an unknown logo",
+    "W1 3 labels with no packing list",
   ]);
   assert.deepEqual(lines(files, ["b"]), [
     "P1 1 page with no Order ID",
-    "P2 1 order with an unknown logo",
-    "W1 1 order with no packing list (files 2 struck)",
+    "P2 1 label with an unknown logo",
+    "W1 1 label with no packing list (files 2 struck)",
   ]);
   assert.deepEqual(lines(files, ["a"]), [
     "P1 1 page with no Order ID (taken_off)",
-    "P2 1 order with an unknown logo",
-    "W1 2 orders with no packing list (files 1 struck)",
+    "P2 1 label with an unknown logo",
+    "W1 2 labels with no packing list (files 1 struck)",
   ]);
-  assert.deepEqual(lines(files, ["a", "b"]).slice(2), ["W1 3 orders with no packing list (taken_off)"], "as read once none is left");
+  assert.deepEqual(lines(files, ["a", "b"]).slice(2), ["W1 3 labels with no packing list (taken_off)"], "as read once none is left");
 });
 
 test("a Fix keeps the line's count and says how much it put right; all of it solves the line", () => {

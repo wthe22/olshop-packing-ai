@@ -3,7 +3,7 @@
   // share of all orders just before them, between the items and the number, as the Accounts' share
   // stands), sorted by the head clicked; a long list is drawn in steps. A batch's group says the order
   // of its labels under its head, as the PDF does under its bar. Without `sort` its heads are words: a
-  // group's contents opened on the Sort and Day screens (`ContentRuns`).
+  // group's contents opened on the Sort and Day screens (`ContentRuns`), which count labels.
   import { texts } from "../texts";
   import type { ContentKey, ContentRow, Sort } from "./api/summary";
   import ItemLines from "./ItemLines.svelte";
@@ -54,7 +54,7 @@
           </div>
         </th>
         {#if shares}<th class="share"></th>{/if}
-        <th class="num">{@render head("orders", words.columns.orders)}</th>
+        <th class="num">{@render head("orders", sort ? words.columns.orders : words.columns.labels)}</th>
       </tr>
     </thead>
     <tbody>

@@ -129,8 +129,9 @@
     </span>
   </div>
   <div class="shown">
-    <div class="ids">
+    <div class="ids" class:several={finder.order && finder.order.other_order_ids.length > 0}>
       <div>{finder.order?.order_id}</div>
+      {#each finder.order?.other_order_ids ?? [] as id (id)}<div>{id}</div>{/each}
       <div class="tracking">
         <span>{finder.order?.tracking_id}</span>
         {#if finder.order && finder.order.first_page !== finder.order.last_page}

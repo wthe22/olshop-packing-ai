@@ -21,7 +21,7 @@ enum Column {
     Item(&'static str, fn(&ItemPick) -> String),
 }
 
-const COLUMNS: [Column; 17] = [
+const COLUMNS: [Column; 18] = [
     Column::Order("Read Time", |found, _| {
         let time = found.batch_time.zoned().strftime("%H:%M");
         format!("{} {time}", found.date)
@@ -35,6 +35,9 @@ const COLUMNS: [Column; 17] = [
         found.order.shop.clone().unwrap_or_default()
     }),
     Column::Order("Order ID", |found, _| found.order.order_id.to_string()),
+    Column::Order("Other Order IDs", |found, _| {
+        found.order.other_ids.joined("+").unwrap_or_default()
+    }),
     Column::Order("Courier", |found, couriers| {
         let code = found.order.courier.as_ref();
         code.map_or_else(String::new, |code| {

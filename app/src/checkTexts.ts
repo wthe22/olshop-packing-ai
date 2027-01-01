@@ -8,6 +8,7 @@ import { count } from "./count";
 // What each compared field is called; `weight` is in grams.
 const fields: Record<string, string> = {
   order_id: "Order ID",
+  other_order_ids: "Other Order IDs",
   tracking_id: "Tracking ID",
   courier: "Courier",
   shop: "Shop",

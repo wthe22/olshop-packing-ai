@@ -185,7 +185,9 @@ pub(super) fn overview(
     let kept = reminders::kept(day.folder.data_dir(), date.date);
     let reminded = match kept.is_empty() {
         true => Vec::new(),
-        false => printed(date, |id| kept.iter().any(|one| one.order_id.same_as(id))),
+        false => printed(date, |order| {
+            kept.iter().any(|one| order.is_of(&one.order_id))
+        }),
     };
     let batches: Vec<BatchView> = date
         .live
@@ -196,7 +198,7 @@ pub(super) fn overview(
             for pdf in &mut view.pdfs {
                 pdf.reminders = (reminded.iter())
                     .filter(|order| order.batch == *batch && order.order.group == pdf.group)
-                    .filter_map(|order| reminder_of(order, &kept))
+                    .flat_map(|order| reminders_of(order, &kept))
                     .collect();
             }
             view
@@ -216,15 +218,19 @@ pub(super) fn overview(
     }
 }
 
-fn reminder_of(order: &FoundOrder, kept: &[Reminder]) -> Option<PdfReminder> {
-    let id = &order.order.order_id;
-    let one = kept.iter().find(|one| one.order_id.same_as(id))?;
-    Some(PdfReminder {
-        order_id: one.order_id.to_string(),
-        first_page: *order.file_pages.start(),
-        last_page: *order.file_pages.end(),
-        notes: one.notes.clone(),
-    })
+/// The reminders of an order's label: one at most for each of its Order IDs.
+fn reminders_of<'a>(
+    order: &'a FoundOrder,
+    kept: &'a [Reminder],
+) -> impl Iterator<Item = PdfReminder> + 'a {
+    (kept.iter())
+        .filter(|one| order.order.is_of(&one.order_id))
+        .map(|one| PdfReminder {
+            order_id: one.order_id.to_string(),
+            first_page: *order.file_pages.start(),
+            last_page: *order.file_pages.end(),
+            notes: one.notes.clone(),
+        })
 }
 
 fn batch_view(day: &OpenDay, batch: BatchId, live: &LiveBatch, workflows: &Workflows) -> BatchView {

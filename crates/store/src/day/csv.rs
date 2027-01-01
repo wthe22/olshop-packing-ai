@@ -32,26 +32,33 @@ pub(crate) fn text(
 /// A file's rows, each with its line and a cell getter by header; blank rows are passed over. The
 /// error names the line and what is wrong.
 pub(crate) struct Table {
-    /// The position of each header named, in the order asked for.
-    columns: Vec<usize>,
+    /// The position of each header named, in the order asked for; none: an added column the file,
+    /// saved before it, does not have.
+    columns: Vec<Option<usize>>,
     records: Vec<(usize, Vec<String>)>,
 }
 
 impl Table {
-    pub(crate) fn read(text: &str, header: &[&str]) -> Result<Self, (usize, String)> {
+    /// The columns of `header`, then those `added` since the file's first format, whose cells are
+    /// empty in a file without them.
+    pub(crate) fn read(
+        text: &str,
+        header: &[&str],
+        added: &[&str],
+    ) -> Result<Self, (usize, String)> {
         let mut records = records(text.strip_prefix('\u{feff}').unwrap_or(text)).into_iter();
         let Some((_, found)) = records.next() else {
             return Err((1, "the header line is missing".into()));
         };
-        let columns = header
+        let place = |name: &str| found.iter().position(|cell| cell.trim() == name);
+        let mut columns = header
             .iter()
-            .map(|name| {
-                found
-                    .iter()
-                    .position(|cell| cell.trim() == *name)
-                    .ok_or_else(|| (1, format!("the column {name} is missing")))
+            .map(|name| match place(name) {
+                Some(at) => Ok(Some(at)),
+                None => Err((1, format!("the column {name} is missing"))),
             })
             .collect::<Result<Vec<_>, _>>()?;
+        columns.extend(added.iter().map(|name| place(name)));
         let records = records
             .filter(|(_, cells)| !cells.iter().all(|cell| cell.trim().is_empty()))
             .collect();
@@ -62,7 +69,10 @@ impl Table {
     pub(crate) fn rows(&self) -> impl Iterator<Item = (usize, Vec<&str>)> {
         self.records.iter().map(|(line, cells)| {
             let row = (self.columns.iter())
-                .map(|&at| cells.get(at).map_or("", |cell| cell.trim()))
+                .map(|at| {
+                    at.and_then(|at| cells.get(at))
+                        .map_or("", |cell| cell.trim())
+                })
                 .collect();
             (*line, row)
         })

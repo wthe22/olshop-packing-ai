@@ -146,9 +146,9 @@ lock is opened for viewing only — a working folder is that copy's — and open
 - `PdfID: u8` (an input of the date), `BatchID: u8` (1, 2, 3, … within the date),
   `OrderContentID: u16` and `RuleID: u8`. `CourierCode` is `Courier.code` of `parser.toml`. `Sha256` is 64
   hex digits in lower case; `Path` a file name in the date folder.
-- Every TOML file and CSV file (its last column's header, `schema:1.0`) carry `schema` as an `X.Y`
-  version, starting at `1.0`. The schema version is not the app version: `day.toml` `4.0`; `pages.csv`,
-  `order-contents.csv`, `problems.toml`, `summary.toml`, `checksum.toml`, `app.toml` and `packing-app.toml`
+- Every TOML file and CSV file (its last column's header, `schema:1.1`) carry `schema` as an `X.Y`
+  version, starting at `1.0`. The schema version is not the app version: `day.toml` `4.0`; `pages.csv`
+  `1.1`; `order-contents.csv`, `problems.toml`, `summary.toml`, `checksum.toml`, `app.toml` and `packing-app.toml`
   `1.0`;  `parser.toml` and `config.toml` `2.0` ([D-APP-3](../decisions/app.md), [D-APP-62](../decisions/app.md)).
 - **A copy reads every version of its own X** and passes over what it does not know: a key, a field, a
   column. A change an older copy of the same X can pass over keeps X; one that needs another way of reading

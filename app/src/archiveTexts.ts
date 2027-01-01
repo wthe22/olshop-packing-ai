@@ -52,7 +52,7 @@ export const archiveTexts = {
   reading: "Reading dates",
   readingOf: (done: number, all: number) => `Reading dates: ${done} of ${all}`,
   dateHead: "Date",
-  ordersHead: "Orders",
+  labelsHead: "Labels",
   // The sizes: the input and the output PDFs, each with its count under it, the data files, every
   // other file and the whole folder.
   inputsHead: "Inputs",

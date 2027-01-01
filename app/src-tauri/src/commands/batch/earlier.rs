@@ -118,7 +118,8 @@ pub(super) fn earlier_views(open: &OpenDraft) -> Option<Vec<EarlierView>> {
 }
 
 /// The orders the batch may save, each with the copy it holds now: the orders kept, and each order
-/// that waits for the owner's pick with its first copy. An order the owner left out is not one.
+/// that waits for the owner's pick with its first copy, under each Order ID its label prints. An
+/// order the owner left out is not one.
 fn batch_orders(draft: &Draft) -> BTreeMap<OrderId, Copy> {
     let kept = draft.orders.kept.iter().copied();
     let waiting = (draft.orders.repeats.iter())
@@ -126,9 +127,9 @@ fn batch_orders(draft: &Draft) -> BTreeMap<OrderId, Copy> {
         .map(|repeat| repeat.copies[0]);
     waiting
         .chain(kept)
-        .map(|at| {
+        .flat_map(|at| {
             let copy = &draft.copies[at];
-            (copy.order_id.clone(), copy.clone())
+            (copy.order_ids().into_iter()).map(|order_id| (order_id, copy.clone()))
         })
         .collect()
 }
@@ -150,7 +151,10 @@ pub(crate) fn day_checked(state: &AppState, day: &str) -> Result<Vec<EarlierView
     let saved: BTreeMap<OrderId, FoundOrder> = orders_of(files.day())
         .into_iter()
         .filter(|order| order.saved_again.is_none())
-        .map(|order| (order.order.order_id.clone(), order))
+        .flat_map(|order| {
+            let ids = order.order.order_ids();
+            ids.into_iter().map(move |id| (id, order.clone()))
+        })
         .collect();
     let found = found_before(&data_dir, date, |order_id| saved.contains_key(order_id))?;
     let folder = DateFolder::new(&data_dir, date);
@@ -170,7 +174,7 @@ pub(crate) fn day_checked(state: &AppState, day: &str) -> Result<Vec<EarlierView
 }
 
 /// Each copy a live batch of the dates before `date` saved of an order `wanted` names, newest date
-/// first; a damaged date is passed over.
+/// first, by the first of its Order IDs that is wanted; a damaged date is passed over.
 fn found_before(
     data_dir: &Path,
     date: Date,
@@ -190,10 +194,13 @@ fn found_before(
             continue;
         }
         for order in orders_of(files.day()) {
-            if order.saved_again.is_none() && wanted(&order.order.order_id) {
+            let mut ids = order.order.order_ids().into_iter();
+            if order.saved_again.is_none()
+                && let Some(order_id) = ids.find(|id| wanted(id))
+            {
                 found.push(SavedBefore {
                     copy: SavedCopy::of(order.batch, &order.order),
-                    order_id: order.order.order_id,
+                    order_id,
                     day: at,
                 });
             }

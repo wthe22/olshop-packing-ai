@@ -43,12 +43,12 @@ test("a kind about one file is a finding per file; problems and warnings are num
   const findings = findingsOf(read);
   assert.deepEqual(shown(findings), [
     ["P1", "3 pages with no Order ID", [2]],
-    ["P2", "1 order with no tracking ID", [2]],
-    ["P3", "1 order with an unknown courier", [3]],
-    ["W1", "1 order with values entered by hand", [2]],
+    ["P2", "1 label with no tracking ID", [2]],
+    ["P3", "1 label with an unknown courier", [3]],
+    ["W1", "1 label with values entered by hand", [2]],
     ["W2", "1 order saved in batch 1, left out", [3]],
-    ["W3", "1 order with no delivery area", [4]],
-    ["W4", "1 order with no packing list", [4]],
+    ["W3", "1 label with no delivery area", [4]],
+    ["W4", "1 label with no packing list", [4]],
   ]);
   assert.deepEqual(findings.map((finding) => finding.problem), [true, true, true, false, false, false, false]);
   assert.deepEqual(problemInputs(findings), [1, 2], "a read again reads b and c first");
@@ -81,8 +81,8 @@ test("a warning kind in several files is one finding naming them all; a problem 
   assert.deepEqual(shown(findings), [
     ["P1", "2 pages with no Order ID", [2]],
     ["P2", "1 page with no Order ID", [3]],
-    ["W1", "2 orders with no ship-by date", [1, 3]],
-    ["W2", "4 orders with no packing list", [1, 2, 3]],
+    ["W1", "2 labels with no ship-by date", [1, 3]],
+    ["W2", "4 labels with no packing list", [1, 2, 3]],
     ["W3", "2 orders saved in batches 1 and 2, left out", [2, 3]],
   ]);
   const table = (mark) => findings.find((finding) => finding.mark === mark).lines.map((line) => [line.order, line.file, line.detail]);

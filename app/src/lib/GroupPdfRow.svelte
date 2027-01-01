@@ -46,7 +46,7 @@
     <div class="lead">
       <span class="code">{batch.batch}-{pdf.group}</span>
       <span class="name">{pdf.name}</span>
-      <Count n={pdf.orders} word={texts.day.orderWord(pdf.orders)} strong />
+      <Count n={pdf.orders} word={texts.day.labelWord(pdf.orders)} strong />
     </div>
     <div class="rest">
       <Count n={pdf.contents} word={texts.day.contentWord(pdf.contents)} />

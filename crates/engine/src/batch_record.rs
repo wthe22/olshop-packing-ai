@@ -43,6 +43,7 @@ pub fn batch_saved(facts: BatchFacts<'_>) -> BatchSaved {
         let shop = copy.saved_shop().map(str::to_string);
         orders.push(SavedOrder {
             order_id: copy.order_id.clone(),
+            other_ids: copy.other_ids.clone(),
             tracking_id: copy.tracking_id.clone(),
             courier: copy.courier.clone(),
             shop,
@@ -103,6 +104,7 @@ pub fn batch_saved(facts: BatchFacts<'_>) -> BatchSaved {
 /// What a copy left out read as.
 fn copy_read(copy: &Copy) -> CopyRead {
     CopyRead {
+        other_ids: copy.other_ids.clone(),
         tracking_id: copy.tracking_id.clone(),
         courier: copy.courier.clone(),
         shop: copy.saved_shop().map(str::to_string),

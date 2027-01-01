@@ -23,6 +23,7 @@ pub struct Difference {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Field {
     OrderId,
+    OtherOrderIds,
     TrackingId,
     /// The courier's code.
     Courier,
@@ -110,8 +111,9 @@ fn order_differences(
 type Of = fn(&SavedOrder) -> Option<String>;
 
 /// The order's own fields, each as text.
-const FIELDS: [(Field, Of); 10] = [
+const FIELDS: [(Field, Of); 11] = [
     (Field::OrderId, |o| Some(o.order_id.to_string())),
+    (Field::OtherOrderIds, |o| o.other_ids.joined(", ")),
     (Field::TrackingId, |o| text(&o.tracking_id)),
     (Field::Courier, |o| text(&o.courier)),
     (Field::Shop, |o| o.shop.clone()),
@@ -167,13 +169,14 @@ fn item_differences(
 mod tests {
     use packing_engine::ids::{OrderId, PdfId};
     use packing_engine::names::NameSeparators;
-    use packing_engine::record::{Area, ItemPick, OrderContent, SavedOrder, Weight};
+    use packing_engine::record::{Area, ItemPick, OrderContent, OtherOrderIds, SavedOrder, Weight};
 
     use super::{Field, Whole, order_differences};
 
     fn order(weight: Weight) -> SavedOrder {
         SavedOrder {
             order_id: OrderId::new("580000000000000001"),
+            other_ids: OtherOrderIds::default(),
             tracking_id: None,
             courier: None,
             shop: Some("Toko Contoh".to_string()),

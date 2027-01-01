@@ -3,7 +3,8 @@
 
 use packing_engine::ids::{OrderId, TrackingId};
 use packing_engine::label::{
-    Form, find_order_id, find_ship_by, find_tracking_id, guess_order_id, guess_tracking_id,
+    Form, find_order_id, find_order_ids, find_ship_by, find_tracking_id, guess_order_id,
+    guess_tracking_id,
 };
 use packing_engine::text::PageText;
 use packing_engine::workflows::{
@@ -85,6 +86,34 @@ fn the_shopee_style_label_is_keyed_by_its_own_order_number() {
 }
 
 #[test]
+fn a_label_for_two_orders_gives_both_ids_the_one_printed_most_first() {
+    let spaced = "5 8 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2 / 5 8 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1";
+    let cases: [(&str, &[&str]); 5] = [
+        ("580000000000000001", &["580000000000000001"]),
+        (
+            "580000000000000002 580000000000000001 JY0000001234 580000000000000001",
+            &["580000000000000001", "580000000000000002"],
+        ),
+        (
+            "580000000000000003 580000000000000002 580000000000000001 580000000000000001",
+            &[
+                "580000000000000001",
+                "580000000000000003",
+                "580000000000000002",
+            ],
+        ),
+        (spaced, &["580000000000000002", "580000000000000001"]),
+        ("JY0000001234", &[]),
+    ];
+    let rules = load_bundled();
+    for (text, expected) in cases {
+        let found = find_order_ids(&page(text), &rules.order_id_rules());
+        let found: Vec<&str> = found.iter().map(OrderId::as_str).collect();
+        assert_eq!(found, expected, "{text}");
+    }
+}
+
+#[test]
 fn a_tracking_id_is_the_most_frequent_token_and_never_the_order_id() {
     // The forms of the bundled parser.toml.
     let workflows = load_bundled();
@@ -96,7 +125,11 @@ fn a_tracking_id_is_the_most_frequent_token_and_never_the_order_id() {
     let order_id = OrderId::new("580000000000000001");
     // The Order ID printed twice is not a tracking ID.
     assert_eq!(
-        find_tracking_id(&page(&format!("{order_id} {order_id}")), &order_id, &forms),
+        find_tracking_id(
+            &page(&format!("{order_id} {order_id}")),
+            std::slice::from_ref(&order_id),
+            &forms
+        ),
         None
     );
 
@@ -114,7 +147,7 @@ fn a_tracking_id_is_the_most_frequent_token_and_never_the_order_id() {
     ];
     for (text, expected) in cases {
         assert_eq!(
-            find_tracking_id(&page(text), &OrderId::new(""), &forms)
+            find_tracking_id(&page(text), &[], &forms)
                 .as_ref()
                 .map(TrackingId::as_str),
             expected,
@@ -133,11 +166,16 @@ fn a_short_form_never_reads_a_piece_of_the_order_id() {
         full: &full,
         unanchored: &unanchored,
     }];
-    let order_id = OrderId::new("260000000ZZTY2C");
+    let order_ids = ["260000000ZZTY2C", "260000000YYTY3D"].map(OrderId::new);
     let read = |text: &str| {
-        find_tracking_id(&page(text), &order_id, &forms).map(|id| id.as_str().to_string())
+        find_tracking_id(&page(text), &order_ids, &forms).map(|id| id.as_str().to_string())
     };
     assert_eq!(read("No. Pesanan: 260000000ZZTY2C CM00000000001"), None);
+    assert_eq!(
+        read("260000000ZZTY2C 260000000YYTY3D"),
+        None,
+        "nor of another"
+    );
     assert_eq!(
         read("CM00000000046 ADIPALA"),
         None,
@@ -167,17 +205,18 @@ fn the_guessed_tracking_id_is_the_label_number_no_form_names() {
         // Seven digits in a row, lower-case letters, a slash: none.
         ("AB1234567 tg00000012345 12/12/20261234", None),
         ("Order ID: 580000000000000001", None),
+        ("580000000000000001 580000000000000002", None),
     ];
-    let order_id = OrderId::new("580000000000000001");
+    let order_ids = ["580000000000000001", "580000000000000002"].map(OrderId::new);
     for (text, expected) in cases {
         assert_eq!(
-            guess_tracking_id(&page(text), Some(&order_id)).as_deref(),
+            guess_tracking_id(&page(text), &order_ids).as_deref(),
             expected,
             "{text}"
         );
     }
     assert_eq!(
-        guess_tracking_id(&page("Order ID: 580000000000000001"), None).as_deref(),
+        guess_tracking_id(&page("Order ID: 580000000000000001"), &[]).as_deref(),
         Some("580000000000000001"),
         "only the Order ID given is passed over"
     );
@@ -291,7 +330,7 @@ fn an_order_id_form_read_after_words_comes_last_and_reads_only_after_them() {
 fn an_order_id_guess_passes_over_the_tracking_id() {
     let text = "JY0000001234 JY0000001234\nNO 12345678 99887766554";
     assert_eq!(
-        guess_tracking_id(&page(text), None).as_deref(),
+        guess_tracking_id(&page(text), &[]).as_deref(),
         Some("JY0000001234")
     );
     let tracking = TrackingId::new("JY0000001234");

@@ -6,8 +6,8 @@ use packing_engine::ids::{BatchId, CourierCode, OrderId, PdfId, TrackingId};
 use packing_engine::label_order::LabelOrder;
 use packing_engine::record::{
     Area, BatchSaved, CopyRead, Datetime, FindingKind, InputPdf, ItemPick, LabelGroupRule,
-    LabelSortRule, LeftOutCopy, LeftOutReason, OrderContent, OutputFile, SavedFinding, SavedOrder,
-    Sha256, Weight,
+    LabelSortRule, LeftOutCopy, LeftOutReason, OrderContent, OtherOrderIds, OutputFile,
+    SavedFinding, SavedOrder, Sha256, Weight,
 };
 
 pub fn time(text: &str) -> Datetime {
@@ -21,6 +21,7 @@ pub fn sha(letter: char) -> Sha256 {
 fn saved_order(id: &str, content: u16, group: &str, page: u16, pdf: u8) -> SavedOrder {
     SavedOrder {
         order_id: OrderId::new(id),
+        other_ids: OtherOrderIds::default(),
         tracking_id: Some(TrackingId::new(format!("JY{}", &id[8..]))),
         courier: Some(CourierCode::new("jnt-express")),
         shop: Some("Toko Alfa".into()),

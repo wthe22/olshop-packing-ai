@@ -75,6 +75,7 @@ in view as the page scrolls. In a small window the columns stand closer.
   then the ones not found, the newest made first, then the newest date; *Notes* with the oldest; *Order* with
   the lowest. The page opens sorted by *Label*. Their tooltips say it: *Sort by Order ID*, *Sort by print status,
   then date*, *Sort by date added*.
+- A [label of two orders](../labels/reading.md#a-label-of-two-orders) is found by either of its Order IDs; the line shows the one typed.
 - A wrong **Order ID** is deleted and added again.
 - **Delete** asks "Delete the reminder for `<Order ID>`?" — "Notes will be deleted." [Delete] [Cancel]. Only the owner takes a reminder off the list.
 - **Several at once**: each line has a tick, the heads one for all, and **Shift** ticks the lines between. While

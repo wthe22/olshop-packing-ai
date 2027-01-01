@@ -160,17 +160,14 @@ impl FoundDate {
         Ok(FoundDate {
             readable: files.writable(),
             archived: is_archived(folder.dir(), &live_inputs(files.day())),
-            orders: printed(files.day(), |id| {
-                reminders.iter().any(|one| one.order_id.same_as(id))
+            orders: printed(files.day(), |order| {
+                reminders.iter().any(|one| order.is_of(&one.order_id))
             }),
         })
     }
 
     fn place(&self, date: Date, id: &OrderId) -> ReminderPlace {
-        let order = self
-            .orders
-            .iter()
-            .find(|one| one.order.order_id.same_as(id));
+        let order = self.orders.iter().find(|one| one.order.is_of(id));
         match (order, self.readable) {
             (None, true) => ReminderPlace::NotThere,
             (order, _) => ReminderPlace::Found {

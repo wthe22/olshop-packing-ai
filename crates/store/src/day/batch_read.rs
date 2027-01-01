@@ -7,7 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use packing_engine::ids::{BatchId, OrderId, PdfId};
 use packing_engine::record::{
     BatchSaved, CopyRead, FindingKind, LeftOutCopy, LeftOutPages, LeftOutReason, Named,
-    OrderContent, PageReason, SavedFinding, SavedOrder, finding_text,
+    OrderContent, OtherOrderIds, PageReason, SavedFinding, SavedOrder, finding_text,
 };
 
 use super::PAGES_CSV;
@@ -35,6 +35,7 @@ struct Copy<'a> {
     page_start: u16,
     page_end: u16,
     order_id: OrderId,
+    other_ids: OtherOrderIds,
     /// Its group PDF and first output page; none: left out.
     printed: Option<(String, u16)>,
     values: &'a RowValues,
@@ -71,6 +72,7 @@ pub(super) fn batch_saved(facts: &BatchRows<'_>) -> Result<(BatchSaved, Vec<u16>
         let values = copy.values;
         saved.orders.push(SavedOrder {
             order_id: copy.order_id.clone(),
+            other_ids: copy.other_ids.clone(),
             tracking_id: values.tracking_id.clone(),
             courier: values.courier.clone(),
             shop: values.shop.clone(),
@@ -132,19 +134,28 @@ fn copies_of<'a>(facts: &BatchRows<'a>) -> Result<(Vec<Copy<'a>>, Vec<LeftOutPag
                 page_start: row.page,
                 page_end: row.page,
                 order_id: order_id.clone(),
+                other_ids: OtherOrderIds {
+                    ids: row.values.other_order_ids.clone(),
+                    ..OtherOrderIds::default()
+                },
                 printed: row.printed.clone(),
                 values: &row.values,
             }),
             Some((order_id, part)) => {
                 let follows = copies.last_mut().filter(|copy| {
-                    copy.order_id == *order_id
+                    (copy.order_id == *order_id || copy.other_ids.ids.contains(order_id))
                         && copy.pdf == row.pdf
                         && copy.page_end + 1 == row.page
                         && u16::from(*part) == row.page - copy.page_start + 1
                         && next_output_page(copy, &row.printed)
                 });
                 match follows {
-                    Some(copy) => copy.page_end = row.page,
+                    Some(copy) => {
+                        copy.page_end = row.page;
+                        if copy.order_id != *order_id {
+                            copy.other_ids.pages.insert(row.page, order_id.clone());
+                        }
+                    }
                     None => {
                         return Err(damage(format!(
                             "part {part} of order {order_id} does not come right after its part {}",
@@ -258,6 +269,7 @@ fn left_out(
         page_end: copy.page_end,
         reason,
         read: CopyRead {
+            other_ids: copy.other_ids.clone(),
             tracking_id: values.tracking_id.clone(),
             courier: values.courier.clone(),
             shop: values.shop.clone(),

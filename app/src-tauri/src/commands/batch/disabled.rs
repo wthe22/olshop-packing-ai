@@ -85,7 +85,7 @@ fn fits_of(
             continue;
         };
         let given = copy.tracking_id.as_ref().filter(|_| copy.given.tracking_id);
-        for fit in disabled_fits(workflows, page, &copy.order_id, given) {
+        for fit in disabled_fits(workflows, page, &copy.order_ids(), given) {
             let key = (fit.courier.clone(), fit.name.clone());
             let Some(what) = gives(copy, fit) else {
                 continue;

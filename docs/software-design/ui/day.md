@@ -6,18 +6,18 @@ The start screen: what has been saved on the open date, for every account, and t
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │ [▯] ◈ Packing v0.13                             Search   Stats   Reminders   ⋯ More    │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
-│ Wed, 7 Oct (today) (2 batches) (729 orders)      [Day summary] [Reprint] [+ New batch] │
+│ Wed, 7 Oct (today) (2 batches) (729 labels)      [Day summary] [Reprint] [+ New batch] │
 │                                                                                        │
-│  ┌ Batch 2  saved 09:12 · 2 input PDFs · 129 orders · 2 accounts ── [Amend] [Revert] ┐ │
-│  │  2-A  Sepatu              88 orders    3 contents              [✓] [Print] [Open] │ │
+│  ┌ Batch 2  saved 09:12 · 2 input PDFs · 129 labels · 2 accounts ── [Amend] [Revert] ┐ │
+│  │  2-A  Sepatu              88 labels    3 contents              [✓] [Print] [Open] │ │
 │  │    🔔 580000000000000001  page 12   Buyer wants black, not pink.                  │ │
-│  │  2-Z  Lainnya             41 orders   12 contents Sent 09:14 ✕ [ ] [Print] [Open] │ │
+│  │  2-Z  Lainnya             41 labels   12 contents Sent 09:14 ✕ [ ] [Print] [Open] │ │
 │  │  [Summary]  2 errors, saved anyway ▸  1 warning ▸                  [Open folder]  │ │
 │  └───────────────────────────────────────────────────────────────────────────────────┘ │
-│  ┌ Batch 1  saved 07:40 · 3 input PDFs · 600 orders · 1 account ─────────────────────┐ │
-│  │  1-A  Sepatu             172 orders    4 contents              [ ] [Print] [Open] │ │
-│  │  1-B  Spion & Knalpot     35 orders    4 contents              [ ]      ⚠ missing │ │
-│  │  1-Z  Lainnya            393 orders   38 contents              [ ] [Print] [Open] │ │
+│  ┌ Batch 1  saved 07:40 · 3 input PDFs · 600 labels · 1 account ─────────────────────┐ │
+│  │  1-A  Sepatu             172 labels    4 contents              [ ] [Print] [Open] │ │
+│  │  1-B  Spion & Knalpot     35 labels    4 contents              [ ]      ⚠ missing │ │
+│  │  1-Z  Lainnya            393 labels   38 contents              [ ] [Print] [Open] │ │
 │  │  [Summary]  1 copy left out ▸  No warnings  1 input PDF missing ▸  [Open folder]  │ │
 │  └───────────────────────────────────────────────────────────────────────────────────┘ │
 │  Saved on the 7 dates before: not checked [Check]                                      │
@@ -26,11 +26,11 @@ The start screen: what has been saved on the open date, for every account, and t
 
 - **The open date** is the title, *Wed, 7 Oct 2026*, with a chip that says how far from today it is: *today* in orange,
   *yesterday* or *2 days ago* in grey (*tomorrow*, *in 2 days* for a date after); the title bar does not repeat it
-  (R-UI-37). Its batches and orders stand beside it as pills.
+  (R-UI-37). Its batches and labels stand beside it as pills.
   The title and the bar's buttons stay in view while the batches scroll, as on New batch, Sort and Summary.
-- Newest batch on top, each a card whose shaded head is *Batch 2* in bold and its save time, input PDFs and orders,
+- Newest batch on top, each a card whose shaded head is *Batch 2* in bold and its save time, input PDFs and labels,
   then how many accounts its orders are of (*2 accounts*). Each group PDF: `<batch>-<code>`, the group's name,
-  its orders in bold and its order contents (*88 orders*, *3 contents*); its pages stand on
+  its labels in bold and its order contents (*88 labels*, *3 contents*); its pages stand on
   [Reprint](reprint.md), where they are needed; the code is a chip in the logo's blue. Each count is a column
   of its own, its number right-aligned in a fixed width and its word after it in the muted colour, so the
   numbers of a card stand under each other.

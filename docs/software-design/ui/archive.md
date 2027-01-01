@@ -9,7 +9,7 @@ setting ([Settings](settings.md)); nothing about storage shows on the daily scre
 ┌ Cleanup ────────────────────────────────────────────────────────────────────────────────────────────────── [×] ┐
 │ DATES                                                                                         3.2 GB in total │
 │ ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────┐ │
-│ │      DATE                 ORDERS   INPUTS  OUTPUTS    DATA   OTHER   TOTAL                                 │ │
+│ │      DATE                 LABELS   INPUTS  OUTPUTS    DATA   OTHER   TOTAL                                 │ │
 │ │ ▾    November 2026                                                                                         │ │
 │ │      Fri, 27 Nov · today     338    20 MB    41 MB  0.2 MB    0 KB   61 MB                                 │ │
 │ │                                    2 PDFs   6 PDFs                                                         │ │
@@ -30,7 +30,7 @@ setting ([Settings](settings.md)); nothing about storage shows on the daily scre
 
 - **While it reads** each date's files, before the dates show: *Reading dates: 120 of 365* with a bar
   ([D-APP-48](../decisions/app.md)).
-- **Columns**: one row of heads, in view while the dates scroll: Date, Orders, Inputs, Outputs, Data, Other,
+- **Columns**: one row of heads, in view while the dates scroll: Date, Labels, Inputs, Outputs, Data, Other,
   Total, then a state column.
   *Inputs* and *Outputs* show the size with the PDF count small under it; they count known PDFs only
   ([cleanup](../app/archive.md#known-pdfs-only)). *Data* is the date's six

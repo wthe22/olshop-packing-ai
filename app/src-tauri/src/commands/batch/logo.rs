@@ -6,6 +6,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 
 use packing_batch::Draft;
+use packing_engine::copies::Copy;
 use packing_engine::ids::CourierCode;
 use packing_engine::label::guess_tracking_id;
 use packing_engine::orders::LogoAnswer;
@@ -48,15 +49,15 @@ pub(super) fn logo_views(open: &OpenDraft) -> Vec<LogoView> {
                 .find(|(_, _, text)| text.logos.iter().any(|seen| seen.hash == logo.hash))
                 .and_then(|(file, page, text)| {
                     // The page carrying the logo starts a copy (pages count from 0, copies from 1).
-                    let order_id = open
+                    let order_ids = open
                         .draft
                         .copies
                         .iter()
                         .find(|copy| {
                             copy.input == *file && usize::from(copy.page_start) == page + 1
                         })
-                        .map(|copy| &copy.order_id);
-                    guess_tracking_id(text, order_id)
+                        .map(Copy::order_ids);
+                    guess_tracking_id(text, &order_ids.unwrap_or_default())
                 }),
             files: logo_files(open, &logo.hash),
         })

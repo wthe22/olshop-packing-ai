@@ -110,6 +110,7 @@ pub struct OrderRow {
     #[serde(flatten)]
     at: PrintedAt,
     order_id: String,
+    other_order_ids: Vec<String>,
     account: String,
     /// The listed shop its label shows; none when the label printed no sender.
     shop: Option<String>,
@@ -171,6 +172,12 @@ pub(crate) fn row(
     OrderRow {
         at: PrintedAt::of(order, date.archived, date.dir),
         order_id: saved.order_id.to_string(),
+        other_order_ids: saved
+            .other_ids
+            .ids
+            .iter()
+            .map(ToString::to_string)
+            .collect(),
         account: order.account(accounts).to_string(),
         shop: saved.shop.clone(),
         tracking_id: saved.tracking_id.as_ref().map(ToString::to_string),

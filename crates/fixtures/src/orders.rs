@@ -310,6 +310,28 @@ pub fn problem_labels() -> Vec<Label> {
     ]
 }
 
+/// The label of `labels-two-orders.pdf`, with the items of both its orders, and its other Order ID.
+pub fn two_orders() -> (Label, String) {
+    let label = Label {
+        order_id: order_id("601"),
+        tracking_id: "JY0000000601",
+        courier: "J&T Express",
+        prints_jet_site: true,
+        ship_by: Some("09/10/2026 12:00".into()),
+        spaced: false,
+        sender: Sender::Right(SHOP),
+        area: Some(AREAS[0]),
+        weight_grams: Some(WEIGHTS[0]),
+        slip: Some(Slip {
+            rows: vec![row(&SPION, 1, "Kanan"), row(&JOK, 2, "Default")],
+            qty_total: 3,
+            message: Some("Satu paket saja"),
+        }),
+        style: Style::Glyphs,
+    };
+    (label, order_id("602"))
+}
+
 /// The slip of the split label of `labels-problems.pdf`, printed on the page after it.
 pub fn split_slip() -> Slip {
     Slip {

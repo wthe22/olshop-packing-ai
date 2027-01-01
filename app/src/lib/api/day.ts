@@ -162,6 +162,8 @@ export const outputPdf = (day: string, file: string): Promise<ArrayBuffer> =>
 // An order of a group PDF, and the pages it fills there, counted from 1.
 export interface PagesOf {
   order_id: string;
+  // The other orders of its label; none but on the rare label of two orders.
+  other_order_ids: string[];
   tracking_id: string | null;
   first_page: number;
   last_page: number;

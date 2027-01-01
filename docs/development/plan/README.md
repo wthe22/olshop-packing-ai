@@ -22,12 +22,15 @@ The status block holds the handoffs since the last release, newest first. A rele
   only 1 feature id like to change tho before the stable release, which is the sort rule. it has limitations and i want to rework
   it, but on another session"*. Then, the same day, in that session: *"yea anyway this will be for next version, v0.14. ui would
   also probably need to be reworked"*. So: no new feature in v0.13, and nothing of the sort rule rework is built in it.
-- **Handoff of 2027-01-01 — one label for two orders.** The owner's own design, drawn: the pictures of each screen it
-  changes, today and new, sent in chat ([UI log](../ui-log.md#labels-in-place-of-orders)), and the draft of the stored data,
-  [two-orders-draft.md](../../reviews/two-orders-draft.md), with Q1 (*labels* on every screen) and Q2 (the file's new name in v0.13 or
-  v0.14). Where to answer: in chat. After the owner's yes it is written into `software-design/` and `decisions/`, deleted, and
-  built in an alpha of v0.13, with alpha.13's fixes or after them, as the owner says ([R-LABEL-21](../../reviews/label.md)). The
-  builder's notes are in `tmp/two-orders-notes.md`, the sketch the pictures are of in `tmp/look-two-orders/sketch.diff`.
+- **Handoff of 2027-01-01 — one label for two orders: built, and a question on the summaries.** Built at the owner's *"everything is
+  okay except for stats/summary"*: both Order IDs kept, either one finds the label, *labels* on Day, Sort, Cleanup and Search
+  ([D-LABEL-37](../../software-design/decisions/label.md), [UI log](../ui-log.md#labels-in-place-of-orders)). What to answer, in chat:
+  which parts of Summary, Day summary and Stats say *labels* ([R-LABEL-21](../../reviews/label.md)); the draft and its
+  pictures were sent. On a yes it is built as the table there says, with the PDFs, the verifier's reading of them and
+  `shops[].order_count`.
+  Passed on with it, unanswered: Day counts a group's different contents and Sort the rows it opens, so the two differ where the label
+  order splits one content (48 of 1,707 group PDFs of the owner's data); *All orders go into one PDF* stands on Sort and Sort rules
+  alike, so it was left for the rework.
 - **For v0.14, the owner's word: the sort rule rework.** Its questions are answered
   ([D-RULES-12](../../software-design/decisions/rules.md)); the owner's words on what limits it, the counts and the
   owner's looks at the proposal are in the [UI log](../ui-log.md#sort-rules). The draft,
@@ -38,7 +41,8 @@ The status block holds the handoffs since the last release, newest first. A rele
   is decent for now"*; the draft itself may not be read yet); then it is written into `software-design/` and deleted; the
   Sort rules screen is reworked on drawings for the owner's look, with Q3 (how the boxes say *every item* and *the same item*)
   and the open words of alpha.12's list (**+ group**, **Boxes**, *Display name* beside *Product name*,
-  [UI log](../ui-log.md#every-screens-texts)); then all of it is built in one v0.14 alpha with its migration. The builder's
+  [UI log](../ui-log.md#every-screens-texts)); then all of it is built in one v0.14 alpha with its migration, which also gives `pages.csv` its new name, `label-pages.csv`
+  ([D-LABEL-37](../../software-design/decisions/label.md)). The builder's
   notes are in `tmp/sort-rule-filter-notes.md`.
 - **Handoff of 2026-12-31 — for v0.13.0-alpha.13: the owner's answers on alpha.12's texts, and three faults.** *Variant* for
   *Variation*, *Data was changed outside the app or damaged*, *100 orders found so far*; Search's export, the two **Cancel**
@@ -57,7 +61,10 @@ The status block holds the handoffs since the last release, newest first. A rele
   date opens one card at a time`; under *Parse rules*: `[Fixed] A keyword typed twice no longer breaks the label profiles`;
   under *Cleanup*: `[Improved] The page opens four times as fast`. From the owner's answers of 2027-01-01, under *Whole app*: `[Fixed] A
   data folder that was moved or renamed is no longer replaced by an empty one: it can be chosen where it is now`; under *Day*: `[Fixed] The day summary counts an
-  order saved in two batches once`; under *Stats*: `[Improved] Save to PDF is grey while labels are read`.
+  order saved in two batches once`; under *Stats*: `[Improved] Save to PDF is grey while labels are read`; under *Reading labels*: `[New]
+  A label of two orders keeps both Order IDs`; under *Search*: `[New] Either Order ID of such a label finds it, and the export has both`; under
+  *Reprint* and *Reminders*: `[New] Either Order ID of a label of two orders finds it`; under *Day screen*, *Sort screen* and *Search*: `[Changed] N orders is
+  now N labels`; under *Settings*: `[To do, Fixed] Check data adds the second Order ID of labels saved before: press Check all, then Fix`.
 - **Handoff of 2026-12-31 — v0.13.0-alpha.12: Reprint gone through page by page, and clearer texts.** Built at the owner's
   *"then build exe and send it here"*. What to try: in **Reprint**, **‹**, **›** and **×** over the chips, the arrows with a
   bar to the first and the last page, the keys ← and → after a click outside the boxes, **Add** at its new place beside the

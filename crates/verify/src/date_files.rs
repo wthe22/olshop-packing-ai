@@ -146,19 +146,27 @@ impl DateFiles {
                 }
                 continue;
             }
-            let follows = |order_id: &str, pdf: u8, page_end: u16| {
+            let follows = |order_id: &str, others: &[String], pdf: u8, page_end: u16| {
                 row.part.unwrap_or(1) > 1
-                    && order_id == row.order_id
+                    && (order_id == row.order_id || others.contains(&row.order_id))
                     && pdf == row.pdf
                     && page_end + 1 == row.page
             };
             if row.group.is_empty() {
                 match left_out.last_mut() {
-                    Some(left) if follows(&left.order_id, left.pdf, left.page_end) => {
+                    Some(left)
+                        if follows(
+                            &left.order_id,
+                            &left.other_order_ids,
+                            left.pdf,
+                            left.page_end,
+                        ) =>
+                    {
                         left.page_end = row.page;
                     }
                     _ => left_out.push(LeftOut {
                         order_id: row.order_id.clone(),
+                        other_order_ids: row.other_order_ids.clone(),
                         pdf: row.pdf,
                         page_start: row.page,
                         page_end: row.page,
@@ -168,7 +176,14 @@ impl DateFiles {
                 continue;
             }
             match printed.last_mut() {
-                Some((_, _, order)) if follows(&order.order_id, order.pdf, order.page_end) => {
+                Some((_, _, order))
+                    if follows(
+                        &order.order_id,
+                        &order.other_order_ids,
+                        order.pdf,
+                        order.page_end,
+                    ) =>
+                {
                     order.page_end = row.page;
                     order.output_pages.push(row.output_page.unwrap_or(0));
                 }
@@ -214,6 +229,7 @@ impl DateFiles {
 fn order_of(row: &PageRow) -> Order {
     Order {
         order_id: row.order_id.clone(),
+        other_order_ids: row.other_order_ids.clone(),
         tracking_id: row.tracking_id.clone(),
         courier: row.courier.clone(),
         content: row.content.unwrap_or(0),

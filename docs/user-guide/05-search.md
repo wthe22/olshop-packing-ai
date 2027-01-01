@@ -13,9 +13,9 @@
   and sets the dates back to the last 7 days.
 - **Dates**: **Last 7 days** (the default), **Viewed day** (the date the Day screen shows; not listed when
   that is today), **Today**, **Yesterday**, **Last 30 days**, **Custom range** (pick the first and last
-  date) or **All dates**, of every account, then **Search**: "3 orders in 2 batches" and one card per order.
+  date) or **All dates**, of every account, then **Search**: "3 labels in 2 batches" and one card per order.
 - The orders come 100 at a time: scroll down near the end for the next 100. While dates are still to be
-  read the count says *200 orders found so far*, and the full count comes once every date is read. A long search
+  read the count says *200 labels found so far*, and the full count comes once every date is read. A long search
   shows how far it is under the box (*Searching: 12 of 31 dates*) with a bar; **Cancel**, in **Search**'s
   place, stops it and keeps the cards shown. Changing a box or the dates stops it too.
 - Each card's first row is under the heads **Order**, **Tracking**, **Saved** and **Label**: the shop (the
@@ -37,10 +37,10 @@
   kota contoh*. The street is not read from the labels, so it cannot be searched.
 - **Courier**: *equals* picks one courier from the list; *contains* or *starts with* takes typed text, so
   `J&T` finds J&T Express and J&T Cargo.
-- **Export**, at the right of "3 orders in 2 batches", saves every order found (those not shown yet too),
+- **Export**, at the right of "3 labels in 2 batches", saves every order found (those not shown yet too),
   in the order shown, as a CSV file for Excel, with a bar and **Cancel** while it writes: you name the file (*Search* and today's date to begin with). Cancelled, a file that was there under that name stays as it was. Each item line of an order
   is one line of the file, with its Qty, Product Name, Variant and SKU; the order's own columns (Read Time,
-  Batch, Input Hash, Input Page, Shop, Order ID, Courier, Tracking ID, Weight, Ship By, Province, City,
+  Batch, Input Hash, Input Page, Shop, Order ID, Other Order IDs, Courier, Tracking ID, Weight, Ship By, Province, City,
   District) are filled on its first line only. An order of two label pages has Input Page `4..5`. It works
   in read-only mode too.
 - An order saved again in a later batch of its date, its label changed, shows twice: the older carries

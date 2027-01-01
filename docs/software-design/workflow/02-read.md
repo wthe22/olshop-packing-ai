@@ -56,7 +56,7 @@ Pages are walked once, in reading order, page order ([duplicates](../app/duplica
 1. A page with an Order ID and a label part (a tracking ID, a header image, the receiver's area or the
    sender) **starts a copy** of that order.
 2. A page with no label part **continues** the copy of the page before it in the same input; an Order ID
-   on it must be that copy's.
+   on it must be one of that copy's ([a label of two orders](../labels/reading.md#a-label-of-two-orders) has two).
 3. A copy's values: the tracking ID, courier, ship-by and sender of its first page; the item lines of every slip
    table of its pages, in page order; the `Qty Total` of its last slip that prints one.
 4. Copies are grouped into **orders** by Order ID. One copy is normal; two or more is a **repeat** (step 8).

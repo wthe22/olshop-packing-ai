@@ -23,6 +23,7 @@ import {
   shows,
   chips,
   add,
+  order,
 } from "./reprintKit.mjs";
 
 test("a page is found by a part of either ID, and Enter or a press goes to the next one found", async () => {
@@ -46,6 +47,17 @@ test("a page is found by a part of either ID, and Enter or a press goes to the n
 
   await find("jy00000099 99");
   await shows(5);
+});
+
+test("a label for two orders is found by either Order ID and shows both", async () => {
+  const two = order(2, 2, "580000000000000002", "JY0000005678", ["580000000000000007"]);
+  opened({ reprint_orders: () => [order(1, 1, "580000000000000001", null), two] });
+  await fireEvent.click(listed("2-A Sepatu"));
+  await shows(1);
+  await find("0007");
+  await shows(2);
+  assert.ok(button(words.nth(1, 1)));
+  assert.ok(screen.getByText("580000000000000002") && screen.getByText("580000000000000007"));
 });
 
 test("an ID that is not there adds nothing, and leaves the box with the next page shown", async () => {

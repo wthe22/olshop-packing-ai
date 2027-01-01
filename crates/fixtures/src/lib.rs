@@ -13,7 +13,7 @@ use std::fs;
 use std::path::Path;
 
 /// The files this crate writes, in the order it writes them.
-pub const FILES: [&str; 9] = [
+pub const FILES: [&str; 10] = [
     "labels-slip.pdf",
     "labels-plain.pdf",
     "expected-labels.json",
@@ -26,6 +26,8 @@ pub const FILES: [&str; 9] = [
     "labels-changed.pdf",
     // A page of each kind the reader cannot place or read whole, for the read's questions.
     "labels-problems.pdf",
+    // One label for two orders, its next page naming the second.
+    "labels-two-orders.pdf",
 ];
 
 /// Write the fixtures and their answers into `dir`.
@@ -46,6 +48,8 @@ pub fn write_all(dir: &Path) -> std::io::Result<()> {
         pdf::write(&dir.join(name), drawn)?;
     }
     pdf::write(&dir.join(FILES[8]), &problem_pages())?;
+    let (label, other) = orders::two_orders();
+    pdf::write(&dir.join(FILES[9]), &draw::two_order_pages(&label, &other))?;
     let all: Vec<&orders::Label> = slip.iter().chain(&plain).collect();
     fs::write(dir.join(FILES[2]), answer::expected_labels(&all))?;
     fs::write(

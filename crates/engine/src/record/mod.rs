@@ -133,10 +133,35 @@ pub struct ItemPick {
     pub sku: Option<String>,
 }
 
-/// An order as `orders.csv` holds it.
+/// A label's Order IDs besides its main one: one label for two or more orders of a buyer.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct OtherOrderIds {
+    /// As the label prints them.
+    pub ids: Vec<OrderId>,
+    /// Its pages after the first that print one of them in place of the main one, each with it.
+    pub pages: BTreeMap<u16, OrderId>,
+}
+
+impl OtherOrderIds {
+    /// `separator` between the IDs; none when there is none.
+    pub fn joined(&self, separator: &str) -> Option<String> {
+        let ids: Vec<&str> = self.ids.iter().map(OrderId::as_str).collect();
+        (!ids.is_empty()).then(|| ids.join(separator))
+    }
+
+    /// Every Order ID of the label whose main one is `main`, that one first.
+    pub fn with_main(&self, main: &OrderId) -> Vec<OrderId> {
+        std::iter::once(main).chain(&self.ids).cloned().collect()
+    }
+}
+
+/// An order as `pages.csv` holds it: one label printed.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SavedOrder {
+    /// The main one of a label for two orders.
     pub order_id: OrderId,
+    #[serde(skip)]
+    pub other_ids: OtherOrderIds,
     pub tracking_id: Option<TrackingId>,
     pub courier: Option<CourierCode>,
     /// The listed shop found on its label, as the account listed it; none: no sender.
@@ -154,6 +179,20 @@ pub struct SavedOrder {
     pub page_end: u16,
     /// The label group's code.
     pub group: String,
+}
+
+impl SavedOrder {
+    /// Every Order ID of its label, the main one first.
+    pub fn order_ids(&self) -> Vec<OrderId> {
+        self.other_ids.with_main(&self.order_id)
+    }
+
+    /// Whether its label is `id`'s, as its main order or another.
+    pub fn is_of(&self, id: &OrderId) -> bool {
+        std::iter::once(&self.order_id)
+            .chain(&self.other_ids.ids)
+            .any(|other| other.same_as(id))
+    }
 }
 
 /// The receiver's area as the label prints it; a part the layout does not print is none.
@@ -241,6 +280,7 @@ pub struct LeftOutCopy {
 /// What a copy left out read as: an order's values, its content whole.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CopyRead {
+    pub other_ids: OtherOrderIds,
     pub tracking_id: Option<TrackingId>,
     pub courier: Option<CourierCode>,
     pub shop: Option<String>,
@@ -254,6 +294,7 @@ pub struct CopyRead {
 impl Default for CopyRead {
     fn default() -> Self {
         Self {
+            other_ids: OtherOrderIds::default(),
             tracking_id: None,
             courier: None,
             shop: None,

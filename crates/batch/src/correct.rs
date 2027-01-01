@@ -9,8 +9,8 @@ use std::path::PathBuf;
 
 use packing_engine::ids::{BatchId, OrderId, PdfId};
 use packing_engine::record::{
-    Area, BatchSaved, CopyRead, FindingKind, LeftOutCopy, Named, OrderContent, SavedFinding,
-    SavedOrder, Sha256, Weight, finding_text,
+    Area, BatchSaved, CopyRead, FindingKind, LeftOutCopy, Named, OrderContent, OtherOrderIds,
+    SavedFinding, SavedOrder, Sha256, Weight, finding_text,
 };
 
 use packing_engine::copies::Copy;
@@ -64,19 +64,19 @@ fn unseen_in(batch: BatchId, read: &Read<'_>, logos: &[UnseenLogo]) -> Vec<Unsee
             .pages
             .iter()
             .find(|(_, _, text)| text.logos.iter().any(|seen| seen.hash == logo.hash));
-        // The copy that page starts: its Order ID is no tracking ID.
-        let order_id = first.and_then(|(file, page, _)| {
+        // The copy that page starts: its Order IDs are no tracking ID.
+        let copy = first.and_then(|(file, page, _)| {
             (read.copies.iter())
                 .find(|copy| copy.input == *file && usize::from(copy.page_start) == page + 1)
-                .map(|copy| &copy.order_id)
         });
+        let order_ids = copy.map(Copy::order_ids).unwrap_or_default();
         Unseen {
             batch,
             hash: logo.hash.clone(),
             pages: logo.pages,
             order_ids: logo.order_ids.clone(),
             page: first.and_then(|(file, page, _)| Some((path(*file)?, *page))),
-            tracking_id: first.and_then(|(_, _, text)| guess_tracking_id(text, order_id)),
+            tracking_id: first.and_then(|(_, _, text)| guess_tracking_id(text, &order_ids)),
         }
     });
     logos.collect()
@@ -142,6 +142,10 @@ pub(crate) fn corrected(
         };
         let values = found.unwrap_or(before);
         let content = put(order, values);
+        // The main Order ID read now may be one saved as another, or the other way round.
+        let main = order.order_id.clone();
+        order.other_ids.ids.retain(|id| *id != main);
+        order.other_ids.pages.retain(|_, id| *id != main);
         let at = contents
             .iter()
             .position(|seen| *seen == content)
@@ -203,6 +207,7 @@ fn copy_read_on(fresh: &BatchSaved, saved: &BatchSaved, copy: &LeftOutCopy) -> O
 /// A printed copy's values, its content out of `contents`.
 fn values_of(order: &SavedOrder, contents: &[OrderContent]) -> CopyRead {
     CopyRead {
+        other_ids: order.other_ids.clone(),
         tracking_id: order.tracking_id.clone(),
         courier: order.courier.clone(),
         shop: order.shop.clone(),
@@ -217,6 +222,7 @@ fn values_of(order: &SavedOrder, contents: &[OrderContent]) -> CopyRead {
 
 /// `values` written into `order`; its content, to number.
 fn put(order: &mut SavedOrder, values: CopyRead) -> OrderContent {
+    order.other_ids = values.other_ids;
     order.tracking_id = values.tracking_id;
     order.courier = values.courier;
     order.shop = values.shop;
@@ -239,7 +245,10 @@ fn merged(saved: &CopyRead, found: &CopyRead, merge: Merge, keep_courier: bool) 
     let (saved, found) = (saved.clone(), found.clone());
     let grams = |weight: Weight| matches!(weight, Weight::Grams(_)).then_some(weight);
     let items = |content: OrderContent| (!content.items.is_empty()).then_some(content);
+    let others = |found: OtherOrderIds| (!found.ids.is_empty()).then_some(found);
     CopyRead {
+        other_ids: pick(merge, others(saved.other_ids), others(found.other_ids))
+            .unwrap_or_default(),
         tracking_id: pick(merge, saved.tracking_id, found.tracking_id),
         courier: match keep_courier {
             true => saved.courier,
@@ -390,6 +399,32 @@ mod tests {
             "the contents numbered again, each once"
         );
         assert_eq!(next.outputs, saved.outputs);
+    }
+
+    #[test]
+    fn the_other_order_ids_found_are_written_and_never_the_main_one() {
+        let id = |last: u8| OrderId::new(format!("58000000000000000{last}"));
+        let others = |ids: &[u8]| OtherOrderIds {
+            ids: ids.iter().map(|&last| id(last)).collect(),
+            pages: Default::default(),
+        };
+        let mut saved = testkit::batch(1, Vec::new());
+        let mut fresh = saved.clone();
+        fresh.orders[0].other_ids = others(&[7]);
+        saved.orders[1].other_ids = others(&[8]);
+        // The saved main one is read as another now, and another as the main one.
+        saved.orders[2].other_ids = others(&[9]);
+        (fresh.orders[2].order_id, fresh.orders[2].other_ids) = (id(9), others(&[2]));
+        let next = fix(&saved, &fresh, &[]);
+        let found: Vec<_> = (next.orders.iter())
+            .map(|order| (order.order_id.clone(), order.other_ids.clone()))
+            .collect();
+        let want = [
+            (id(1), others(&[7])),
+            (id(3), others(&[8])),
+            (id(9), others(&[2])),
+        ];
+        assert_eq!(found, want, "one not found stays as saved");
     }
 
     #[test]

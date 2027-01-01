@@ -4,12 +4,12 @@
 import { count } from "./count";
 
 export const planTexts = {
-  // The header around the **Sort rule** list: "Batch 3", then "257 pages · 256 orders", and "· 12 already
+  // The header around the **Sort rule** list: "Batch 3", then "257 pages · 256 labels", and "· 12 already
   // saved on this date, left out" when an earlier batch of the date saved some: they are not among the 256.
   batch: (batch: number) => `Batch ${batch}`,
   sortRule: "Sort rule",
-  counts: (pages: number, orders: number, alreadySaved: number) =>
-    `${count(pages, "page", "pages")} · ${count(orders, "order", "orders")}${alreadySaved > 0 ? ` · ${alreadySaved} already saved on this date, left out` : ""}`,
+  counts: (pages: number, labels: number, alreadySaved: number) =>
+    `${count(pages, "page", "pages")} · ${count(labels, "label", "labels")}${alreadySaved > 0 ? ` · ${alreadySaved} already saved on this date, left out` : ""}`,
   // Under the header, the batch's shops by name: "3 shops: Toko Alfa · Toko Beta · Toko Gamma".
   shops: (n: number) => `${count(n, "shop", "shops")}:`,
   // The orders whose label names no shop.
@@ -19,7 +19,7 @@ export const planTexts = {
   inputs: (n: number) => count(n, "input PDF", "input PDFs"),
   use: "Use",
   group: "Group",
-  orders: "Orders",
+  labels: "Labels",
   runs: "Contents",
   fileName: "File name",
   // Beside the rule's own last group with no filter; *Uncategorised* says it itself.

@@ -150,7 +150,7 @@ fn order_id_questions(draft: &Draft) -> Vec<OrderIdQuestion> {
             continue;
         }
         let guess = page_text(draft, left.at).and_then(|page| {
-            let tracking_id = guess_tracking_id(page, None).map(TrackingId::new);
+            let tracking_id = guess_tracking_id(page, &[]).map(TrackingId::new);
             guess_order_id(page, tracking_id.as_ref())
         });
         asked.push(OrderIdQuestion {
@@ -206,7 +206,7 @@ fn tracking_id_questions(draft: &Draft, workflows: &Workflows) -> Vec<TrackingId
                 file: file_name(draft, copy.input),
                 courier,
                 guess: page_text(draft, copy.first_page())
-                    .and_then(|page| guess_tracking_id(page, Some(&copy.order_id))),
+                    .and_then(|page| guess_tracking_id(page, &copy.order_ids())),
             }
         })
         .collect()

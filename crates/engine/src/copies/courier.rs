@@ -45,10 +45,9 @@ impl<'a> TrackingForms<'a> {
     pub(super) fn read(
         &self,
         label: &LabelPart,
-        order_id: Option<&OrderId>,
+        order_ids: &[OrderId],
     ) -> Option<(TrackingId, Option<&'a Caption>)> {
-        let no_id = OrderId::new("");
-        if let Some(id) = find_tracking_id(label, order_id.unwrap_or(&no_id), &self.anywhere) {
+        if let Some(id) = find_tracking_id(label, order_ids, &self.anywhere) {
             return Some((id, None));
         }
         self.captioned.iter().find_map(|(caption, forms)| {
@@ -117,7 +116,7 @@ pub struct DisabledFit {
 pub fn disabled_fits(
     workflows: &Workflows,
     page: &PageText,
-    order_id: &OrderId,
+    order_ids: &[OrderId],
     given: Option<&TrackingId>,
 ) -> Vec<DisabledFit> {
     let label = LabelPart::of(page);
@@ -128,7 +127,7 @@ pub fn disabled_fits(
             continue;
         }
         on.profiles[at].enabled = true;
-        let read = TrackingForms::of(&on).read(&label, Some(order_id));
+        let read = TrackingForms::of(&on).read(&label, order_ids);
         let read_ref = read.as_ref().map(|(id, caption)| (id, *caption));
         let (courier, _) = name_label(&on, &label, read_ref, given);
         let profile = &on.profiles[at];

@@ -130,9 +130,9 @@ export const texts = {
 
   logo: {
     title: "Which courier uses this logo?",
-    // The doc's counts line: "4 pages · 4 orders".
-    counts: (pages: number, orders: number) =>
-      `${count(pages, "page", "pages")} · ${count(orders, "order", "orders")}`,
+    // The doc's counts line: "4 pages · 4 labels".
+    counts: (pages: number, labels: number) =>
+      `${count(pages, "page", "pages")} · ${count(labels, "label", "labels")}`,
     // The label page the logo is on, read by a screen reader.
     page: "The label page",
     // A label profile's button: its courier alone when no other profile of that courier is on, else
@@ -183,7 +183,7 @@ export function saveStageText(
   }
 }
 
-// The line above the Search screen's rows: "3 orders in 2 batches".
-export function searchSummary(orders: number, batches: number): string {
-  return texts.search.summary(orders, batches);
+// The line above the Search screen's rows: "3 labels in 2 batches".
+export function searchSummary(labels: number, batches: number): string {
+  return texts.search.summary(labels, batches);
 }

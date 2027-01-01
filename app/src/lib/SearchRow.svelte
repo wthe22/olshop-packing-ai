@@ -48,14 +48,16 @@
   };
 </script>
 
-<div class="card" {@attach cardClicks}>
+<div class="card" class:several={row.other_order_ids.length > 0} {@attach cardClicks}>
   <div class="cell">
     {#if row.shop}
       <span class="shop" title={row.shop}>{row.shop}</span>
     {:else}
       <span class="shop account" title={row.account}>{row.account}</span>
     {/if}
-    <span class="order">{row.order_id}</span>
+    <span class="ids">
+      {#each [row.order_id, ...row.other_order_ids] as id (id)}<span class="order">{id}</span>{/each}
+    </span>
   </div>
   <div class="cell">
     <span class="courier" class:unknown={!row.courier}>{row.courier ?? words.noCourier}</span>
@@ -114,6 +116,24 @@
   /* The label printed no sender: the account stands in the shop's place. */
   .shop.account {
     font-style: italic;
+  }
+
+  /* The rare label of two orders: its other Order IDs under the first, the rest of the row beside that one. */
+  .ids {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .several > .cell {
+    align-self: start;
+    height: 1.7rem;
+  }
+
+  .several > .cell:first-child {
+    align-items: flex-start;
+    height: auto;
+    padding-top: 0.2rem;
+    line-height: 1.3rem;
   }
 
   .courier {

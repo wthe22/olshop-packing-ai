@@ -700,6 +700,7 @@ mod saved;
 mod search;
 mod shops;
 mod summary;
+mod two_orders;
 
 #[test]
 fn a_deleted_pages_csv_stops_every_change_and_fix_writes_what_the_labels_give() {

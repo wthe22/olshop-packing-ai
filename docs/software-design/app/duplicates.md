@@ -20,7 +20,8 @@ band (a courier's logo or a channel strip). A slip's continuation page carries n
 
 - A page with an Order ID **and** a label part **starts a copy** of that order.
 - A page with no label part **continues** the copy of the page right before it, in the same input. Its
-  Order ID, when it has one, must be that copy's.
+  Order ID, when it has one, must be one of that copy's: [a label of two orders](../labels/reading.md#a-label-of-two-orders) has
+  two. Copies are of the same order by their main one.
 - A first page of an input that would continue a copy, or a continuation page whose Order ID is another
   order's, stops the batch with the input and the page: a copy's pages are always together. The reader goes
   on past such a page (and the pages that continue it), so the stop names every page that cannot be placed,

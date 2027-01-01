@@ -184,6 +184,11 @@
     border-top: 1px solid var(--border-soft);
   }
 
+  /* The rare label of two orders takes its line from that room. */
+  .part:has(:global(.several)) + .pages {
+    min-height: 15.75rem;
+  }
+
   .form-card > .foot {
     padding-inline: 0.8rem;
   }

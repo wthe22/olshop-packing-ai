@@ -152,20 +152,30 @@ fn squash(name: &str) -> String {
         .collect()
 }
 
+/// The Order ID that `saved`, of another batch, and `order` must not both print: that of the same
+/// label printed again, or one on two labels of different main orders. An order whose label changed
+/// may be saved again.
+fn saved_twice<'a>(saved: &Order, order: &'a Order) -> Option<&'a String> {
+    if saved.order_id == order.order_id {
+        return saved.same_label(order).then_some(&order.order_id);
+    }
+    order
+        .order_ids()
+        .find(|id| saved.order_ids().any(|other| other == *id))
+}
+
 pub(crate) fn check_orders(batch: &Batch, live: &BTreeMap<u8, Batch>, findings: &mut Findings) {
     let mut seen: BTreeSet<&str> = BTreeSet::new();
     for order in &batch.orders {
-        if !seen.insert(&order.order_id) {
-            let text = format!("order {} is in the output PDFs twice", order.order_id);
-            findings.error(ORDER_ID_TWICE, About::Batch, text);
+        for id in order.order_ids() {
+            if !seen.insert(id) {
+                let text = format!("order {id} is in the output PDFs twice");
+                findings.error(ORDER_ID_TWICE, About::Batch, text);
+            }
         }
         for (number, other) in live {
-            let same = |o: &Order| o.order_id == order.order_id && o.same_label(order);
-            if other.orders.iter().any(same) {
-                let text = format!(
-                    "order {} is saved in batch {number} already",
-                    order.order_id
-                );
+            if let Some(id) = other.orders.iter().find_map(|o| saved_twice(o, order)) {
+                let text = format!("order {id} is saved in batch {number} already");
                 findings.error(ORDER_ID_TWICE, About::Batch, text);
             }
         }

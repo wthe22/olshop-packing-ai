@@ -13,6 +13,8 @@ pub const PAGE_HEIGHT: f64 = 420.0;
 pub const FONT_SIZE: f64 = 9.0;
 
 const LEFT: f64 = 5.8;
+const ORDER_ID_TOP: f64 = 36.0;
+const OTHER_ORDER_ID_X: f64 = 150.0;
 const SENDER_TOP: f64 = 145.0;
 const RECEIVER_TOP: f64 = 175.0;
 /// The area line sits this much lower than the receiver's caption.
@@ -75,6 +77,19 @@ pub fn label_pages(label: &Label) -> Vec<Page> {
     pages
 }
 
+/// The pages of one label for two orders: `other`, the second Order ID, beside the first, and on the
+/// continuation page in its place.
+pub fn two_order_pages(label: &Label, other: &str) -> Vec<Page> {
+    let mut pages = label_pages(label);
+    pages[0]
+        .texts
+        .push(regular(OTHER_ORDER_ID_X, ORDER_ID_TOP, other));
+    if let Some(message) = label.slip.as_ref().and_then(|slip| slip.message) {
+        pages[1].texts = continuation(other, message);
+    }
+    pages
+}
+
 /// A page that prints only `lines`, one under another: a page that is no label.
 pub fn loose_page(lines: &[&str]) -> Page {
     Page {
@@ -118,7 +133,7 @@ fn label_part(label: &Label) -> Vec<Text> {
     };
     let mut texts = vec![put(20.0, "Shipping Label".into())];
     texts.push(put(
-        36.0,
+        ORDER_ID_TOP,
         if label.spaced {
             format!("Order Id: {}", label.order_id)
         } else {

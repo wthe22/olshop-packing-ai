@@ -5,8 +5,8 @@
 use std::fs;
 
 use jiff::civil::date;
-use packing_engine::ids::OrderId;
-use packing_engine::record::BatchSaved;
+use packing_engine::ids::{BatchId, OrderId};
+use packing_engine::record::{BatchSaved, OtherOrderIds};
 use packing_engine::rules::parse_filter;
 use packing_store::{DAY_TOML, DateFolder, DateRead, Day, Summaries, date_seal, find, matching};
 use testkit::TempDir;
@@ -99,6 +99,39 @@ fn a_dates_live_orders_are_found_by_their_fields() {
         ],
         "each order's pages in its group PDF follow the orders of its group before it"
     );
+}
+
+#[test]
+fn a_label_for_two_orders_is_found_by_either_id_as_saved() {
+    let data = TempDir::new("found-two-orders");
+    let mut saved = batch(1, outputs(1));
+    let (first, other) = ("580000000000000001", OrderId::new("580000000000000008"));
+    let order = &mut saved.orders[0];
+    order.page_end = 2;
+    order.other_ids = OtherOrderIds {
+        ids: vec![other.clone(), OrderId::new("580000000000000009")],
+        pages: [(2, other.clone())].into(),
+    };
+    saved.orders[2].page_start = 5;
+    saved.orders[2].page_end = 5;
+    saved.inputs[0].page_count = 5;
+    let left = &mut saved.left_out[0];
+    left.read.other_ids.ids = vec![other.clone()];
+    saved.warnings.clear();
+    let seventh = day(&october(&data, 7), saved.clone());
+    let read = &seventh.live[&BatchId::FIRST].saved;
+    assert_eq!(read.orders[0].other_ids, saved.orders[0].other_ids);
+    assert_eq!(
+        read.left_out[0].read.other_ids.ids,
+        std::slice::from_ref(&other)
+    );
+    for filter in ["equals", "contains", "starts_with"] {
+        let filter = format!("order_id {filter} \"{other}\"");
+        assert_eq!(ids(&seventh, &filter), [first], "{filter}");
+    }
+    let found = find(&seventh, &other).unwrap();
+    assert_eq!(found.order.order_id.as_str(), first);
+    assert_eq!(found.file_pages, 1..=2);
 }
 
 #[test]

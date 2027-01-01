@@ -41,8 +41,8 @@ export const questionTexts = {
     },
   },
   courier: {
-    title: (orders: number) =>
-      orders === 1 ? "Which courier delivers this order?" : `Which courier delivers these ${count(orders, "order", "orders")}?`,
+    title: (labels: number) =>
+      labels === 1 ? "Which courier is this label for?" : `Which courier are these ${count(labels, "label", "labels")} for?`,
     // Two logos that disagree are both named, so a logo answered wrongly shows.
     clues: (logos: string[], forms: string[]) => {
       const matches = `the tracking ID matches ${forms.length > 0 ? either(forms) : "no courier"}`;
@@ -51,7 +51,7 @@ export const questionTexts = {
       if (forms.length > 0) return `The tracking ID matches ${either(forms)}, and no logo says which.`;
       return "Nothing on the label shows the courier.";
     },
-    orders: (n: number) => count(n, "order", "orders"),
+    labels: (n: number) => count(n, "label", "labels"),
   },
   // A value typed or picked is kept with this batch only: Read labels keeps it, a new batch asks again,
   // so the line says where it is kept for good.
@@ -80,13 +80,13 @@ export const questionTexts = {
   disabled: {
     button: "Try disabled profiles",
     none: "No disabled profile matches this label.",
-    // After the profile's name: "matches this label.", "matches 3 of 4 orders."
-    fits: (orders: number, asked: number) =>
+    // After the profile's name: "matches this label.", "matches 3 of 4 labels."
+    fits: (labels: number, asked: number) =>
       asked === 1
         ? "matches this label."
-        : orders === asked
-          ? `matches these ${count(asked, "order", "orders")}.`
-          : `matches ${orders} of ${count(asked, "order", "orders")}.`,
+        : labels === asked
+          ? `matches these ${count(asked, "label", "labels")}.`
+          : `matches ${labels} of ${count(asked, "label", "labels")}.`,
     reads: (trackingId: string) => `It reads the tracking ID ${trackingId}.`,
     enable: "Enable",
     hint: "Use: for this batch only. Enable: for this batch and every later one.",

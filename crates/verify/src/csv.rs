@@ -16,10 +16,12 @@ pub(crate) struct PageRow {
     /// Empty when the page was not printed.
     pub group: String,
     pub output_page: Option<u16>,
-    /// Empty on a page in no copy.
+    /// The one the page prints; empty on a page in no copy.
     pub order_id: String,
     pub part: Option<u8>,
-    /// The label as printed, on part 1 only: its shop, tracking ID, courier code and content.
+    /// The label as printed, on part 1 only: its other Order IDs, its shop, tracking ID, courier code
+    /// and content.
+    pub other_order_ids: Vec<String>,
     pub shop: Option<String>,
     pub tracking_id: String,
     pub courier: String,
@@ -65,6 +67,8 @@ pub(crate) fn read_pages(text: &str) -> Result<Vec<PageRow>, String> {
     let (pdf, page, batch, group, output_page, order_id) =
         (pdf?, page?, batch?, group?, output_page?, order_id?);
     let (part, shop, tracking, courier, content) = (part?, shop?, tracking?, courier?, content?);
+    // A date saved before the column has none.
+    let others = column("other_order_ids").ok();
     rows.map(|(line, row)| {
         let cell = |at: usize| row.get(at).map_or("", String::as_str);
         let read = || -> Result<PageRow, String> {
@@ -76,6 +80,10 @@ pub(crate) fn read_pages(text: &str) -> Result<Vec<PageRow>, String> {
                 output_page: optional(cell(output_page), "output_page")?,
                 order_id: cell(order_id).to_string(),
                 part: optional(cell(part), "part")?,
+                other_order_ids: (others.map_or("", &cell).split('+'))
+                    .filter(|id| !id.is_empty())
+                    .map(str::to_string)
+                    .collect(),
                 shop: (!cell(shop).is_empty()).then(|| cell(shop).to_string()),
                 tracking_id: cell(tracking).to_string(),
                 courier: cell(courier).to_string(),

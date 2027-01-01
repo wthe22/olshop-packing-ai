@@ -1,8 +1,9 @@
 //! Step 5 of the workflow (02-read.md, duplicates.md): a batch's pages, in reading order, become
 //! copies. A page with an Order ID and a label part — a tracking ID, a header image, the
 //! receiver's area or the sender — starts a copy; a page with none continues the copy right before
-//! it, in the same input. Two copies of one Order ID are a repeat, never one longer order. A page
-//! that cannot be placed is left out with its reason and never stops the read.
+//! it, in the same input. Two copies of one Order ID are a repeat, never one longer order. A label
+//! for two orders is one copy, with both Order IDs. A page that cannot be placed is left out with its
+//! reason and never stops the read.
 
 mod courier;
 mod fingerprint;
@@ -13,10 +14,10 @@ use jiff::civil::Date;
 use crate::accounts::{NO_ACCOUNT, OrderAccount};
 use crate::ids::{CourierCode, OrderId, TrackingId};
 use crate::label::{
-    Caption, LabelPart, Sender, find_area, find_order_id, find_sender, find_ship_by, find_weight,
+    Caption, LabelPart, Sender, find_area, find_order_ids, find_sender, find_ship_by, find_weight,
 };
 use crate::orders::{PageItem, UnseenLogo};
-use crate::record::{Area, CourierClue, Weight};
+use crate::record::{Area, CourierClue, OtherOrderIds, Weight};
 use crate::rules::{FilterFields, FilterLine};
 use crate::slip::{SlipLine, read_slip};
 use crate::text::{LogoImage, PageText};
@@ -29,7 +30,9 @@ pub use self::left_out::{Given, GivenFields, LeftOutPage, PageAt, PageLeftOut, p
 /// One appearance of an order's label: its first page and the continuation pages right after it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Copy {
+    /// The main one of a label for two orders.
     pub order_id: OrderId,
+    pub other_ids: OtherOrderIds,
     /// The input, by its place in the batch's reading order.
     pub input: usize,
     /// Its pages in the input, counted from 1.
@@ -81,6 +84,16 @@ impl Copy {
         .filter(|shop| !shop.is_empty())
     }
 
+    /// Every Order ID of its label, the main one first.
+    pub fn order_ids(&self) -> Vec<OrderId> {
+        self.other_ids.with_main(&self.order_id)
+    }
+
+    /// Whether its label is `id`'s, as its main order or another.
+    pub fn is_of(&self, id: &OrderId) -> bool {
+        self.order_ids().iter().any(|other| other.same_as(id))
+    }
+
     /// Whether the printed `Qty Total` differs from the sum of the copy's lines.
     pub fn total_differs(&self) -> Option<(i64, i64)> {
         let printed = self.total_quantity?;
@@ -127,9 +140,10 @@ pub struct Copies {
     pub pages: usize,
 }
 
-/// An Order ID, and whether the owner typed it.
+/// A label's Order ID, its others, and whether the owner typed it.
 struct Named {
     order_id: OrderId,
+    others: Vec<OrderId>,
     given: bool,
 }
 
@@ -138,7 +152,8 @@ struct Found<'a> {
     at: PageAt,
     page: &'a PageText,
     label: &'a LabelPart,
-    order_id: Option<OrderId>,
+    /// The main one first; empty when it prints none.
+    order_ids: Vec<OrderId>,
     tracking_id: Option<TrackingId>,
     /// The caption its tracking ID was read after.
     caption: Option<&'a Caption>,
@@ -171,8 +186,8 @@ where
             page: index as u16 + 1,
         };
         let label = LabelPart::of(&page);
-        let order_id = find_order_id(&label, &order_rules);
-        let (tracking_id, caption) = match tracking_forms.read(&label, order_id.as_ref()) {
+        let order_ids = find_order_ids(&label, &order_rules);
+        let (tracking_id, caption) = match tracking_forms.read(&label, &order_ids) {
             Some((id, caption)) => (Some(id), caption),
             None => (None, None),
         };
@@ -182,7 +197,7 @@ where
             label: &label,
             tracking_id,
             caption,
-            order_id,
+            order_ids,
             slip: read_slip(&page, caption.is_some()),
             area: find_area(&label),
             sender: find_sender(&label),
@@ -206,13 +221,15 @@ where
             || !found.area.is_empty()
             || found.sender.is_some();
         if label_part && !split_slip {
-            let named = match (&found.order_id, given.order_ids.get(&at)) {
-                (Some(id), _) => Named {
+            let named = match (found.order_ids.split_first(), given.order_ids.get(&at)) {
+                (Some((id, others)), _) => Named {
                     order_id: id.clone(),
+                    others: others.to_vec(),
                     given: false,
                 },
                 (None, Some(id)) => Named {
                     order_id: id.clone(),
+                    others: Vec::new(),
                     given: true,
                 },
                 (None, None) => {
@@ -243,8 +260,8 @@ where
             continue;
         };
         let copy = &mut read.copies[copy_at];
-        if let Some(order_id) = found.order_id
-            && order_id != copy.order_id
+        if let Some(order_id) = found.order_ids.first().cloned()
+            && !shares_id(copy, &found.order_ids)
         {
             let after = copy.order_id.clone();
             let reason = PageLeftOut::OtherOrder { order_id, after };
@@ -256,6 +273,7 @@ where
             (current, passing) = (None, Some((input, reason)));
             continue;
         }
+        take_ids(copy, at.page, &found.order_ids);
         copy.split |= split_slip;
         copy.page_end = at.page;
         if !label_part && found.slip.is_none() {
@@ -308,6 +326,10 @@ fn start_copy(
     };
     Copy {
         order_id: named.order_id,
+        other_ids: OtherOrderIds {
+            ids: named.others,
+            ..OtherOrderIds::default()
+        },
         input: at.input,
         page_start: at.page,
         page_end: at.page,
@@ -339,6 +361,24 @@ fn start_copy(
     }
 }
 
+/// Whether a page printing `order_ids` names an order of `copy`'s label.
+fn shares_id(copy: &Copy, order_ids: &[OrderId]) -> bool {
+    (order_ids.iter()).any(|id| *id == copy.order_id || copy.other_ids.ids.contains(id))
+}
+
+/// The Order IDs a later page of `copy` prints, its main one first: one the label did not print
+/// before is another of the label's.
+fn take_ids(copy: &mut Copy, page: u16, order_ids: &[OrderId]) {
+    for id in order_ids {
+        if !shares_id(copy, std::slice::from_ref(id)) {
+            copy.other_ids.ids.push(id.clone());
+        }
+    }
+    if let Some(id) = order_ids.first().filter(|id| **id != copy.order_id) {
+        copy.other_ids.pages.insert(page, id.clone());
+    }
+}
+
 /// A packing list is the shop's own page: it prints no courier and no receiver, and it must never
 /// join a copy as a slip. `parser.toml` names its heading, which must be a line of its own: a
 /// product named "Packing List Paper" on a slip leaves no page out.
@@ -357,7 +397,7 @@ fn is_split_slip(copy: &Copy, found: &Found<'_>, no_slip: &[(usize, usize)]) -> 
         && copy.page_end == copy.page_start
         && no_slip.last() == Some(&label_page)
         && found.page.logos.is_empty()
-        && found.order_id.as_ref() == Some(&copy.order_id)
+        && shares_id(copy, &found.order_ids)
         && (found.tracking_id.is_none() || found.tracking_id == copy.tracking_id)
 }
 
@@ -419,6 +459,10 @@ impl FilterFields for Copy {
 
     fn order_id(&self) -> &str {
         self.order_id.as_str()
+    }
+
+    fn other_order_ids(&self) -> &[OrderId] {
+        &self.other_ids.ids
     }
 
     fn tracking_id(&self) -> &str {

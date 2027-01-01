@@ -80,6 +80,10 @@ impl FilterFields for Filtered<'_> {
         self.order.order.order_id.as_str()
     }
 
+    fn other_order_ids(&self) -> &[OrderId] {
+        &self.order.order.other_ids.ids
+    }
+
     fn tracking_id(&self) -> &str {
         let order = &self.order.order;
         order.tracking_id.as_ref().map_or("", |id| id.as_str())
@@ -138,21 +142,20 @@ pub fn matching(
         .collect()
 }
 
-/// The orders of a date whose Order ID is `wanted`, each as the newest live batch that holds it
-/// saved it.
-pub fn printed(day: &Day, wanted: impl Fn(&OrderId) -> bool) -> Vec<FoundOrder> {
+/// The orders of a date that are `wanted`, each as the newest live batch that holds it saved it.
+pub fn printed(day: &Day, wanted: impl Fn(&SavedOrder) -> bool) -> Vec<FoundOrder> {
     let mut held = day.live.values().flat_map(|live| &live.saved.orders);
-    if !held.any(|order| wanted(&order.order_id)) {
+    if !held.any(&wanted) {
         return Vec::new();
     }
     let mut orders = orders_of(day);
-    orders.retain(|order| order.saved_again.is_none() && wanted(&order.order.order_id));
+    orders.retain(|order| order.saved_again.is_none() && wanted(&order.order));
     orders
 }
 
-/// The order of a date saved under `order_id`, as the newest live batch that holds it saved it.
+/// The order of a date whose label is `order_id`'s, as the newest live batch that holds it saved it.
 pub fn find(day: &Day, order_id: &OrderId) -> Option<FoundOrder> {
-    printed(day, |other| other.same_as(order_id)).pop()
+    printed(day, |order| order.is_of(order_id)).pop()
 }
 
 /// The orders of a batch; they are in printing order, so each one's pages in its group PDF follow

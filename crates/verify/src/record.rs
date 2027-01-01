@@ -31,7 +31,9 @@ pub(crate) struct Input {
 /// A copy printed: its rows of `pages.csv`, part 1 first.
 #[derive(Clone, Debug)]
 pub(crate) struct Order {
+    /// The main one of a label for two orders.
     pub order_id: String,
+    pub other_order_ids: Vec<String>,
     /// The label as printed: its tracking ID and courier code, empty when none.
     pub tracking_id: String,
     pub courier: String,
@@ -46,6 +48,11 @@ pub(crate) struct Order {
 }
 
 impl Order {
+    /// Every Order ID of its label.
+    pub fn order_ids(&self) -> impl Iterator<Item = &String> {
+        std::iter::once(&self.order_id).chain(&self.other_order_ids)
+    }
+
     /// Whether `other` is the same label: an order saved again on its date must differ.
     pub fn same_label(&self, other: &Order) -> bool {
         self.tracking_id == other.tracking_id
@@ -74,6 +81,7 @@ pub(crate) struct Item {
 #[derive(Clone, Debug)]
 pub(crate) struct LeftOut {
     pub order_id: String,
+    pub other_order_ids: Vec<String>,
     pub pdf: u8,
     pub page_start: u16,
     pub page_end: u16,

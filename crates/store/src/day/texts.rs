@@ -132,7 +132,7 @@ fn day_toml(day: &Day) -> String {
     sealed(body, &seal)
 }
 
-/// Each printed order's rows: its group and output pages, its Order ID and part, its values on
+/// Each printed order's rows: its group and output pages, the Order ID and part, its values on
 /// part 1.
 fn print_rows(saved: &BatchSaved, content_ids: &[u16], rows: &mut BTreeMap<(u8, u16), PageRow>) {
     let mut output_page: BTreeMap<&str, u16> = BTreeMap::new();
@@ -144,7 +144,8 @@ fn print_rows(saved: &BatchSaved, content_ids: &[u16], rows: &mut BTreeMap<(u8, 
             };
             let part = page - order.page_start + 1;
             row.printed = Some((order.group.clone(), *next));
-            row.copy = Some((order.order_id.clone(), part_of(part)));
+            let printed = order.other_ids.pages.get(&page).unwrap_or(&order.order_id);
+            row.copy = Some((printed.clone(), part_of(part)));
             *next += 1;
             if part == 1 {
                 let at = usize::from(order.content);
@@ -157,6 +158,7 @@ fn print_rows(saved: &BatchSaved, content_ids: &[u16], rows: &mut BTreeMap<(u8, 
                     ship_by_date: order.ship_by_date,
                     weight: grams(order.weight),
                     area: order.area.clone(),
+                    other_order_ids: order.other_ids.ids.clone(),
                 };
             }
         }
@@ -175,7 +177,8 @@ fn left_out_rows(
                 continue;
             };
             let part = page - left.page_start + 1;
-            row.copy = Some((left.order_id.clone(), part_of(part)));
+            let printed = left.read.other_ids.pages.get(&page);
+            row.copy = Some((printed.unwrap_or(&left.order_id).clone(), part_of(part)));
             if part == 1 {
                 let read = &left.read;
                 row.values = RowValues {
@@ -187,6 +190,7 @@ fn left_out_rows(
                     ship_by_date: read.ship_by_date,
                     weight: grams(read.weight),
                     area: read.area.clone(),
+                    other_order_ids: read.other_ids.ids.clone(),
                 };
             }
         }

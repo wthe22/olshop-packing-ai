@@ -14,6 +14,7 @@ const { texts } = await import("../src/texts.ts");
 const row = {
   day: "2026-10-07",
   order_id: "580000000000000042",
+  other_order_ids: [],
   tracking_id: "JY0000001234",
   courier: "jnt",
   shop: "Toko Contoh",
@@ -70,6 +71,12 @@ test("an order of an archived date says PDF deleted in Open's place, its reason 
   card({ ...row, archived: true });
   assert.equal(screen.queryByRole("button", { name: texts.search.open }), null);
   assert.equal(screen.getByText(texts.day.deleted).title, texts.archive.archivedRow);
+});
+
+test("a label for two orders shows both Order IDs, the main one first", () => {
+  card({ ...row, other_order_ids: ["580000000000000041"] });
+  const ids = screen.getAllByText(/^5800000000000000\d\d$/).map((id) => id.textContent);
+  assert.deepEqual(ids, ["580000000000000042", "580000000000000041"]);
 });
 
 test("the older copy of an order saved again is marked", () => {

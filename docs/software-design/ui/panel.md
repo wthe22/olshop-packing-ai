@@ -8,11 +8,11 @@ or hides it.
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │ [▯] ◈ Packing v0.13                             Search   Stats   Reminders   ⋯ More    │
 ├──────────────────────────┬─────────────────────────────────────────────────────────────┤
-│ DATES        [Cleanup]   │  Mon, 19 Oct 2026 (2 days ago)  2 batches  412 orders       │
+│ DATES        [Cleanup]   │  Mon, 19 Oct 2026 (2 days ago)  2 batches  412 labels       │
 │   Wed, 21 Oct (today) 729│                                         [ + New batch ]     │
-│                          │  ┌ Batch 2  saved 09:12 · 129 orders ── [Amend] ┐           │
-│ PAST DATES               │  │  2-A  Sepatu         88 orders  [✓] [Open]   │           │
-│ ▾ October 2026           │  │  2-Z  Lainnya        41 orders  [ ] [Open]   │           │
+│                          │  ┌ Batch 2  saved 09:12 · 129 labels ── [Amend] ┐           │
+│ PAST DATES               │  │  2-A  Sepatu         88 labels  [✓] [Open]   │           │
+│ ▾ October 2026           │  │  2-Z  Lainnya        41 labels  [ ] [Open]   │           │
 │   Tue, 20 Oct         530│  └──────────────────────────────────────────────┘           │
 │ ▌ Mon, 19 Oct         412│                                                             │
 │   ⚠ Sat, 3 Oct    damaged│                                                             │
@@ -23,7 +23,7 @@ or hides it.
 ## The panel
 
 - **Cleanup** (trash icon) beside the *Dates* head opens the [Cleanup](archive.md) page.
-- **Dates** of the data folder, newest first (*Wed, 21 Oct*), each with its number of orders of every
+- **Dates** of the data folder, newest first (*Wed, 21 Oct*), each with its number of labels of every
   account, from the date's summary ([search](../app/search.md#reading-the-dates)). Today is always listed, even before it has a folder. The
   open date is marked ▌ and shaded: **today in orange, any other date in grey**, so a past date is not taken for
   today. One account's orders are on the [Stats](range-summary.md) page, its account chosen.

@@ -1,7 +1,7 @@
 <script lang="ts">
   // The Plan screen's check of what was read, before saving: the batch's shops by name on one
   // line, so a missing download shows as a missing shop, and *4 input PDFs ▸* opening each input
-  // PDF with its shops, pages and orders in the card the Summary screen's inputs use, with no head of
+  // PDF with its shops, pages and labels in the card the Summary screen's inputs use, with no head of
   // its own under the fold line; the shops' column holds two shop names on a big window.
   import type { InputView } from "./api/batch";
   import SummaryCard from "./SummaryCard.svelte";
@@ -32,7 +32,7 @@
           <th>{columns.file}</th>
           <th class="shops-column">{columns.shops}</th>
           <th class="num">{columns.pages}</th>
-          <th class="num">{columns.orders}</th>
+          <th class="num">{columns.labels}</th>
         </tr>
       </thead>
       <tbody>

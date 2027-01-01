@@ -56,6 +56,8 @@ export const printedPage = (at: PrintedAt): [string, number] =>
 // One saved order the filter matches.
 export interface SearchRow extends PrintedAt {
   order_id: string;
+  // The other orders of its label; none but on the rare label of two orders.
+  other_order_ids: string[];
   // `null` when the label printed none.
   tracking_id: string | null;
   // The account the order was saved under, and the listed shop its label shows; `null` when the

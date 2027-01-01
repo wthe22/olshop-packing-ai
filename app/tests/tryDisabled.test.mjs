@@ -93,7 +93,7 @@ test("a courier question tries the profiles that are off: none, then one that fi
   await screen.findByText(texts.questions.courier.title(2));
   await press(words.button);
   await screen.findByText(words.fits(2, 2));
-  assert.equal(words.fits(2, 2), "matches these 2 orders.");
+  assert.equal(words.fits(2, 2), "matches these 2 labels.");
   assert.ok(screen.getByText(texts.parseRules.profileTitle("SPX", "Unsure")));
   assert.equal(screen.queryByRole("button", { name: "SPX" }), null, "in the answers' place");
   assert.ok(screen.getByText(words.hint));

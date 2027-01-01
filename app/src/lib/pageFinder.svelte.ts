@@ -37,7 +37,8 @@ export class PageFinder {
     const wanted = plain(this.typed);
     if (wanted === "") return [];
     const has = (id: string | null) => id !== null && plain(id).includes(wanted);
-    return this.orders.filter((one) => has(one.order_id) || has(one.tracking_id)).map((one) => one.first_page);
+    const ids = (one: dayData.PagesOf) => [one.order_id, ...one.other_order_ids, one.tracking_id];
+    return this.orders.filter((one) => ids(one).some(has)).map((one) => one.first_page);
   });
   // Where the page shown is among them.
   private at = $derived.by(() => (this.order ? this.found.indexOf(this.order.first_page) : -1));

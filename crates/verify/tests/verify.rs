@@ -175,10 +175,18 @@ fn a_wrong_page_of_a_group_pdf_is_found() {
     );
 }
 
+/// `pages` with `id` as another Order ID of its first label.
+fn with_other_id(pages: &str, id: &str) -> String {
+    let (head, rows) = pages.split_once('\n').unwrap();
+    let (first, rest) = rows.split_once('\n').unwrap();
+    let head = head.replace(",schema:1.0", ",other_order_ids,schema:1.1");
+    format!("{head}\n{first}{id},\n{rest}")
+}
+
 #[test]
 fn files_that_do_not_add_up_are_found_each_by_its_type() {
     type Tamper = fn(&mut Files);
-    let cases: [(&str, Tamper, &str, &str); 9] = [
+    let cases: [(&str, Tamper, &str, &str); 10] = [
         (
             "a page in no copy",
             |f| f.without_page(4),
@@ -198,6 +206,12 @@ fn files_that_do_not_add_up_are_found_each_by_its_type() {
             "an order twice",
             |f| f.pages = f.pages.replace("580000000000000103", "580000000000000101"),
             "is in the output PDFs twice",
+            ORDER_ID_TWICE,
+        ),
+        (
+            "an order on its own label and on another's",
+            |f| f.pages = with_other_id(&f.pages, "580000000000000103"),
+            "order 580000000000000103 is in the output PDFs twice",
             ORDER_ID_TWICE,
         ),
         (
@@ -316,6 +330,27 @@ fn a_batch_number_and_the_other_live_batches_are_checked() {
         &saved_again,
         "order 580000000000000102 is saved in batch 1 already"
     ));
+    // An order of batch 1 printed again on the label of another order.
+    let mut joined = Files::of(2);
+    joined.pages = joined
+        .pages
+        .replace("000000000000101", "000000000000301")
+        .replace("JY0000000101", "JY0000000301");
+    joined.pages = with_other_id(&joined.pages, "580000000000000101");
+    let joined = Save {
+        batch: 2,
+        current: Some(Files::of(1)),
+        new: joined,
+        ..Save::right()
+    }
+    .verify("joined");
+    assert!(
+        has(
+            &joined,
+            "order 580000000000000101 is saved in batch 1 already"
+        ),
+        "{joined:?}"
+    );
     let mut broken = Files::of(1);
     broken.pages = "pdf_id\n".into();
     let current = Save {

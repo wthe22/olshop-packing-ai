@@ -17,16 +17,16 @@ const pageReasons: Record<PageReason, string> = {
 
 export const dayTexts = {
   // The title is the date, "Wed, 7 Oct 2026", with a chip that says how far from today it is, `days` before
-  // (negative) or after; its counts stand beside it, "2 batches  729 orders".
+  // (negative) or after; its counts stand beside it, "2 batches  729 labels".
   fromToday: (days: number) => {
     if (days === 0) return "today";
     if (days === -1) return "yesterday";
     if (days === 1) return "tomorrow";
     return days < 0 ? `${-days} days ago` : `in ${days} days`;
   },
-  stats: (batches: number, orders: number) => [
+  stats: (batches: number, labels: number) => [
     { n: batches, word: batches === 1 ? "batch" : "batches" },
-    { n: orders, word: orders === 1 ? "order" : "orders" },
+    { n: labels, word: labels === 1 ? "label" : "labels" },
   ],
   nothing: "Nothing saved on this date yet.",
   newBatch: "+ New batch",
@@ -48,10 +48,10 @@ export const dayTexts = {
     warning: true,
     ok: "Add",
   }),
-  // A batch card's title, "Batch 2", and what follows it, "saved 09:12 · 2 input PDFs · 129 orders".
+  // A batch card's title, "Batch 2", and what follows it, "saved 09:12 · 2 input PDFs · 129 labels".
   batch: (n: number) => `Batch ${n}`,
-  batchFacts: (time: string, files: number, orders: number) =>
-    `saved ${time} · ${count(files, "input PDF", "input PDFs")} · ${count(orders, "order", "orders")}`,
+  batchFacts: (time: string, files: number, labels: number) =>
+    `saved ${time} · ${count(files, "input PDF", "input PDFs")} · ${count(labels, "label", "labels")}`,
   // How many accounts the batch's orders are of: "3 accounts".
   batchAccounts: (n: number) => count(n, "account", "accounts"),
   open: "Open",
@@ -75,8 +75,8 @@ export const dayTexts = {
   // A batch's *Summary* and *Day summary* open the Summary screen.
   summary: "Summary",
   // The words of a card's counts, each count in a column of its own after its number: a group
-  // PDF's orders and their order contents ("88 orders  3 contents").
-  orderWord: (n: number) => (n === 1 ? "order" : "orders"),
+  // PDF's labels and their order contents ("88 labels  3 contents").
+  labelWord: (n: number) => (n === 1 ? "label" : "labels"),
   contentWord: (n: number) => (n === 1 ? "content" : "contents"),
   // A batch's copies and pages left out are worded as on New batch and the Plan screen
   // (`texts.repeats`); why pages are in no copy.

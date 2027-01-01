@@ -55,7 +55,7 @@ test("the header names the batch and its counts, and the groups are listed in or
   assert.ok(screen.getByText(words.counts(8, 8, 0), { exact: false }));
   assert.deepEqual(
     [words.counts(8, 8, 0), words.counts(8, 8, 3)],
-    ["8 pages · 8 orders", "8 pages · 8 orders · 3 already saved on this date, left out"],
+    ["8 pages · 8 labels", "8 pages · 8 labels · 3 already saved on this date, left out"],
     "none saved in an earlier batch is not said",
   );
   const codes = [...document.querySelectorAll("tbody .code")].map((cell) => cell.textContent);

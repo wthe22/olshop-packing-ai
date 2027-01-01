@@ -20,6 +20,7 @@ const PAGE_WIDTH: u32 = 1200;
 #[derive(Debug, PartialEq, Eq, Serialize)]
 pub struct PagesOf {
     pub(crate) order_id: String,
+    pub(crate) other_order_ids: Vec<String>,
     pub(crate) tracking_id: Option<String>,
     pub(crate) first_page: u16,
     pub(crate) last_page: u16,
@@ -32,6 +33,9 @@ pub(crate) fn orders_in(state: &AppState, day: &str, file: &str) -> Result<Vec<P
     let held = orders.into_iter().filter(|order| order.file == file);
     let view = held.map(|order| PagesOf {
         order_id: order.order.order_id.to_string(),
+        other_order_ids: (order.order.other_ids.ids.iter())
+            .map(ToString::to_string)
+            .collect(),
         tracking_id: order.order.tracking_id.map(|id| id.to_string()),
         first_page: *order.file_pages.start(),
         last_page: *order.file_pages.end(),

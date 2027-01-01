@@ -61,7 +61,8 @@ came out right, and presses **Print** again for the rest, until nothing is left.
     showing another page puts its number there again.
   - **Add** makes the page shown a chip. It is off while the page is in the list. The box last typed in is then ready
     for the next one.
-  - Under them the page's Order ID and tracking ID, as saved, a line each, with **Add** at their right, over the one of the
+  - Under them the page's Order ID (both of a [label of two orders](../labels/reading.md#a-label-of-two-orders), one under the other; **Search**
+    finds it by either) and tracking ID, as saved, a line each, with **Add** at their right, over the one of the
     pages typed: the row of the arrows has no room for it in a small window. A label that fills more than one page
     has them after it, *Pages 4–5*, as the page after its first is still the same label.
 - **The page shown** is drawn whole and sharp. A press on it opens the PDF there in the [app's viewer](day.md).

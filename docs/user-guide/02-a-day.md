@@ -44,10 +44,10 @@ The **Day** screen shows what has been saved on the open date and is the way to 
   for the other way. **Save to PDF** asks
   where to save and saves the summary there, sorted as shown; nothing goes into the data folder. **Back**
   returns to the day. A PDF still open in a PDF viewer may have to be closed before it is saved over.
-- Each batch is a card: "Batch 2", "saved 09:12 · 2 input PDFs · 129 orders · 2 accounts" (how many accounts
+- Each batch is a card: "Batch 2", "saved 09:12 · 2 input PDFs · 129 labels · 2 accounts" (how many accounts
   the batch's orders are of), one line per group PDF (`2-A`, its name,
-  "88 orders", "3 contents") with **Print** and **Open**; its **▸** lists the group's order contents in
-  printing order ("Sepatu Standar ×1 · 80 orders"). **Summary** which shows the batch's summary in
+  "88 labels", "3 contents") with **Print** and **Open**; its **▸** lists the group's order contents in
+  printing order ("Sepatu Standar ×1 · 80 labels"). **Summary** which shows the batch's summary in
   the app the same way: its facts, each group with its order contents, the picks. There **Save to PDF**
   saves the batch's summary, or with one account chosen the summary of that account's orders, where you
   choose.
@@ -80,12 +80,12 @@ The **Day** screen shows what has been saved on the open date and is the way to 
    **Continue**, or **Ignore and continue** while a problem is left.
    Each file shows *OK*, or the marks of what was found in it: **P1**, **P2** … for problems (red),
    **W1**, **W2** … for warnings (amber). Click a mark to go to its line. Under the list:
-   - **Problems**, a line each, such as *P1 16 orders with an unknown courier*, with **Fix** and the files
+   - **Problems**, a line each, such as *P1 16 labels with an unknown courier*, with **Fix** and the files
      it is about. **Fix** asks that line's questions one at a time, the label page beside them (below).
      What you answer is used at once, but the list stays until you click **Read labels** again; the line
      says *13 fixed*. **Read labels** reads the files with problems first and shows them as
      soon as they are read.
-   - **Warnings**, such as *W1 4 orders with no packing list*: nothing to fix, just to know when packing.
+   - **Warnings**, such as *W1 4 labels with no packing list*: nothing to fix, just to know when packing.
      *2 orders repeated: the copies in file 3 left out* names the files that share them.
    - Click a line to see its orders and pages. Point at a line to light its files, or at a file to light
      its lines.
@@ -97,7 +97,7 @@ The **Day** screen shows what has been saved on the open date and is the way to 
 ### The logo prompt
 
 A courier is named from two clues, and only when they agree: the **logo** on the label and the form of
-its **tracking ID**. A logo the app has not seen is a problem, *orders with an unknown logo*; its **Fix**
+its **tracking ID**. A logo the app has not seen is a problem, *labels with an unknown logo*; its **Fix**
 asks about each such logo once: **Which courier uses this logo?**, the logo as printed and "4 pages · 4
 orders", then a button per label profile (one label layout of a courier: the courier's name, or *SPX ·
 Hemat* when the courier has more than one), **Not a courier**, **I don't know** and **Close**.
@@ -125,7 +125,7 @@ beside it and "2 of 5" saying where you are:
   pattern** to teach the app this kind of Order ID for every batch.
 - **What is the tracking ID of order …?** Type it and **Use**, or **Change pattern** of its courier, or
   **New courier** when it has none.
-- **Which courier delivers these orders?** The logo and the tracking ID disagree, or say nothing: pick the
+- **Which courier are these labels for?** The logo and the tracking ID disagree, or say nothing: pick the
   courier (this batch only), or **New courier**.
 
 While a label profile is switched off, the logo, tracking ID and courier questions also have **Try
@@ -196,7 +196,7 @@ order printed again after its shipping changed.
 Which orders go into which group PDF. It opens with the sort rule applied in order; on a normal day you
 check the counts and press **Save batch**.
 
-- The header: "Batch 3 · Sort rule: default · 257 pages · 256 orders", and "· 12 already saved on this date,
+- The header: "Batch 3 · Sort rule: default · 257 pages · 256 labels", and "· 12 already saved on this date,
   left out" when an earlier batch of the date saved some more of the orders read. The
   **Sort rule** is the rule you used last; another one from the list builds the plan again (a tick made
   here goes). Only the enabled rules are listed. **Edit** beside it opens that rule on **Sort rules**,

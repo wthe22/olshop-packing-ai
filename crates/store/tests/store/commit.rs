@@ -563,7 +563,7 @@ fn a_kept_for_speed_file_deleted_is_named_and_written_again_by_the_next_change()
 fn a_date_of_a_newer_minor_version_is_read_and_never_written() {
     let versions = [
         (DAY_TOML, "schema = \"4.0\"", "schema = \"4.1\""),
-        (PAGES_CSV, ",schema:1.0", ",colour,schema:1.1"),
+        (PAGES_CSV, ",schema:1.1", ",colour,schema:1.2"),
         (ORDER_CONTENTS_CSV, ",schema:1.0", ",schema:1.2"),
         (PROBLEMS_TOML, "schema = \"1.0\"", "schema = \"1.1\""),
     ];

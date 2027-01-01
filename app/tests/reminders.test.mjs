@@ -47,6 +47,7 @@ const found = (extra = {}) => ({
     stored_input: "3 Input 01 0123456789ab.pdf",
     input_first_page: 12,
     order_id: ONE,
+    other_order_ids: [],
     account: "Toko A",
     shop: "Toko Contoh",
     courier: "J&T Express",

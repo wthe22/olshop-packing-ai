@@ -32,6 +32,7 @@ export const summaryTexts = {
     number: "No.",
     items: "Items",
     orders: "Orders",
+    labels: "Labels",
     units: "Units",
     item: "Item",
     variant: "Variant",

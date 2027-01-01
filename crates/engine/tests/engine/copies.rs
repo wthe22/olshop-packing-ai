@@ -150,6 +150,58 @@ fn left_out(read: &[LeftOutPage]) -> Vec<PageOut> {
 }
 
 #[test]
+fn a_label_for_two_orders_is_one_copy_with_both_ids_and_each_pages_own() {
+    let id = |order: &str| OrderId::new(format!("58000000000000000{order}"));
+    let both = ["580000000000000002", "580000000000000001"];
+    let input = vec![
+        page(
+            label("1", Some("JY0000000001"), &both, slip("Sepatu", 1, None)),
+            &[(JNT_LOGO, None)],
+        ),
+        page(continuation("2", "Spion", 1, None), &[]),
+        page(continuation("1", "Jok", 1, Some(3)), &[]),
+        page(continuation("4", "Kaos", 1, None), &[]),
+    ];
+    let read = read_copies(pages(vec![input]), &workflows(), &Given::default());
+    assert_eq!(read.copies.len(), 1);
+    let copy = &read.copies[0];
+    assert_eq!(
+        (&copy.order_id, &copy.other_ids.ids),
+        (&id("1"), &vec![id("2")])
+    );
+    assert_eq!(
+        (copy.page_start, copy.page_end, copy.lines.len()),
+        (1, 3, 3)
+    );
+    assert_eq!(Vec::from_iter(copy.other_ids.pages.clone()), [(2, id("2"))]);
+    assert_eq!(copy.tracking_id.as_ref().unwrap().as_str(), "JY0000000001");
+    let other = PageLeftOut::OtherOrder {
+        order_id: id("4"),
+        after: id("1"),
+    };
+    assert_eq!(
+        left_out(&read.left_out),
+        [(0, 4, other)],
+        "an order not on it"
+    );
+
+    // A later page may be the first to print another ID, beside one the label printed.
+    let mut later = continuation("1", "Spion", 1, None);
+    later.push(run(150.0, 90.0, "Order ID: 580000000000000003"));
+    let input = vec![
+        page(
+            label("1", Some("JY0000000001"), &[], slip("Sepatu", 1, None)),
+            &[(JNT_LOGO, None)],
+        ),
+        page(later, &[]),
+    ];
+    let read = read_copies(pages(vec![input]), &workflows(), &Given::default());
+    let copy = &read.copies[0];
+    assert_eq!((copy.page_end, &copy.other_ids.ids), (2, &vec![id("3")]));
+    assert!(copy.other_ids.pages.is_empty() && read.left_out.is_empty());
+}
+
+#[test]
 fn a_page_that_cannot_be_placed_is_left_out_and_the_read_goes_on() {
     let good = || {
         page(
@@ -706,7 +758,7 @@ fn a_page_no_profile_that_is_on_names_is_tried_with_each_one_that_is_off() {
         "keywords = [\"jet.co.id\"]\nenabled = false\n",
     );
     let rules = packing_engine::workflows::load_workflows(&off, BUNDLED_CONFIG).unwrap();
-    let order = OrderId::new("580000000000000001");
+    let order = [OrderId::new("580000000000000001")];
     let with = |tracking: Option<&str>, logo: &str| {
         page(
             label("1", tracking, &[], slip("Sepatu", 1, None)),

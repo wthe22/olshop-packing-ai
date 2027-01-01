@@ -3,7 +3,7 @@
 
 use jiff::civil::Date;
 use packing_engine::ids::{BatchId, CourierCode, OrderId, PdfId, TrackingId};
-use packing_engine::record::{Area, SavedOrder, Weight};
+use packing_engine::record::{Area, OtherOrderIds, SavedOrder, Weight};
 
 use super::super::csv::records;
 
@@ -99,6 +99,7 @@ fn read_row<'a>(cell: &dyn Fn(usize) -> &'a str) -> Result<Row, String> {
         content_id: small(11, needed(11)?)?,
         order: SavedOrder {
             order_id: OrderId::new(order_id),
+            other_ids: OtherOrderIds::default(),
             tracking_id: text(4).map(TrackingId::new),
             courier: text(5).map(CourierCode::new),
             shop: text(6),

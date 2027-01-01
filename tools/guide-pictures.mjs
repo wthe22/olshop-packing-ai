@@ -127,7 +127,7 @@ try {
   await click("Read labels");
   // The read stops on its problems: the shops with no account yet, and order 103, printed again with
   // another courier. With no account yet, each shop starts on a new account of its own.
-  await until(shows("orders from a shop with no account"));
+  await until(shows("labels from a shop with no account"));
   await click("Fix");
   await until(shows("Which account"));
   await wait(400);
@@ -175,7 +175,7 @@ try {
   await click("Search");
   await until(shows("Last 7 days"));
   await click("Search", ".search .run button");
-  await until(shows("orders in 1 batch"));
+  await until(shows("labels in 1 batch"));
   await run(`document.querySelector(".search .cards .card button.expand").click()`);
   await wait(400);
   await picture("06-search.png");

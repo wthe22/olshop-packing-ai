@@ -4,7 +4,7 @@
 
 | Value | Comes from |
 |---|---|
-| `order_id` | The label text (three-step search below) |
+| `order_id`, `other_order_ids` | The label text (three-step search below); more than one on [a label of two orders](#a-label-of-two-orders) |
 | `tracking_id` | The label text, in one of the tracking-ID forms of `parser.toml` ([courier](courier.md)); on an instant-service label, which prints none, its `pickup_code` ([D-LABEL-24](../decisions/label.md)) |
 | `courier`, `courier_clue` | Deduced from the label: the courier and the clue that named it ([courier](courier.md)) |
 | `ship_by_date` | The date printed right after the caption of a `[[ship_by]]` rule, read in its strptime `format`, the rules tried in order (`In transit by` `%d/%m/%Y`, `Batas Kirim` `%d-%m-%Y`; [D-APP-21](../decisions/app-features.md), [D-APP-62](../decisions/app.md)) |
@@ -52,11 +52,19 @@ The **Shopee-style label** ([business-process 02](../../business-process/02-data
 18-digit Order ID: it keys the order by its own `No.Pesanan` number, 14 characters
 ([D-LABEL-5](../decisions/label.md)).
 
+## A label of two orders
+
+The platform sometimes sends two orders of one buyer in one package: one label, one tracking ID, one packing list with the
+items of both, and both Order IDs ([business process 02](../../business-process/02-data-sources.md),
+[D-LABEL-37](../decisions/label.md)). The ID printed most often, the one under the packing list at the bottom of the page too, is
+the **main** one; every other token of the page that fits the same rule is one of its **others**, in the order printed. A rule
+with a caption reads the one ID after its caption. None of them is ever taken for the tracking ID.
+
 ## Copies and multi-page orders
 
 A page that has an Order ID **and** a label part — a tracking ID, or an image in the header band — starts a
 **copy** of that order. A page without a label part continues the copy of the page before it, in the same
-input; a slip's continuation page repeats the Order ID, the table header and `Customer Message`, and
+input, when it prints one of the copy's Order IDs or none (another ID beside one of them is one of the label's others); a slip's continuation page repeats the Order ID, the table header and `Customer Message`, and
 carries no tracking ID and no courier logo. A **split label** prints its slip on the page after the label: a
 label page with no slip, then a page with the same Order ID, no header image, the slip, the `In transit by`
 deadline and the label's own tracking ID. That page continues the copy too, and the copy takes its slip and,

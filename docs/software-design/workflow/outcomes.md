@@ -46,7 +46,7 @@ card, in this order, and its **Fix** asks one question at a time, with **Skip** 
 | A real courier logo on an instant label that names another courier | *Which courier uses this logo?*, answered the same way ([D-APP-60](../decisions/app.md)) |
 | A label page with no Order ID (alpha.12) | *What is the Order ID of this page?*: type it (this batch only), or **Add pattern**: a regex that matches every Order ID, saved in `parser.toml` for every read |
 | An order with no tracking ID read (alpha.12) | *What is the tracking ID of order …?*: type it (this batch only), or **Add pattern** to the order's courier, or **New courier** when it has none |
-| Orders whose logo and tracking ID name different couriers, or none (alpha.12) | *Which courier delivers these orders?*, with what the clues say: a courier (this batch only), or **New courier** |
+| Orders whose logo and tracking ID name different couriers, or none (alpha.12) | *Which courier are these labels for?*, with what the clues say: a courier (this batch only), or **New courier** |
 | A shop name no account lists | *Which account are these orders for?*: an account or a new account; ignored, saved under **No account**, the shop as read (alpha.10) |
 | An order whose copies differ | The pick of the copy to save, or *Leave out, save it later*; ignored, the first copy is kept |
 
@@ -63,13 +63,13 @@ findings or *OK*, and under the list the Problems and Warnings cards; a line a k
 | Kind | The row |
 |---|---|
 | Pages left out | *2 pages left out*, *1 packing list page left out* |
-| A page kept with an order that shows no label and no items | *1 order with a page that is not a label* |
-| No area read | *4 orders with no delivery area* |
-| No ship-by date read | *2 orders with no ship-by date* |
-| Values typed or chosen | *3 orders with values entered by hand* |
-| No packing list | *1 order with no packing list* |
+| A page kept with an order that shows no label and no items | *1 label with an unknown page after it* |
+| No area read | *4 labels with no delivery area* |
+| No ship-by date read | *2 labels with no ship-by date* |
+| Values typed or chosen | *3 labels with values entered by hand* |
+| No packing list | *1 label with no packing list* |
 | The packing list on the next page | *1 label with the packing list on the next page* |
-| `Qty Total` differs from the item lines | *1 order whose packing list total does not add up* |
+| `Qty Total` differs from the item lines | *1 label whose packing list total does not add up* |
 | Repeated copies | *2 orders repeated: the copies in file 6 left out*, one line per set of files |
 | Saved earlier today, the same label | *12 orders saved in batch 1, left out* |
 | Two files with the same orders | *All 6 orders repeated: the copies in file 5 left out* |
@@ -100,6 +100,8 @@ in every table), and what more is known; a kind a parse rule puts right says whe
 | Saved earlier today, the same label (tracking ID, courier, page count) | Left out, named with its batch (alpha.9). A batch of nothing else is refused at **Save batch**: *Every order is left out, so there is nothing to save* (alpha.12) |
 | Saved earlier today, another label | The same problem, *Saved in batch 1*: **Keep batch 1's copy** leaves it out, a copy picked is saved again in this batch (alpha.9) |
 | Picks that would leave the batch empty | Refused |
+| A label of two orders | Saved as one label with both Order IDs; found by either ([D-LABEL-37](../decisions/label.md)) |
+| The second order of such a label also has a label of its own, in the batch or in another live batch of the date | The checker names it at **Save batch**: **Save anyway** (both labels are printed) or **Cancel** |
 | Saved on the 7 dates before | Saved. **Check** under the file list warns with its file, pages, dates and label; found by the read's own check, the batch waits for **Continue**; the Sort screen lists it too; never stored |
 
 An amend leaves its own batch out of *saved earlier today*.

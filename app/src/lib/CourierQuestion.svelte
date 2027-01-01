@@ -57,7 +57,7 @@
     <div class="answers">
       <p class="where">
         {words.where(asked.file, asked.at.page, asked.at.page)} ·
-        <span class="whole">{words.courier.orders(asked.order_ids.length)}</span>
+        <span class="whole">{words.courier.labels(asked.order_ids.length)}</span>
       </p>
       <p>{words.courier.clues(asked.logos, asked.forms)}</p>
 

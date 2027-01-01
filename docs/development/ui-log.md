@@ -26,6 +26,7 @@ a review. **Why a look was needed:**
 | [The save, and changes not saved](#the-save-and-changes-not-saved) | 0.13 | 0 | | Built 2026-12-29 with the optimizations; waits for the owner's look |
 | [Title bar](#title-bar) | 0.12 | 2 | looks | Look 1, 2026-12-28: too crowded; four screens under **More**; look 2: accepted, built in beta.1 |
 | [Changelog](#changelog) | 0.12 | 2 | words, looks | Look 1, 2026-12-25: too verbose; headlines alone, in alpha.8; look 2, 2026-12-28: each page over its changes, the owner's layout, in beta.1; waits for the owner's look |
+| [Labels in place of orders](#labels-in-place-of-orders) | 0.13 | 2 | words | Drawn 2027-01-01 from the owner's design; look 2, the same day: accepted for every screen but Summary, Day summary and Stats, and built; the words of those three wait for the owner |
 | [A past date, read only](#a-past-date-read-only) | 0.12 | 2 | looks, words | Drawn 2026-12-24 at *"try to design the drawing first"*; look 1, 2026-12-25: the switch at the bottom; look 2: its words, and at the end of the page; built in alpha.6; waits for the owner's try of it |
 | [Reprint](#reprint) | 0.12 | 20 | job, hard data, looks | **Failure (20 looks).** Looks 12 to 20, 2026-12-31: the list gone through page by page, **Mark as done**, the tooltips, the texts no picture showed, the keys ← and →, the arrows to the first and the last page; for alpha.12, not built. Before: Look 1: the pages of each PDF in its list, in alpha.2; look 2: the page shown as large as the window allows, in alpha.3; look 3: *today* in its title, in alpha.4; looks 4 to 6: the printed mark, the chips, in alpha.9; look 7, 2026-12-28: each name of the list on one line, *"so far it looks good"*; look 8, the same day: a printer for a PDF sent and not ticked, a clearer dash; look 9, the same day: a thin grey clock in the printer's place; look 10, the same day: *"it still feels off"*, six signs side by side: the owner picked the word *Sent*, and heads that start with a capital; look 11, the same day: accepted, built in beta.2 |
 | [Every screen's texts](#every-screens-texts) | 0.13 | 1 | words | Every screen, 2026-12-31: every text read by the text-reviewer, the changes read by a fresh one; built in alpha.12; look 1, the same day: three answers and three faults, for alpha.13, not built; the other questions of the list wait |
@@ -1052,7 +1053,14 @@ Kept:
 
 ## Labels in place of orders
 
-One label that holds two orders ([R-LABEL-21](../reviews/label.md)). Not built: pictures of a sketch on made-up data, for the owner's yes.
+**What holds now.**
+
+- *N labels* is the count on Day, Sort, Cleanup and Search, with the heads, the warnings that count labels and the courier
+  questions: the owner's word. A label can hold two orders ([D-LABEL-37](../software-design/decisions/label.md)).
+- The other Order ID stands under the main one, in Search and Reprint: accepted on pictures.
+- *2 orders repeated*, *2 orders whose copies differ*, *12 orders saved in batch 1* and *also saved on the 7 dates before* keep *orders*: they
+  say which Order IDs were met twice. Shown to the owner in the draft of look 1.
+- Waits: which parts of Summary, Day summary and Stats say *labels* ([R-LABEL-21](../reviews/label.md)).
 
 **Look 1** (2027-01-01). The owner's words, on a draft told as a table of counts: *"okay i wont read all text you sent, because the
 terms you use are so confusing and doesnt make sense to ask"*; *"i think in the day page, N orders should just be renamed to N
@@ -1074,6 +1082,27 @@ and the warnings that count labels, *3 labels with an unknown courier*. *2 order
 *orders*: they count Order IDs met twice. Left for the owner by the reviewers: nothing says which of the two IDs is the main one; *1612* in
 the dates panel and Cleanup beside *1,612* in Stats; the loose dots in Sort's head line.
 A fresh one read the texts no picture shows and would change none.
+
+**Look 2** (2027-01-01), on the five sheets: *"everything is okay except for stats/summary. i find it weird to see them fully in terms of
+labels"*; a message later *"but some part of stats/summary should use labels tho, since the it only make sense to do so. draft me the parts
+that needs to change"*. Cause: words. The one word for every count, the agent's, fits where labels are printed and packed, and not where
+the owner reads what was sold. Sent: three sheets, today over new, with *orders* for what was sold and *labels* for what is printed,
+packed and handed over (the agent's rule), as in [R-LABEL-21](../reviews/label.md). The `text-reviewer` said every part back right and found
+the bracket of *Order contents (labels per content)* saying what its column head says: taken out. It left for the owner: nothing explains
+129 orders beside 128 labels; the head *Hash* on Inputs is a developer's word.
+
+Built with look 2's yes, in the program's own words, all the agent's:
+
+| Before | After | Why |
+|---|---|---|
+| *3 orders with an unknown courier* and the other lines that count labels | *3 labels with an unknown courier* | Under a head that says *256 labels* |
+| *1 order with a page that is not a label*, its table's head *Not a label* | *1 label with an unknown page after it*, *Unknown page* | *label … not a label* contradicts itself; where the page is was not said (the `text-reviewer`) |
+| *Which courier delivers these 3 orders?* | *Which courier are these 3 labels for?* | The line pressed says *3 labels* (the `text-reviewer`) |
+| *4 pages · 4 orders*, *matches 3 of 4 orders* on the questions | *4 pages · 4 labels*, *matches 3 of 4 labels* | The same |
+| *Orders* over a group's contents and the input PDFs on Day and Sort | *Labels* | The group's row above says *88 labels* |
+
+The `text-reviewer` would also write *2 labels repeated*, *2 labels whose copies differ* and *12 labels saved in batch 1*: passed on to the
+owner, as the draft kept *orders* there.
 
 ## A past day, told from today
 

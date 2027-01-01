@@ -5,14 +5,14 @@ import { count } from "./count";
 
 export const searchTexts = {
   title: "Search",
-  // The line above the rows once every date is read, "N orders in M batches"; while more dates are
-  // to be read, "100 orders found so far"; after **Cancel**, what was found
+  // The line above the rows once every date is read, "N labels in M batches"; while more dates are
+  // to be read, "100 labels found so far"; after **Cancel**, what was found
   // until then.
-  summary: (orders: number, batches: number) =>
-    `${count(orders, "order", "orders")} in ${count(batches, "batch", "batches")}`,
-  foundSoFar: (orders: number) =>
-    `${orders.toLocaleString("en-US")} ${orders === 1 ? "order" : "orders"} found so far`,
-  cancelledAfter: (orders: number) => `Search cancelled: ${count(orders, "order", "orders")} found`,
+  summary: (labels: number, batches: number) =>
+    `${count(labels, "label", "labels")} in ${count(batches, "batch", "batches")}`,
+  foundSoFar: (labels: number) =>
+    `${labels.toLocaleString("en-US")} ${labels === 1 ? "label" : "labels"} found so far`,
+  cancelledAfter: (labels: number) => `Search cancelled: ${count(labels, "label", "labels")} found`,
   // The dates searched: the date the Day screen shows (the default), ranges that end today, a range
   // of the owner's own, or every date. The range's two dates show beside each choice but *All dates*.
   dates: "Dates",
@@ -48,10 +48,10 @@ export const searchTexts = {
     all === 0
       ? searchTexts.working[stage]
       : `${searchTexts.working[stage]}: ${done} of ${count(all, "date", "dates")}`,
-  noMatch: "No saved order matches.",
+  noMatch: "No saved label matches.",
   // **Export**: the results as a CSV file, in the order shown.
   export: "Export",
-  exportTitle: "Save these orders as a CSV file, one line per item",
+  exportTitle: "Save as a CSV file, one line per item",
   exportName: (today: string) => `Search ${today}.csv`,
   exported: (file: string) => `Exported to ${file}`,
   // The heads over the cards' columns: the shop and the Order ID, the courier and the tracking ID,

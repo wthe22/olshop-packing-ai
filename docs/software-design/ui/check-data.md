@@ -47,7 +47,7 @@ Settings. Nothing about it shows on the daily screens.
 - **Result** of a date:
   - *No differences*: every saved order is what its label gives now.
   - *2 orders differ ▸*: unfolds each field that differs, one line each: the order ID, the field, the saved
-    value and the label's (*(empty)* for none). The fields: Order ID, tracking ID, courier, shop,
+    value and the label's (*(empty)* for none). The fields: Order ID, other Order IDs, tracking ID, courier, shop,
     province, city, district, weight, total quantity, ship-by date, and each item's product, variant, SKU
     and quantity (the items whole when the label lists another number of them). Each saved order is
     paired with its label by the page it starts on, so an Order ID an older build read wrong is one more

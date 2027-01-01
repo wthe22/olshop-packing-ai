@@ -226,6 +226,7 @@ fn left_out_name(reason: PageReason) -> &'static str {
 fn field_name(field: Field) -> &'static str {
     match field {
         Field::OrderId => "order_id",
+        Field::OtherOrderIds => "other_order_ids",
         Field::TrackingId => "tracking_id",
         Field::Courier => "courier",
         Field::Shop => "shop",

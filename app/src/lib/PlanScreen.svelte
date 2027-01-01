@@ -184,7 +184,7 @@
       <tr>
         <th class="c-use">{texts.plan.use}</th>
         <th class="c-group">{texts.plan.group}</th>
-        <th class="c-orders">{texts.plan.orders}</th>
+        <th class="c-orders">{texts.plan.labels}</th>
         <th class="c-runs">{texts.plan.runs}</th>
         <th class="c-file">{texts.plan.fileName}</th>
       </tr>

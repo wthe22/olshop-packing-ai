@@ -26,7 +26,7 @@ name and, where it needs one, a line under it) and its control at the right, the
 │ │ day.toml                  4.0 (v0.11.0 or later)          3.0 (v0.8.0)                │ │
 │ │                                                           3.1 (v0.9.0)                │ │
 │ │                                                           3.2 (v0.10.0)               │ │
-│ │ pages.csv                 1.0 (v0.11.0 or later)          None                        │ │
+│ │ pages.csv                 1.1 (v0.11.0 or later)          None                        │ │
 │ │ …, a row each stored file                                                             │ │
 └───────────────────────────────────────────────────────────────────────────────────────────┘
 ```

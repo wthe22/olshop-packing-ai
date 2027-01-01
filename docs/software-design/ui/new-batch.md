@@ -126,7 +126,7 @@ list stand the **Problems** card, the **Warnings** card and **Check** of the 7 d
 │  │ P1  2 pages with no Order ID ▸            [Fix]                  2 10-07_…slip_2.pdf                 │  │
 │  └──────────────────────────────────────────────────────────────────────────────────────────────────────┘  │
 │  ┌ Warnings ────────────────────────────────────────────────────────────────────────────────────────────┐  │
-│  │ W1  3 orders with no packing list ▸                              1 …_1.pdf  2 …_2.pdf                │  │
+│  │ W1  3 labels with no packing list ▸                              1 …_1.pdf  2 …_2.pdf                │  │
 │  │ W2  1 order repeated: the copy in file 2 left out ▸              1 …_1.pdf  2 …_2.pdf                │  │
 │  │ W3  1 page left out ▸                                            2 10-07_…slip_2.pdf                 │  │
 │  └──────────────────────────────────────────────────────────────────────────────────────────────────────┘  │
@@ -135,7 +135,7 @@ list stand the **Problems** card, the **Warnings** card and **Check** of the 7 d
 
 - **A finding is one kind for one set of files.** A problem about one file is a finding per file, as its
   **Fix** asks about that file only. A warning about one file is one finding per kind: it names every file
-  that has it, in reading order, counts them all (*3 orders with no packing list*) and its table lists
+  that has it, in reading order, counts them all (*3 labels with no packing list*) and its table lists
   every file's orders and pages, file by file. Repeated orders are a finding per set of files: the orders
   exactly those files share. Problems are numbered P1, P2 …, warnings W1, W2 …, each in the order of the
   first file they name, then by kind; the numbers start again at each read.
@@ -156,16 +156,16 @@ list stand the **Problems** card, the **Warnings** card and **Check** of the 7 d
 
   | Line | Fix opens |
   |---|---|
-  | *orders with an unknown logo* | [The logo prompt](#the-logo-prompt), a logo at a time |
+  | *labels with an unknown logo* | [The logo prompt](#the-logo-prompt), a logo at a time |
   | *pages with no Order ID* | [The Order ID question](#the-read-questions), a page at a time |
-  | *orders with an unknown courier* (no clue names it, or two do) | [The courier question](#the-read-questions), a group at a time |
-  | *orders with no tracking ID* | [The tracking-ID question](#the-read-questions), an order at a time |
-  | *orders from a shop with no account* | [The shop prompt](#the-shop-prompt), every shop at once |
+  | *labels with an unknown courier* (no clue names it, or two do) | [The courier question](#the-read-questions), a group at a time |
+  | *labels with no tracking ID* | [The tracking-ID question](#the-read-questions), an order at a time |
+  | *labels from a shop with no account* | [The shop prompt](#the-shop-prompt), every shop at once |
   | *orders whose copies differ* | [The pick](#the-pick) of the copy to save |
 
-  The warnings: pages left out (not a label, another order's page), packing list pages left out, orders
-  with a page that is not a label (a packing list whose heading no rule names), orders with no delivery area,
-  orders with no ship-by date, values entered by hand, no packing list, the packing list on the next
+  The warnings: pages left out (not a label, another order's page), packing list pages left out, labels
+  with an unknown page after them (a packing list whose heading no rule names), labels with no delivery area,
+  labels with no ship-by date, values entered by hand, no packing list, the packing list on the next
   page, a packing list total that does not add up, repeated orders, orders saved earlier today left out
   ([outcomes](../workflow/outcomes.md#done-reading)).
 - **A fix waits for Read labels.** What a fix gives is saved at once, where its question says (Parse
@@ -213,7 +213,7 @@ list stand the **Problems** card, the **Warnings** card and **Check** of the 7 d
 
 ## The logo prompt
 
-A header image the app has never seen is a problem, *orders with an unknown logo*; its **Fix** asks about
+A header image the app has never seen is a problem, *labels with an unknown logo*; its **Fix** asks about
 each such image, one at a time, the count saying which of how many (*Logo 1 of 3*). Only images in the
 page's top 40 pt are asked about ([D-LABEL-9](../decisions/label.md)), so the frame, the barcodes and the
 QR never are. It is laid out as [the read questions](#the-read-questions) are: the label page on the
@@ -222,7 +222,7 @@ left; on the right the image as printed, how many pages carry it, the answers, a
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │  Which courier uses this logo?                                                         │
-│  ┌────────────┐   [ SICEPAT EKSPRES ]   4 pages · 4 orders                             │
+│  ┌────────────┐   [ SICEPAT EKSPRES ]   4 pages · 4 labels                             │
 │  │  (the      │   [J&T Express] [SiCepat] [SPX · Default] [SPX · Hemat] [IDX] [JNE]    │
 │  │   label    │   [New courier] [Not a courier]                                        │
 │  │   page)    │                                                                        │
@@ -252,7 +252,7 @@ left; on the right the image as printed, how many pages carry it, the answers, a
   ```
   ┌────────────────────────────────────────────────────────────────────────────────────────┐
   │  Which courier uses this logo?                                                         │
-  │    [ JNE ]                                              1 page · 1 order               │
+  │    [ JNE ]                                              1 page · 1 label               │
   │    Name         [JNE                                  ]                                │
   │    Courier ID   [jne                                  ]                                │
   │                 Saved orders and sort rules use this ID for the courier. It cannot be  │
@@ -341,7 +341,7 @@ stands on the left, the answers on the right:
   has its form changed; with none, the rule is added, with no Text before on top, else last. With a
   Text before, **Save** reads the order's label with it first, and refuses as **Add pattern** does. **New courier** (tracking ID, no courier) opens the courier form. **Back** and Esc return to
   the box.
-- *Which courier delivers these 3 orders?* says what the clues say (*The logo says J&T Express, the tracking ID
+- *Which courier are these 3 labels for?* says what the clues say (*The logo says J&T Express, the tracking ID
   matches SiCepat.*; none, *Nothing on the label shows the courier.*; two logos naming two
   couriers, *The logos say Anteraja and IDX, …*, [D-UI-51](../decisions/ui-screens.md)) and has a button per courier, those a clue names in bold, and **New
   courier**, whose *Pattern* may stay empty when the page shows none: the courier then comes with no
@@ -367,14 +367,14 @@ Those that match take the answers' place, the line about the buttons on top, a r
 
 ```
 │  Use: for this batch only. Enable: for this batch and every later one.      │
-│  SPX · Unsure matches these 2 orders.                                       │
+│  SPX · Unsure matches these 2 labels.                                       │
 │  [Use] [Enable] [Back]                                                      │
 ```
 
 With several, **Back** stands under the last row.
 
 - *matches this label.* for one order, with *It reads the tracking ID SPXID000000001.* when it reads one the
-  order lacks; *matches 3 of 4 orders.* when it names only some.
+  order lacks; *matches 3 of 4 labels.* when it names only some.
 - **Use** gives those orders the courier and the tracking IDs it reads, for this batch only, as a value
   typed is: kept with the batch, asked again by a new batch. On the logo prompt the image is passed over
   for this batch: the next batch asks about it again.
@@ -385,7 +385,7 @@ With several, **Back** stands under the last row.
 ## The shop prompt
 
 An order's account is its shop's ([accounts](../app/accounts.md#the-account-of-an-order)). The **Fix** of
-*orders from a shop with no account* asks one question with a row for each shop name no account has, its
+*labels from a shop with no account* asks one question with a row for each shop name no account has, its
 shop in a box and one list ([D-APP-37](../decisions/accounts.md)), the label page of a row at its left:
 
 ```

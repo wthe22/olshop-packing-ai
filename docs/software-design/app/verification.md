@@ -38,7 +38,7 @@ has a digest of its own.
 |---|---|---|
 | V2 | Every input file in the date folder has the `sha256` and `page_count` of `day.toml`; the verifier finds it by its name, ` Input ` in it and a space and the first 12 characters of the SHA-256 at its end, and checks the bytes | Error: an input missing; Warning: an input changed, compared as it is ([D-APP-68](../decisions/date-files.md)) |
 | V3 | **The ledger**: every page of every input lies in exactly one written copy or one left-out copy, or is left out as a page in no copy; *pages read = written + left out* | Error: a page in no copy (1:0), a page in two (1:N) |
-| V4 | Order IDs are unique among the batch's printed rows of `pages.csv` and in no other live batch of the date with the same label; each `repeat` has a copy of its order printed; a `changed_copies` order has none; each `saved_earlier` order is printed by a live batch; the batch's number follows the date's | Error |
+| V4 | Order IDs, a label's others too, are unique among the batch's printed labels and in no other live batch of the date with the same label; each `repeat` has a copy of its order printed; a `changed_copies` order has none; each `saved_earlier` order is printed by a live batch; the batch's number follows the date's | Error |
 | V5 | Each group PDF has the page count its rows give, and its page *k* has the digest of the source page whose row in `pages.csv` has `output_page` *k* | Error: missing (1:0), doubled (1:N), a page of no input, an order split over two files. Warning: every page there once, in another order |
 | V6 | A summary saved on request (**Save to PDF**): its printed counts (orders, units, pages read, written and left out, each group bar's orders and units), read as text, equal the files'; on an account's summary saved on request, those of its orders | Error |
 
@@ -79,7 +79,7 @@ the words are made when they are shown.
 |---|---|
 | `missing` | Something the files name that is not there: a page in no copy (V3); a page in no output, a group PDF not written, not a PDF or short of pages (V5); a repeat with no copy printed (V4); a batch number past the next |
 | `doubled` | Something there more than once: a page in two copies (V3); a page written twice, a page the files do not write, a group PDF with pages too many (V5); a `changed_copies` order with a copy printed (V4); a batch number below the newest; a shop under two accounts |
-| `order_id_twice` | An Order ID printed twice in the batch, or saved in another live batch with the same label (V4) |
+| `order_id_twice` | An Order ID on two printed labels of the batch, as the main one or another, or saved in another live batch with the same label, or on another order's label there (V4) |
 | `no_input` | An input missing, or changed (a warning) (V2); a copy naming an input the batch did not read, or pages past its end (V3) |
 | `split_over_files` | An order whose pages are in two group PDFs (V5) |
 | `other_order_of_pages` | A warning: every page of a group PDF there once, in another order (V5) |

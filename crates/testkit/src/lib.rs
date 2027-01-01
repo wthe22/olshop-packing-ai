@@ -116,6 +116,7 @@ pub fn shop_accounts(shops: &[&str]) -> Vec<Account> {
 pub fn copy(order_id: &str, input: usize, page: u16, lines: Vec<SlipLine>) -> Copy {
     Copy {
         order_id: OrderId::new(order_id),
+        other_ids: Default::default(),
         input,
         page_start: page,
         page_end: page,

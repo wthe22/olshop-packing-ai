@@ -29,7 +29,13 @@ export const overview = dayOverview(
 );
 
 // Its orders: one a page, but the third, which fills pages 3 and 4 and printed no tracking ID.
-const order = (first_page, last_page, order_id, tracking_id) => ({ order_id, tracking_id, first_page, last_page });
+const order = (first_page, last_page, order_id, tracking_id, other_order_ids = []) => ({
+  order_id,
+  other_order_ids,
+  tracking_id,
+  first_page,
+  last_page,
+});
 const orders = [
   order(1, 1, "580000000000000001", "JY0000001234"),
   order(2, 2, "580000000000000002", "JY0000005678"),
@@ -39,6 +45,7 @@ const orders = [
 
 // The screen open on the date, a past one with **Read only** off unless `locked`; every command the back end
 // was asked, but the ones that only listen.
+export { order };
 export function opened(extra = {}, today = "2026-10-08", locked = false) {
   access.edited = locked ? null : DAY;
   const calls = useBackend({
