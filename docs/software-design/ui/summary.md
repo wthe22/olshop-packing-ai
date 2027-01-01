@@ -54,7 +54,8 @@ of a date. Its tables sort, and **Save to PDF** saves it as shown where the owne
   scrolls; nothing is cut into pages, and a long table is drawn 100 rows at a time as it is scrolled.
 - **Rows of facts** (the warnings, the versions, a day summary's batches) are as the PDF's: a row without a
   key starts at the card's left, and one without counts runs to its right. The keys take the room of the
-  card's widest, so a long group code stands apart from its text and the texts stand in line; a content's
+  card's widest, so a long group code stands apart from its text and the texts stand in line. A day
+  summary's groups draw their labels and contents as their Day card does, the digits under each other. A content's
   number stays whole on its line, its column as wide as the longest.
 - **The sort rule** of a batch says under its head, muted as a group's line, how the labels of a group
   without an order of its own are ordered: *Labels: Read order*, or the rule's order in words. Then a table

@@ -122,7 +122,7 @@ opens them under the file, a list of more than four with **Hide** under its last
 between them and the file. The totals of the columns stand on a batch's line on the day summary, its errors and
 warnings counted after its name (*Batch 1 · 24 files · 1 error · 1 warning*), and in a *Total* row last; the sentence of pages read, written and left out, with why, is the PDF's only. The PDF adds, in the
 file's ruled row and 4 mm in, the line *128 orders · 2 pages left out · 1 warning*, counted as on the
-screen, its pages left out and its errors and warnings only when there are any (*9 orders*), then *Error: …* and *Warning: …*, every one, as paper cannot fold; a file of more than six lines
+screen (and how many of its orders are combined, [D-APP-76](date-files.md)), its pages left out and its errors and warnings only when there are any (*9 orders*), then *Error: …* and *Warning: …*, every one, as paper cannot fold; a file of more than six lines
 breaks between them over the page, its name again at the top of the next, marked *(continued)*. On the
 day summary a batch stays on one page only when it takes a third of a page or less (it was: when it fits
 on one, [D-LABEL-32](#d-label-32--the-pick-pages-are-one-table-the-day-summarys-inputs-stand-under-each-batch)),

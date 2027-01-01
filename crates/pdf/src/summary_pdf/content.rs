@@ -454,14 +454,14 @@ fn unbroken(shops: &[String]) -> Vec<String> {
         .collect()
 }
 
-/// A file's line under its name: its orders, then how many of them are combined, its pages left out and
-/// how many errors and warnings name it, each only when there are any, as the screen counts them: `5
-/// orders · 1 combined · 2 pages left out · 1 error · 29 warnings`, `1 order`.
+/// A file's line under its name: its orders and how many of them are combined, then its pages left out
+/// and how many errors and warnings name it, each only when there are any, as the screen counts them: `5
+/// orders · 1 combined · 2 pages left out · 1 error · 29 warnings`, `1 order · 0 combined`.
 fn input_line(file: &InputFile) -> String {
-    let mut parts = vec![count(file.orders as usize, "order", "orders")];
-    if file.combined > 0 {
-        parts.push(format!("{} combined", file.combined));
-    }
+    let mut parts = vec![
+        count(file.orders as usize, "order", "orders"),
+        format!("{} combined", file.combined),
+    ];
     if file.left_out > 0 {
         parts.push(format!(
             "{} left out",

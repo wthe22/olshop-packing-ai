@@ -1,7 +1,9 @@
 <script lang="ts">
-  // A part of ruled rows as the PDF prints it: a bold key, the text, then up to two counts. A row
-  // without a key starts its text at the left; one without counts runs it to the right.
-  import type { Count, FactRow } from "./api/summary";
+  // A part of ruled rows as the PDF prints it: a bold key, the text, then up to two counts, drawn as on
+  // the Day cards. A row without a key starts its text at the left; one without counts runs it to the
+  // right.
+  import type { FactRow } from "./api/summary";
+  import Count from "./Count.svelte";
   import SummaryCard from "./SummaryCard.svelte";
 
   let { heading, right, rows }: { heading: string; right: string | null; rows: FactRow[] } = $props();
@@ -9,7 +11,6 @@
   // The text's columns: from the key's when there is none, up to the counts' end when there are none.
   const hasCounts = (row: FactRow) => row.counts.some((count) => count !== null);
   const span = (row: FactRow) => `${row.key === null ? 1 : 2} / ${hasCounts(row) ? 3 : -1}`;
-  const counted = (count: Count) => `${count.n.toLocaleString("en-US")} ${count.n === 1 ? count.one : count.many}`;
 </script>
 
 <SummaryCard {heading} {right}>
@@ -20,7 +21,7 @@
         <span class="text" style:grid-column={span(row)}>{row.text}</span>
         {#if hasCounts(row)}
           {#each row.counts as count, c (c)}
-            <span class="count">{count ? counted(count) : ""}</span>
+            {#if count}<Count n={count.n} word={count.n === 1 ? count.one : count.many} strong={c === 0} />{:else}<span></span>{/if}
           {/each}
         {/if}
       </div>
@@ -30,11 +31,11 @@
 
 <style>
   /* Ruled rows: the key, 3.5rem or as wide as the part's widest, the text taking the room left,
-     then two counts of 7rem; the rows share the columns, so their texts stand in line. A row's
-     side padding counts in the first and the last column, so those are 0.75rem wider. */
+     then two counts; the rows share the columns, so their texts and their digits stand in line. A row's
+     side padding counts in the first column, so that is 0.75rem wider. */
   .rows {
     display: grid;
-    grid-template-columns: minmax(4.25rem, max-content) minmax(0, 1fr) 7rem 7.75rem;
+    grid-template-columns: minmax(4.25rem, max-content) minmax(0, 1fr) auto auto;
     column-gap: 0.9rem;
   }
 
@@ -62,9 +63,5 @@
 
   .text {
     overflow-wrap: anywhere;
-  }
-
-  .count {
-    font-variant-numeric: tabular-nums;
   }
 </style>

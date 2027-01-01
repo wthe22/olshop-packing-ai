@@ -262,7 +262,7 @@ fn the_facts_page_says_what_the_batch_is() {
                     Row::new("labels_1.pdf")
                         .count(0, 4, "page", "pages")
                         .tail("aaaaaaaaaaaa")
-                        .note("3 orders · 1 page left out · 1 warning")
+                        .note("3 orders · 0 combined · 1 page left out · 1 warning")
                         .note("Warning: Slip total differs for JY0000000002: printed 1, lines add up to 2. Check that order's slip when packing."),
                     Row::new("4 pages read = 3 written + 1 left out (1 repeat)")
                         .bold(),
@@ -317,7 +317,7 @@ fn an_input_names_the_shops_of_its_orders_beside_its_file() {
         Row::new("labels_1.pdf · Toko\u{a0}Alfa, Toko\u{a0}Beta")
             .count(0, 4, "page", "pages")
             .tail("aaaaaaaaaaaa")
-            .note("3 orders · 1 page left out · 1 warning")
+            .note("3 orders · 0 combined · 1 page left out · 1 warning")
             .note("Warning: Slip total differs for JY0000000002: printed 1, lines add up to 2. Check that order's slip when packing.")
     );
 }
@@ -372,7 +372,7 @@ fn an_input_counts_its_orders_and_pages_left_out_and_lists_what_names_it() {
     assert_eq!(
         super::content::input_rows(&inputs)[0].notes,
         [
-            "3 orders · 3 pages left out · 1 error · 1 warning",
+            "3 orders · 0 combined · 3 pages left out · 1 error · 1 warning",
             "Error: A page is in two copies.",
             "Warning: Slip total differs for JY0000000002: printed 1, lines add up to 2. Check that order's slip when packing.",
         ]

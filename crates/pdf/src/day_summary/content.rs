@@ -4,7 +4,7 @@
 //! which the day's own counts are made from. Plain functions, so they are tested without PDFium.
 
 use std::borrow::Cow;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use packing_engine::names::NameSeparators;
 use packing_engine::record::{BatchSaved, OrderContent};
@@ -98,10 +98,17 @@ pub(crate) fn parts(
 
 /// A batch as its Day card: the batch, when it was saved and from how many files, and at the right its
 /// orders, how many of them are combined into another's label, and its units; then each group with its
-/// labels and order contents.
+/// labels and its different order contents, one its label order splits counted once.
 fn batch_section(batch: &DayBatch<'_>, separators: &NameSeparators) -> Section {
     let record = batch.record;
     let counts = batch_counts(record);
+    let contents = |code: &str| {
+        let of_group = record.orders.iter().filter(|order| order.group == code);
+        of_group
+            .map(|order| order.content)
+            .collect::<BTreeSet<_>>()
+            .len()
+    };
     Section {
         heading: format!(
             "Batch {} · saved {} · {}",
@@ -121,7 +128,7 @@ fn batch_section(batch: &DayBatch<'_>, separators: &NameSeparators) -> Section {
                 Row::new(group.name)
                     .key(format!("{}-{}", record.batch, group.code))
                     .count(0, group.labels, "label", "labels")
-                    .count(1, group.contents.len(), "content", "contents")
+                    .count(1, contents(&group.code), "content", "contents")
             })
             .collect(),
     }

@@ -54,7 +54,8 @@ Day summary · All accounts · 2026-10-07                                       
 - **Each batch** is a bar, newest first, as on the Day screen: its number, the time of its newest save,
   its files; at the bar's right its orders, how many of them are combined into another's label, 0 when none is
   ([D-APP-76](../decisions/date-files.md)), and its units. Under it each group PDF as a
-  row: `<batch>-<code>` as the key, the group's name, its labels and its order contents (*3 contents*).
+  row: `<batch>-<code>` as the key, the group's name, its labels and its different order contents (*3 contents*, as on the [Day screen](../ui/day.md)): one that the label order
+  splits counts once.
 - **Accounts**, on the day summary of all accounts only: the day's orders and units per account, most
   orders first.
 - **Couriers**: the day's labels per courier, by name, most first; the labels no clue named are

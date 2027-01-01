@@ -148,7 +148,7 @@ fn the_day_reads_its_batches_as_their_cards_and_its_couriers() {
             Row::new("labels_1.pdf")
                 .count(0, 4, "page", "pages")
                 .tail(sha)
-                .note("3 orders · 1 page left out · 1 warning")
+                .note("3 orders · 0 combined · 1 page left out · 1 warning")
                 .note(
                     "Warning: Slip total differs for JY0000000002: printed 1, lines add up to 2. Check that order's slip when packing.",
                 ),
@@ -177,6 +177,31 @@ fn the_day_reads_its_batches_as_their_cards_and_its_couriers() {
             },
         ],
         "the units of both batches"
+    );
+}
+
+#[test]
+fn a_content_the_label_order_splits_counts_once_in_its_group() {
+    let (mut first, second) = records();
+    for order in &mut first.orders {
+        order.group = "A".into();
+    }
+    // The other content stands between the two labels of one content.
+    first.orders.swap(1, 2);
+    let couriers = couriers();
+    let day = facts(&first, &second, &couriers);
+    let shown: Vec<Section> = parts(&day, &day, &counted_once(&day.batches))
+        .iter()
+        .map(printed)
+        .collect();
+    assert_eq!(
+        (shown[1].rows[0]
+            .counts
+            .iter()
+            .map(|count| count.map(|count| count.n)))
+        .collect::<Vec<_>>(),
+        [Some(3), Some(2)],
+        "3 labels of 2 contents"
     );
 }
 
@@ -331,7 +356,7 @@ fn a_label_of_two_orders_counts_as_two_orders_and_one_label() {
     assert_eq!(
         notes,
         [
-            "3 orders · 1 page left out · 1 warning",
+            "3 orders · 0 combined · 1 page left out · 1 warning",
             "4 orders · 1 combined · 1 page left out · 1 warning"
         ]
     );

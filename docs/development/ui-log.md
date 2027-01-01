@@ -1114,14 +1114,15 @@ on nearly every row. Built.
 |---|---|
 | *combined*, its count, the 0 when there is none | the owner's |
 | *Combined* as a column after *Orders*, its 0 faint as *Left out*'s; *129 orders · 1 combined · 156 units* | the agent's |
-| A file's line in the PDF says *1 combined* only when there is any, as the other parts of that line | the agent's |
+| A file's line in the PDF says *0 combined* too, *43 orders · 0 combined* | the owner's *"if no then 0"*; the agent had left the 0 out there |
+| On Day summary, a group's counts drawn as on its Day card, the digits under each other | the agent's: both reviewers of looks 3 and 4 found them out of line |
 
-The `text-reviewer` read *combined* right everywhere. Passed on to the owner: the PDF's file line without *0 combined*; *Hash*; *printed
+The `text-reviewer` read *combined* right everywhere. Passed on to the owner: *Hash*; *printed
 15:50* in the PDF for when the summary was made; *contents* as a count; *The dates have not been read. Choose them again* without its reason;
 the wording of five warnings. The `ui-reviewer` found the arrangement and
-*Combined* to hold. Left open by it: a group's row says *22 contents* where *Order contents* says *15 contents* for the same 27 labels
-(the cause is not looked into); the group rows' numbers not lined up by digit; the pictures' made-up numbers differ between Stats and
-Day summary; *combined* on top of the page or on Stats, which nothing says there.
+*Combined* to hold. It saw that a group's row said *22 contents* where *Order contents* said *15 contents* for
+the same 27 labels: the row counted a content again each time the label order splits it, where the Day page counts it once. Put right, so
+Day, Day summary and Order contents agree. Left open by it: the pictures' made-up numbers differ between Stats and Day summary; *combined* on top of the page or on Stats, which nothing says there.
 
 **Look 3** (2027-01-01), on the three sheets of look 2, sent again as the question had come without them (*"where is the sample/draft for
 stats/summary?"*): *"i think at input, and header of each batch, also say how many orders. so i think day.toml and/or summary.toml needs to be
