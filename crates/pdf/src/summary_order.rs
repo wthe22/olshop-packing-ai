@@ -27,14 +27,14 @@ pub enum PickKey {
 }
 
 /// What the order contents are sorted by: their number (printing order), their items, or their
-/// orders.
+/// labels.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ContentKey {
     #[default]
     Number,
     Items,
-    Orders,
+    Labels,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
@@ -101,7 +101,7 @@ fn content_cmp(
             };
             lower(a).cmp(&lower(b))
         }
-        ContentKey::Orders => a.orders.cmp(&b.orders),
+        ContentKey::Labels => a.labels.cmp(&b.labels),
     }
 }
 

@@ -24,10 +24,12 @@ The status block holds the handoffs since the last release, newest first. A rele
   also probably need to be reworked"*. So: no new feature in v0.13, and nothing of the sort rule rework is built in it.
 - **Handoff of 2027-01-01 — one label for two orders: built, and a question on the summaries.** Built at the owner's *"everything is
   okay except for stats/summary"*: both Order IDs kept, either one finds the label, *labels* on Day, Sort, Cleanup and Search
-  ([D-LABEL-37](../../software-design/decisions/label.md), [UI log](../ui-log.md#labels-in-place-of-orders)). What to answer, in chat:
-  the draft of Summary, Day summary and Stats with both counts on Inputs and on each batch's head, and `label_count` beside every
-  `order_count` of `summary.toml`, now 1.1 ([R-LABEL-21](../../reviews/label.md)). On a yes: the field and its reading of 1.0 files, the
-  screens, the PDFs, the verifier's reading of them, in the same alpha as `pages.csv` 1.1; Stats' units count by `label_count`.
+  ([D-LABEL-37](../../software-design/decisions/label.md), [UI log](../ui-log.md#labels-in-place-of-orders)). Summary, Day summary and
+  Stats built too, at the owner's *"yes ... its better to say combined"*: orders for what was sold, labels for what is packed, *combined* on
+  Inputs and each batch's head, `summary.toml` 1.1 ([D-APP-76](../../software-design/decisions/date-files.md)), in the same alpha as
+  `pages.csv` 1.1. Left: why a group's row says *22 contents* where *Order contents* says
+  *15 contents* for the same labels, and the owner's look at the pictures `tmp/look-two-orders/` 11 and 12; what both reviewers
+  passed on is in the UI log, look 4. Its changelog lines are in the handoff for alpha.13 below.
   Passed on with it, unanswered: Day counts a group's different contents and Sort the rows it opens, so the two differ where the label
   order splits one content (48 of 1,707 group PDFs of the owner's data); *All orders go into one PDF* stands on Sort and Sort rules
   alike, so it was left for the rework.
@@ -64,7 +66,9 @@ The status block holds the handoffs since the last release, newest first. A rele
   order saved in two batches once`; under *Stats*: `[Improved] Save to PDF is grey while labels are read`; under *Reading labels*: `[New]
   A label of two orders keeps both Order IDs`; under *Search*: `[New] Either Order ID of such a label finds it, and the export has both`; under
   *Reprint* and *Reminders*: `[New] Either Order ID of a label of two orders finds it`; under *Day screen*, *Sort screen* and *Search*: `[Changed] N orders is
-  now N labels`; under *Settings*: `[To do, Fixed] Check data adds the second Order ID of labels saved before: press Check all, then Fix`.
+  now N labels`; under
+  *Summary* and *Stats*: `[Changed] Orders for what was sold, labels for what is packed` and `[New] Inputs and each batch say how many orders
+  are combined into another's label`; under *Settings*: `[To do, Fixed] Check data adds the second Order ID of labels saved before: press Check all, then Fix`.
 - **Handoff of 2026-12-31 — v0.13.0-alpha.12: Reprint gone through page by page, and clearer texts.** Built at the owner's
   *"then build exe and send it here"*. What to try: in **Reprint**, **‹**, **›** and **×** over the chips, the arrows with a
   bar to the first and the last page, the keys ← and → after a click outside the boxes, **Add** at its new place beside the

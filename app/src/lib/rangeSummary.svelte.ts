@@ -129,7 +129,7 @@ export class RangeSummary {
   };
 
   sortContents = (key: ContentKey) => {
-    this.order = { ...this.order, contents: nextSort(this.order.contents, key, ["orders"]) };
+    this.order = { ...this.order, contents: nextSort(this.order.contents, key, ["labels"]) };
     void this.load();
   };
 

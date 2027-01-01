@@ -1,8 +1,8 @@
 //! The day summary (day-summary.md): the open date of every account or of one on A4, from its live
 //! batches (an account's day summary: its orders, and the batches that hold one) —
-//! each batch as its Day card shows it, its groups with their orders and order contents; the
+//! each batch as its Day card shows it, its groups with their labels and order contents; the
 //! couriers' counts; each batch's inputs with its ledger; then from a new page the pick pages of
-//! the whole day, and from another the day's order contents with their orders, most orders first.
+//! the whole day, and from another the day's order contents with their labels, most labels first.
 //! Drawn in the summary PDF's layout. A view of the date's files: nothing reads it back, so its counts
 //! read singular where they should.
 
@@ -15,7 +15,7 @@ use jiff::civil::Date;
 use packing_engine::accounts::Account;
 use packing_engine::ids::{OrderId, PdfId};
 use packing_engine::names::Names;
-use packing_engine::record::{BatchSaved, of_account};
+use packing_engine::record::{BatchSaved, SavedOrder, of_account};
 
 use crate::summary_view::{PICKS_HEADING, Part, SummaryView};
 
@@ -96,25 +96,40 @@ pub fn day_summary_view(facts: &DayFacts<'_>) -> SummaryView {
     }
 }
 
-/// The batches' records for the day's own counts: an order a newer batch saved again counts there alone.
+/// The batches' records for the day's own counts: an order a newer batch saved again counts there
+/// alone, and a label every order of which did is not counted.
 fn counted_once<'a>(newest_first: &[DayBatch<'a>]) -> Vec<Cow<'a, BatchSaved>> {
-    let mut seen: HashSet<&OrderId> = HashSet::new();
+    let mut seen: HashSet<OrderId> = HashSet::new();
     (newest_first.iter())
         .map(|batch| {
             let record = batch.record;
-            let again = |id: &OrderId| seen.contains(id);
-            let shown = match record.orders.iter().any(|order| again(&order.order_id)) {
+            let ids = || record.orders.iter().flat_map(SavedOrder::order_ids);
+            let shown = match ids().any(|id| seen.contains(&id)) {
                 false => Cow::Borrowed(record),
                 true => {
                     let mut left = record.clone();
-                    left.orders.retain(|order| !again(&order.order_id));
+                    left.orders.retain_mut(|order| keep_unseen(order, &seen));
                     Cow::Owned(left)
                 }
             };
-            seen.extend(record.orders.iter().map(|order| &order.order_id));
+            seen.extend(ids());
             shown
         })
         .collect()
+}
+
+/// Leave the label the orders not in `seen`; whether it has any.
+fn keep_unseen(order: &mut SavedOrder, seen: &HashSet<OrderId>) -> bool {
+    let mut ids = order
+        .order_ids()
+        .into_iter()
+        .filter(|id| !seen.contains(id));
+    let Some(first) = ids.next() else {
+        return false;
+    };
+    order.order_id = first;
+    order.other_ids.ids = ids.collect();
+    true
 }
 
 #[cfg(test)]

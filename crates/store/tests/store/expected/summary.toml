@@ -1,7 +1,8 @@
-schema = "1.0"
+schema = "1.1"
 
 [batches.1.inputs.1]
-order_count = 3
+label_count = 3
+combined_count = 0
 shops = ["Toko Alfa"]
 
 [[batches.1.inputs.1.left_out]]
@@ -14,13 +15,14 @@ page_count = 1
 
 [[batches.1.shops]]
 shop = ""
-order_count = 1
+label_count = 1
+combined_count = 0
 earliest_ship_by_date = "2026-10-08"
 latest_ship_by_date = "2026-10-08"
 
 [[batches.1.shops.couriers]]
 courier_code = "jnt-express"
-order_count = 1
+label_count = 1
 
 [[batches.1.shops.picking_list]]
 name = "Spion Beat"
@@ -30,11 +32,11 @@ quantity = 2
 [[batches.1.shops.groups]]
 code = "Z"
 name = "Lainnya"
-order_count = 1
+label_count = 1
 
 [[batches.1.shops.groups.order_contents]]
 content_id = 2
-order_count = 1
+label_count = 1
 first_output_page = 1
 
 [[batches.1.shops.left_out]]
@@ -43,13 +45,14 @@ page_count = 1
 
 [[batches.1.shops]]
 shop = "Toko Alfa"
-order_count = 2
+label_count = 2
+combined_count = 0
 earliest_ship_by_date = "2026-10-08"
 latest_ship_by_date = "2026-10-08"
 
 [[batches.1.shops.couriers]]
 courier_code = "jnt-express"
-order_count = 2
+label_count = 2
 
 [[batches.1.shops.picking_list]]
 name = "Sepatu Standar Samping Motor | Pelindung Rantai"
@@ -60,9 +63,9 @@ sku = "SELL-SEP-01"
 [[batches.1.shops.groups]]
 code = "A"
 name = "Sepatu"
-order_count = 2
+label_count = 2
 
 [[batches.1.shops.groups.order_contents]]
 content_id = 1
-order_count = 2
+label_count = 2
 first_output_page = 1

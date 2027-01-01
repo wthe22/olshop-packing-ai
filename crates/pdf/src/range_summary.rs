@@ -18,24 +18,24 @@ use crate::summary_pdf::content::{
 };
 use crate::summary_view::{DayRow, Part, SummaryView, Totals};
 
-/// One shop's orders in a live batch of a date: the account that lists the shop, and its orders,
-/// by courier and by content.
+/// One shop's part of a live batch of a date: the account that lists the shop, its orders, and its
+/// labels by courier and by content.
 #[derive(Debug)]
 pub struct ShopOrders {
     pub account: String,
     pub orders: usize,
-    /// The orders of each courier code; none: the orders no clue named.
+    /// The labels of each courier code; none: the labels no clue named.
     pub couriers: Vec<(Option<CourierCode>, usize)>,
-    /// The orders of each content; a content may come more than once.
+    /// The labels of each content; a content may come more than once.
     pub contents: Vec<(OrderContent, usize)>,
 }
 
 impl ShopOrders {
     fn units(&self) -> u32 {
         (self.contents.iter())
-            .map(|(content, orders)| {
+            .map(|(content, labels)| {
                 let each: u32 = content.items.iter().map(|i| u32::from(i.quantity)).sum();
-                each * *orders as u32
+                each * *labels as u32
             })
             .sum()
     }
@@ -94,15 +94,15 @@ impl RangeTally {
         let (orders, all_units) = self.accounts.entry(shop.account).or_default();
         *orders += shop.orders;
         *all_units += units;
-        for (courier, orders) in shop.couriers {
-            *self.couriers.entry(courier).or_default() += orders;
+        for (courier, labels) in shop.couriers {
+            *self.couriers.entry(courier).or_default() += labels;
         }
-        for (content, orders) in shop.contents {
+        for (content, labels) in shop.contents {
             for item in &content.items {
-                let units = i64::from(item.quantity) * orders as i64;
+                let units = i64::from(item.quantity) * labels as i64;
                 *self.picks.entry(PickItem::of(item)).or_default() += units;
             }
-            *self.contents.entry(content).or_default() += orders;
+            *self.contents.entry(content).or_default() += labels;
         }
     }
 

@@ -131,8 +131,9 @@ fn shop_orders(
     accounts: &[Account],
 ) -> Option<ShopOrders> {
     let account = account_of_shop(shop.name(), accounts).to_string();
+    let orders = shop.orders();
     let couriers = (shop.couriers.into_iter())
-        .map(|courier| (courier.courier_code, usize::from(courier.order_count)))
+        .map(|courier| (courier.courier_code, usize::from(courier.label_count)))
         .collect();
     let runs = shop
         .groups
@@ -144,12 +145,12 @@ fn shop_orders(
                 Some(id) => contents.get(&id)?.clone(),
                 None => OrderContent { items: Vec::new() },
             };
-            Some((content, usize::from(run.order_count)))
+            Some((content, usize::from(run.label_count)))
         })
         .collect::<Option<_>>()?;
     Some(ShopOrders {
         account,
-        orders: usize::from(shop.order_count),
+        orders,
         couriers,
         contents,
     })

@@ -187,6 +187,11 @@ impl SavedOrder {
         self.other_ids.with_main(&self.order_id)
     }
 
+    /// How many orders its label holds beyond the first: 1 for a label of two.
+    pub fn combined(&self) -> usize {
+        self.other_ids.ids.len()
+    }
+
     /// Whether its label is `id`'s, as its main order or another.
     pub fn is_of(&self, id: &OrderId) -> bool {
         std::iter::once(&self.order_id)

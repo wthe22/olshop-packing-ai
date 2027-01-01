@@ -17,15 +17,15 @@ Summary · All accounts · 2026-10-07 · batch 2                                
   Toko Beta                                                   41 orders    45 units
   ─────────────────────────────────────────────────────────────────────────────────────────────
 ▓ Couriers                                                                                    ▓
-  J&T Express                                                 86 orders
+  J&T Express                                                 86 labels
   ─────────────────────────────────────────────────────────────────────────────────────────────
-  SPX                                                         42 orders
+  SPX                                                         41 labels
   ─────────────────────────────────────────────────────────────────────────────────────────────
-  Unknown                                                      1 order
+  Unknown                                                      1 label
   ─────────────────────────────────────────────────────────────────────────────────────────────
 ▓ Inputs                                                                                      ▓
   labels_1.pdf · Toko Alfa                                   130 pages            3f1c0a9be2d4
-      128 orders · 2 pages left out · 1 warning
+      129 orders · 1 combined · 2 pages left out · 1 warning
       Warning: Courier unknown for JY0000001234. It is sorted as usual, but a filter on …
   ─────────────────────────────────────────────────────────────────────────────────────────────
   130 pages read = 128 written + 2 left out (2 repeats)
@@ -45,7 +45,7 @@ Summary · All accounts · 2026-10-07 · batch 2                                
   key when that one is longer: one key column over the whole file, so a long group code never runs into its
   text and the texts of every part stand in line
   ([D-LABEL-32](../decisions/summaries.md#d-label-32--the-pick-pages-are-one-table-the-day-summarys-inputs-stand-under-each-batch)); a row without a key starts its text at the left. At the right, up to two **counts**, each a number ending at 152 or 178 mm with its word
-  after it (*86 orders*, *1 order*), so the numbers of a page stand under each other; an input's short
+  after it (*86 labels*, *1 label*), so the numbers of a page stand under each other; an input's short
   hash ends at the right edge, in Consolas.
 - 1 mm above and below a bar, 3 mm after a section's last row. A section that breaks to a new page repeats
   its bar there as *<heading> (continued)*.
@@ -57,9 +57,9 @@ The first pages say what the batch is, so the paper alone can be traced:
 | Section | Rows |
 |---|---|
 | Accounts | The batch's orders and units per account, most orders first. Only on the summary of all accounts |
-| Couriers | The batch's orders per courier, by the courier's **name** in `parser.toml` (its code when the file no longer names it), most first, *Unknown* last: *86 orders*. The count the owner hands over at the pickup |
+| Couriers | The batch's labels per courier, by the courier's **name** in `parser.toml` (its code when the file no longer names it), most first, *Unknown* last: *86 labels*. The count the owner hands over at the pickup |
 | Warnings | The errors (*Error: …*) and then the warnings that name no input, then how many stand under Inputs, a line for each, errors first (*1 error under Inputs*, *3 warnings under Inputs*); *none* when there is neither ([D-LABEL-36](../decisions/summaries.md)) |
-| Inputs | Each input: the name it had, then ` · ` and the shops of its orders when it has any (*labels_3.pdf · Toko Alfa*, several separated by `, `, a shop's name never broken over two lines: [D-APP-50](../decisions/versions.md)), its pages, its short hash — the first 12 characters of its SHA-256, in Consolas, as its stored name ends (R-LABEL-15). Under it, in the same ruled row and 4 mm in, a line of its orders, then its pages in no written copy and how many errors and warnings name it, each only when there are any, as the screen counts them (*128 orders · 2 pages left out · 1 warning*, *9 orders*), then each error and each warning that names it (*Error: …*, *Warning: …*; an error is the verifier's, on a batch saved anyway), each wrapped across the row; a file of more than six lines does not move whole to a new page but breaks between them, its name again under *Inputs (continued)*, marked *(continued)* too ([D-LABEL-36](../decisions/summaries.md)). Then the ledger in bold: *1000 pages read = 986 written + 14 left out (14 repeats)*, why in brackets, each kind there is |
+| Inputs | Each input: the name it had, then ` · ` and the shops of its orders when it has any (*labels_3.pdf · Toko Alfa*, several separated by `, `, a shop's name never broken over two lines: [D-APP-50](../decisions/versions.md)), its pages, its short hash — the first 12 characters of its SHA-256, in Consolas, as its stored name ends (R-LABEL-15). Under it, in the same ruled row and 4 mm in, a line of its orders, then how many of them are combined into another's label ([D-APP-76](../decisions/date-files.md)), its pages in no written copy and how many errors and warnings name it, each only when there are any, as the screen counts them (*129 orders · 1 combined · 2 pages left out · 1 warning*, *9 orders*), then each error and each warning that names it (*Error: …*, *Warning: …*; an error is the verifier's, on a batch saved anyway), each wrapped across the row; a file of more than six lines does not move whole to a new page but breaks between them, its name again under *Inputs (continued)*, marked *(continued)* too ([D-LABEL-36](../decisions/summaries.md)). Then the ledger in bold: *1000 pages read = 986 written + 14 left out (14 repeats)*, why in brackets, each kind there is |
 | Sort rule · `<name>` | Under the bar, in 9.5 pt as under a group's bar, how the labels of a group without an order of its own are ordered: *Labels: Read order*, or the rule's order in words ([D-LABEL-31](../decisions/summaries.md#d-label-31--each-group-says-the-order-of-its-labels-under-its-bar)). Then each group: its code as the key, then *Sepatu · name contains "sepatu"*, *Lainnya · every order left* for the group without a filter, and after it *· Labels: Ship by Earliest first* when the group has an order of its own |
 | Versions | `schema 1.0 · Packing v0.2 · PDFium <version>` |
 
@@ -69,7 +69,7 @@ pickup code is on its own label and is its tracking ID.
 ## The group pages
 
 Each group PDF in group order, as the v0.1 packing list printed it: a bar with the group's code and name
-(`A  Sepatu`) and, at its right, `<orders> orders · <units> units` (*1 order · 1 unit*); under the bar, one line in 9.5 pt that
+(`A  Sepatu`) and, at its right, `<labels> labels · <units> units` (*1 label · 1 unit*); under the bar, one line in 9.5 pt that
 says how its labels are ordered, the group's own label order or the rule's as the batch saved it, in the
 Sort screen's words: *Labels: Total quantity High to low, then by Product name A to Z*, or *Labels: Read
 order* ([D-LABEL-31](../decisions/summaries.md#d-label-31--each-group-says-the-order-of-its-labels-under-its-bar));
@@ -77,7 +77,7 @@ it wraps when long and has no rule under it. Then each of its order contents in 
 order the group PDF prints them, as rows: its **number** in the group as the key (`A-1`, `A-2`, … — the
 group's code and the place, so a number names one content of the batch), its items as
 `display name ×quantity`, one per line, each with its Seller SKU beside it in a column of its own (9 pt
-Consolas, from 138 mm, a SKU over 22 characters going on under itself), and its number of orders at the right
+Consolas, from 138 mm, a SKU over 22 characters going on under itself), and its number of labels at the right
 in bold. A content with no item reads *No packing list*. A content that does
 not fit at the foot of a page starts on the next one under the bar again, *A  Sepatu (continued)*, without
 the label order line. No tracking ID.
@@ -91,7 +91,7 @@ Under the bar the heads *Item*, *Variant*, *SKU* and *Units* (9 pt bold) over th
 (product name and variant): the short name from the row's left, wrapped at spaces, the variant from
 91 mm, empty for none ([D-UI-28](../decisions/ui-screens.md)), in the row's 10.5 pt and 5.5 mm a line, the
 Seller SKU from 138 mm in 9 pt Consolas, as an order content's, and its units in bold at the right edge, where
-an order content has its orders. The rows are sorted by name, then variant (on request, in the
+an order content has its labels. The rows are sorted by name, then variant (on request, in the
 Summary screen's order: [Saved on request](#saved-on-request)). Every row prints its item's name, as the
 screen does ([D-UI-31](../decisions/ui-screens.md#d-ui-31--one-row-a-variation-names-its-item-on-every-row)), with a rule under each row; an item's pick of no variant beside its
 others reads *No variant*. A row that does not fit at the foot of a page starts on the next one under the
@@ -135,9 +135,9 @@ and renamed over the old one; one open in a viewer that locks it stops the write
 
 V6 of [verification](../app/verification.md) reads three things back as text and compares them with the
 files: the first page header's `<orders> orders · <units> units · <groups> groups`, the ledger's
-`<read> pages read = <written> written + <left> left out`, and each group bar's `<orders> orders · <units>
+`<read> pages read = <written> written + <left> left out`, and each group bar's `<labels> labels · <units>
 units`, in group order, looked for after the ledger. Their words and order are fixed for that reason; a word
-is read with or without its *s* (*1 order*; a summary written before 0.9.0-beta.2 reads *1 orders*), and the
+is read with or without its *s* (*1 order*), and the
 numbers have no thousands separator. A group bar is told from the header by the header's
 `<groups> groups` after its units. The group's name before its counts is not read: `lopdf` reads no text of
 a character drawn with the CID font (an `é` in a name). An account's row on the facts pages reads like a

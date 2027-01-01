@@ -29,18 +29,18 @@ The **panel** at the left lists the dates of the data folder, for every account 
 The **Day** screen shows what has been saved on the open date and is the way to the next batch.
 
 - The title is the open date, "Wed, 7 Oct 2026" (with *today* when it is), and its counts beside it:
-  "2 batches", "729 orders".
+  "2 batches", "729 labels".
 - **+ New batch** starts a new batch, saved into the open date. On another date than today it is grey and
   warns first: "Are you sure? Wed, 7 Oct 2026 is not today." Click **Add** only when the batch belongs to that
   date. In every question with a warning icon, Enter means **Cancel**.
 - **Day summary** shows the summary of the whole date in the app, no PDF written: each batch as its card
-  shows it; the orders per courier (the count to hand over at each pickup); each batch's label files with
-  the shops of their orders and their pages; the pick list of the whole day; last, every order content of the day with its orders, the
-  most orders first. When the date holds more than one account, the list beside the title shows **All
+  shows it; the labels per courier (the count to hand over at each pickup); each batch's label files with
+  the shops of their orders, their orders and their pages; the pick list of the whole day; last, every order content of the day with its labels, the
+  most first. The platform may put two orders of one buyer on one label: *129 orders · 1 combined* is 129 orders on 128 labels. When the date holds more than one account, the list beside the title shows **All
   accounts** or one account's orders alone. The picks show each item's name and its variant apart, one
   row a variant; **Items** at their head shows one row an item with its units over every variant, and
   a click on an item's name opens its variants under it (**Variants** goes back). Click a column head of
-  the picks or the order contents to sort by it (units or item; number, items or orders); click it again
+  the picks or the order contents to sort by it (units or item; number, items or labels); click it again
   for the other way. **Save to PDF** asks
   where to save and saves the summary there, sorted as shown; nothing goes into the data folder. **Back**
   returns to the day. A PDF still open in a PDF viewer may have to be closed before it is saved over.
@@ -203,10 +203,10 @@ check the counts and press **Save batch**.
   where its groups, filters and label order are changed; saving there rebuilds this plan at once.
 - Under it, the shops of the batch: "3 shops: Toko Alfa · Toko Beta · Toko Gamma". A shop missing means
   its download is not in the batch: **Back**, add it and read again. **4 input PDFs ▸** lists each input
-  PDF with its shops, pages and orders.
+  PDF with its shops, pages and labels.
 - **Rows** are the groups of the sort rule, in order; each takes its orders from what the rows above
   left. **Use** unticked skips a group for this batch only: its orders fall to the rows below. **▸** shows a
-  group's order contents in printing order: "Sepatu Standar ×1 · 96 orders".
+  group's order contents in printing order: "Sepatu Standar ×1 · 96 labels".
 - **File name** is the group PDF's, such as `3-A Sepatu x130.pdf`.
 - A group unticked makes the plan *Custom - Batch 3*:
   it is saved with its groups under that name, the sort rules stay as they are, and the next batch

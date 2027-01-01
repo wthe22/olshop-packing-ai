@@ -1,9 +1,9 @@
 <script lang="ts">
-  // A part's order contents, each with its number, its items and its orders (with `shares`, their
-  // share of all orders just before them, between the items and the number, as the Accounts' share
+  // A part's order contents, each with its number, its items and its labels (with `shares`, their
+  // share of all labels just before them, between the items and the number, as the Accounts' share
   // stands), sorted by the head clicked; a long list is drawn in steps. A batch's group says the order
   // of its labels under its head, as the PDF does under its bar. Without `sort` its heads are words: a
-  // group's contents opened on the Sort and Day screens (`ContentRuns`), which count labels.
+  // group's contents opened on the Sort and Day screens (`ContentRuns`).
   import { texts } from "../texts";
   import type { ContentKey, ContentRow, Sort } from "./api/summary";
   import ItemLines from "./ItemLines.svelte";
@@ -32,7 +32,7 @@
 
   const words = texts.summary;
   const steps = new Steps();
-  const total = $derived(rows.reduce((sum, row) => sum + row.orders, 0));
+  const total = $derived(rows.reduce((sum, row) => sum + row.labels, 0));
 </script>
 
 {#snippet head(key: ContentKey, label: string)}
@@ -54,7 +54,7 @@
           </div>
         </th>
         {#if shares}<th class="share"></th>{/if}
-        <th class="num">{@render head("orders", sort ? words.columns.orders : words.columns.labels)}</th>
+        <th class="num">{@render head("labels", words.columns.labels)}</th>
       </tr>
     </thead>
     <tbody>
@@ -65,8 +65,8 @@
             {#if row.items.length === 0}<div class="item-line"><span></span><span class="none">{texts.plan.noContents}</span></div>{/if}
             <ItemLines items={row.items} />
           </td>
-          {#if shares}<td class="share">{words.shareOf(row.orders, total)}</td>{/if}
-          <td class="num">{row.orders.toLocaleString("en-US")}</td>
+          {#if shares}<td class="share">{words.shareOf(row.labels, total)}</td>{/if}
+          <td class="num">{row.labels.toLocaleString("en-US")}</td>
         </tr>
       {/each}
     </tbody>

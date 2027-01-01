@@ -95,10 +95,10 @@ fn the_day_reads_its_batches_as_their_cards_and_its_couriers() {
         "6 orders · 8 units · 2 batches · 4 groups"
     );
 
-    let group = |key: &str, name: &str, orders: usize| {
+    let group = |key: &str, name: &str, labels: usize| {
         Row::new(name)
             .key(key)
-            .count(0, orders, "order", "orders")
+            .count(0, labels, "label", "labels")
             .count(1, 1, "content", "contents")
     };
     let shown: Vec<Section> = parts(&day, &day, &counted_once(&day.batches))
@@ -112,8 +112,14 @@ fn the_day_reads_its_batches_as_their_cards_and_its_couriers() {
     assert_eq!(
         bars,
         [
-            ("Batch 2 · saved 09:12 · 1 file", Some("3 orders · 4 units")),
-            ("Batch 1 · saved 07:40 · 1 file", Some("3 orders · 4 units")),
+            (
+                "Batch 2 · saved 09:12 · 1 file",
+                Some("3 orders · 0 combined · 4 units")
+            ),
+            (
+                "Batch 1 · saved 07:40 · 1 file",
+                Some("3 orders · 0 combined · 4 units")
+            ),
             ("Accounts", None),
             ("Couriers", None),
             ("Inputs", None),
@@ -132,8 +138,8 @@ fn the_day_reads_its_batches_as_their_cards_and_its_couriers() {
     assert_eq!(
         shown[3].rows,
         [
-            Row::new("J&T Express").count(0, 5, "order", "orders"),
-            Row::new("Unknown").count(0, 1, "order", "orders"),
+            Row::new("J&T Express").count(0, 5, "label", "labels"),
+            Row::new("Unknown").count(0, 1, "label", "labels"),
         ]
     );
     let inputs = |batch: &str, sha: &str| {
@@ -175,7 +181,7 @@ fn the_day_reads_its_batches_as_their_cards_and_its_couriers() {
 }
 
 #[test]
-fn the_order_contents_are_the_days_most_orders_first_one_line_ones_before_mixed() {
+fn the_order_contents_are_the_days_most_labels_first_one_line_ones_before_mixed() {
     let (first, mut second) = records();
     let item = |name: &str, quantity| ItemPick {
         name: name.into(),
@@ -194,10 +200,10 @@ fn the_order_contents_are_the_days_most_orders_first_one_line_ones_before_mixed(
     let couriers = couriers();
     let day = facts(&first, &second, &couriers);
 
-    let row = |number: &str, items: Vec<ItemLine>, orders| ContentRow {
+    let row = |number: &str, items: Vec<ItemLine>, labels| ContentRow {
         number: number.into(),
         items,
-        orders,
+        labels,
     };
     let sepatu = ItemLine::new(
         "Sepatu Standar Samping Motor",
@@ -215,9 +221,9 @@ fn the_order_contents_are_the_days_most_orders_first_one_line_ones_before_mixed(
             row("3", vec![line("Spion Beat", 1)], 1),
             row("4", vec![line("Kaca Spion", 1), line("Spion Beat", 1)], 1),
         ],
-        "the same content over both batches is one row; most orders first"
+        "the same content over both batches is one row; most labels first"
     );
-    assert_eq!(contents_counts(&contents), "4 contents · 6 orders");
+    assert_eq!(contents_counts(&contents), "4 contents · 6 labels");
 }
 
 #[test]
@@ -269,7 +275,7 @@ fn an_order_a_newer_batch_saved_again_counts_once_from_that_batch() {
     );
     assert_eq!(
         contents_counts(&order_contents(&day, &once)),
-        "2 contents · 5 orders"
+        "2 contents · 5 labels"
     );
 
     let view = day_summary_view(&day);
@@ -277,7 +283,7 @@ fn an_order_a_newer_batch_saved_again_counts_once_from_that_batch() {
     assert_eq!(view.totals.orders, 5);
     assert_eq!(
         shown[1].right.as_deref(),
-        Some("3 orders · 4 units"),
+        Some("3 orders · 0 combined · 4 units"),
         "a batch still says what it printed"
     );
     assert_eq!(
@@ -288,6 +294,59 @@ fn an_order_a_newer_batch_saved_again_counts_once_from_that_batch() {
                 .count(1, units, "unit", "units")
         })
     );
+}
+
+#[test]
+fn a_label_of_two_orders_counts_as_two_orders_and_one_label() {
+    let (mut first, second) = records();
+    let other = OrderId::new("580000000000000900");
+    first.orders[0].other_ids.ids = vec![other.clone()];
+    let couriers = couriers();
+    let day = facts(&first, &second, &couriers);
+    let once = counted_once(&day.batches);
+    assert_eq!(
+        header_counts(&day, &once),
+        "7 orders · 8 units · 2 batches · 4 groups"
+    );
+    let shown: Vec<Section> = parts(&day, &day, &once).iter().map(printed).collect();
+    assert_eq!(
+        [0, 1].map(|at| shown[at].right.as_deref().unwrap()),
+        [
+            "3 orders · 0 combined · 4 units",
+            "4 orders · 1 combined · 4 units"
+        ]
+    );
+    assert_eq!(
+        shown[1].rows[0].counts[0].map(|count| (count.n, count.many)),
+        Some((2, "labels"))
+    );
+    assert_eq!(
+        shown[2].rows[0].counts[0].map(|count| (count.n, count.many)),
+        Some((7, "orders")),
+        "an account's orders"
+    );
+    let notes: Vec<&str> = (shown[4].rows.iter())
+        .filter_map(|row| Some(row.notes.first()?.as_str()))
+        .collect();
+    assert_eq!(
+        notes,
+        [
+            "3 orders · 1 page left out · 1 warning",
+            "4 orders · 1 combined · 1 page left out · 1 warning"
+        ]
+    );
+
+    // A newer batch saved one of the two again: the label still holds the other.
+    let mut again = second.clone();
+    again.orders[0].order_id = first.orders[0].order_id.clone();
+    let day = facts(&first, &again, &couriers);
+    let once = counted_once(&day.batches);
+    assert_eq!(once[1].orders[0].order_ids(), std::slice::from_ref(&other));
+    assert!(header_counts(&day, &once).starts_with("6 orders · "));
+    // And both: it is counted there alone.
+    again.orders[1].order_id = other;
+    let day = facts(&first, &again, &couriers);
+    assert_eq!(counted_once(&day.batches)[1].orders.len(), 2);
 }
 
 #[test]

@@ -40,7 +40,7 @@ has a digest of its own.
 | V3 | **The ledger**: every page of every input lies in exactly one written copy or one left-out copy, or is left out as a page in no copy; *pages read = written + left out* | Error: a page in no copy (1:0), a page in two (1:N) |
 | V4 | Order IDs, a label's others too, are unique among the batch's printed labels and in no other live batch of the date with the same label; each `repeat` has a copy of its order printed; a `changed_copies` order has none; each `saved_earlier` order is printed by a live batch; the batch's number follows the date's | Error |
 | V5 | Each group PDF has the page count its rows give, and its page *k* has the digest of the source page whose row in `pages.csv` has `output_page` *k* | Error: missing (1:0), doubled (1:N), a page of no input, an order split over two files. Warning: every page there once, in another order |
-| V6 | A summary saved on request (**Save to PDF**): its printed counts (orders, units, pages read, written and left out, each group bar's orders and units), read as text, equal the files'; on an account's summary saved on request, those of its orders | Error |
+| V6 | A summary saved on request (**Save to PDF**): its printed counts (orders, a label's others too, units, pages read, written and left out, each group bar's labels and units), read as text, equal the files'; on an account's summary saved on request, those of its orders | Error |
 
 Saving a batch writes no summary PDF, so V6 does not run at save ([D-APP-55](../decisions/date-files.md)). The
 checks of a **missing output written again** are V2 and V5 for the file it writes

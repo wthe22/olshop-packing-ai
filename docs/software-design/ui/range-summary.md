@@ -24,15 +24,15 @@ mode and on dates with all PDFs deleted. **Save to PDF** saves it as shown where
 │      0 ┴──██────██────────██────────██────────██────────────██──                                       │
 │          1 Dec   2 Dec   3 Dec   4 Dec   5 Dec   6 Dec   7 Dec                                         │
 │ ▓ Accounts                                   ▓ ▓ Couriers                                   ▓          │
-│   Toko Alfa  ███████░░░  67%  860 orders  1,390 units   J&T Express  ███████░░░  71%  912 orders       │
-│   Toko Beta  ███░░░░░░░  33%  424 orders    681 units   SPX          ███░░░░░░░  29%  372 orders       │
+│   Toko Alfa  ███████░░░  67%  860 orders  1,390 units   J&T Express  ███████░░░  71%  912 labels       │
+│   Toko Beta  ███░░░░░░░  33%  424 orders    681 units   SPX          ███░░░░░░░  29%  372 labels       │
 │ ▓ Items                                                                             [Variants│Items] ▓ │
 │   ITEM                                      VARIANT              SKU                    UNITS ▼        │
 │   Sepatu Standar Samping Motor              honda                SELL-SEP-01     39.6%      820        │
 │   Sepatu Standar Samping Motor              yamaha               SELL-SEP-02     19.8%      410        │
 │   Spion Beat                                                                      0.1%        3        │
-│ ▓ Order contents (orders per content)                                 212 contents · 1,284 orders    ▓ │
-│   NO. ▲   ITEM                              VARIANT              SKU                     ORDERS        │
+│ ▓ Order contents                                                      212 contents · 1,284 labels    ▓ │
+│   NO. ▲   ITEM                              VARIANT              SKU                     LABELS        │
 │   1       ×1 Sepatu Standar Samping Motor   honda                SELL-SEP-01     47.7%      612        │
 └────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -62,15 +62,15 @@ mode and on dates with all PDFs deleted. **Save to PDF** saves it as shown where
   under *Date*, *Batches*, *Orders*, *Units*; a date opens it. A long table is drawn 100 rows at a time as
   it is scrolled.
 - **Accounts** (all accounts only) and **Couriers** stand side by side, stacked on a narrow window: each
-  name with its part of the orders as a bar and a percentage, then its orders (and an account's units). The
-  couriers' orders unnamed by any clue are *Unknown*, last.
+  account with its part of the orders as a bar and a percentage, then its orders and units, each courier the same
+  with its labels, as a label can hold two orders ([Summary](summary.md)). The labels no clue names a courier for are *Unknown*, last.
 - **Items**: the units per item, the most packed first, in the columns and the two views of
-  the [Summary](summary.md) screen's picks; **Order contents**: each content with its number (1 is the most
-  ordered), its items as Search's, with their SKUs, and its orders. The units and the orders both end their
+  the [Summary](summary.md) screen's picks; **Order contents**: each content with its number (1 is on the most
+  labels), its items as Search's, with their SKUs, and its labels. The units and the labels both end their
   rows, one under the other, and the two tables' SKUs stand in line. Their heads sort them as on the Summary screen.
 - **Each share** stands right by its number, on the side of the name and muted, as the Accounts'
   percentages: a row's units as a share of all units in Items (a variant, an item, and the variants
-  opened under an item, each of all units), a content's orders as a share of all orders in Order contents.
+  opened under an item, each of all units), a content's labels as a share of all labels in Order contents.
   Most rows of a month are a small part, so the share has one decimal: *12.4%*, *0.3%*, and *<0.1%* for a
   share that rounds to nothing. The Summary screen of one date or batch shows no shares.
 - **Save to PDF** asks where to save, offering `{first} to {last} Stats.pdf` or

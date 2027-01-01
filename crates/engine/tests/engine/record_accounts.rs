@@ -92,6 +92,14 @@ fn each_account_counts_its_orders_and_units_most_orders_first() {
         account_counts([&first], &accounts())[0].account,
         "Toko Alfa"
     );
+    // One of its labels holds two orders more: three sold, its units once.
+    first.orders[0].other_ids.ids = ["580000000000000901", "580000000000000902"]
+        .map(OrderId::new)
+        .to_vec();
+    assert_eq!(
+        account_counts([&first], &accounts())[0],
+        count("Toko Alfa", 4, alfa)
+    );
 }
 
 #[test]

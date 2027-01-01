@@ -71,7 +71,7 @@ pub fn summary_view(facts: &SummaryFacts<'_>) -> SummaryView {
             heading: format!("{}  {}", group.code, group.name),
             right: format!(
                 "{} · {}",
-                count(group.orders, "order", "orders"),
+                count(group.labels, "label", "labels"),
                 count(group.units as usize, "unit", "units")
             ),
             label_order: Some(format!("Labels: {}", group.label_order)),
@@ -281,7 +281,7 @@ pub fn write_view(
                 }
                 let at = ContentColumns {
                     items_x: columns.text,
-                    total: (view.shares).then(|| rows.iter().map(|row| row.orders as u64).sum()),
+                    total: (view.shares).then(|| rows.iter().map(|row| row.labels as u64).sum()),
                 };
                 for row in rows {
                     draw_content(&mut builder, row, at, &measure, heading);
@@ -326,7 +326,7 @@ fn draw_note(builder: &mut Builder<'_, '_>, text: &str, measure: &Measure<'_>) {
     builder.y += RULE_GAP;
 }
 
-/// Where an order content's items start, and the orders of every content when each prints its
+/// Where an order content's items start, and the labels of every content when each prints its
 /// share of them.
 #[derive(Clone, Copy)]
 struct ContentColumns {
@@ -364,8 +364,8 @@ impl ItemLines {
     }
 }
 
-/// One order content: its number, its items, each with its SKU beside it, and its number of orders at
-/// the right, its share of all orders just before it when the summary prints shares; a content that
+/// One order content: its number, its items, each with its SKU beside it, and its number of labels at
+/// the right, its share of all labels just before it when the summary prints shares; a content that
 /// does not fit starts on the next page under its section's bar.
 fn draw_content(
     builder: &mut Builder<'_, '_>,
@@ -411,7 +411,7 @@ fn draw_content(
             h: ROW_H,
             size_pt: 11.5,
             font: Font::ArialBold,
-            text: &content.orders.to_string(),
+            text: &content.labels.to_string(),
         },
         COUNT_W,
     );
@@ -423,7 +423,7 @@ fn draw_content(
                 h: ROW_H,
                 size_pt: ROW_PT,
                 font: Font::Arial,
-                text: &share(content.orders as u64, total),
+                text: &share(content.labels as u64, total),
             },
             SHARE_W,
         );

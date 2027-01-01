@@ -27,7 +27,7 @@ fn about_names_the_schema_of_every_stored_file_and_what_it_migrates() {
         ("pages.csv", "1.1", &[]),
         ("order-contents.csv", "1.0", &[]),
         ("problems.toml", "1.0", &[]),
-        ("summary.toml", "1.0", &[]),
+        ("summary.toml", "1.1", &[]),
         ("checksum.toml", "1.0", &[]),
         ("parser.toml", "2.0", &["1.0"]),
         ("config.toml", "2.0", &["1.0"]),

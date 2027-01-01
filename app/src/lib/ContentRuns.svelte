@@ -8,7 +8,7 @@
   // `code`: the group's, which the contents' numbers start with, as on Summary (`A-1`).
   let { code, runs }: { code: string; runs: ContentRun[] } = $props();
 
-  const rows = $derived(runs.map((run, i) => ({ number: `${code}-${i + 1}`, ...run })));
+  const rows = $derived(runs.map((run, i) => ({ number: `${code}-${i + 1}`, items: run.items, labels: run.orders })));
 </script>
 
 <div class="contents"><SummaryContents {rows} /></div>

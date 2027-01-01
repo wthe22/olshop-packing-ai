@@ -1,5 +1,5 @@
 //! Each date's summary (accounts.md, *Listing and opening dates*), read from its `day.toml` and
-//! `summary.toml`: its number of orders and its live inputs, which tell an archived date. A date is read the first
+//! `summary.toml`: its number of labels and its live inputs, which tell an archived date. A date is read the first
 //! time it is asked for and kept: the panel lists the dates of the months it shows from them without
 //! reading any date's orders.
 
@@ -16,25 +16,25 @@ use crate::inputs::live_inputs;
 
 #[derive(Clone, Debug, PartialEq)]
 struct DateSummary {
-    orders: usize,
+    labels: usize,
     /// The file names of its live batches' inputs.
     live_inputs: Vec<String>,
 }
 
 impl DateSummary {
-    fn of(day: &Day, orders: usize) -> Self {
+    fn of(day: &Day, labels: usize) -> Self {
         DateSummary {
-            orders,
+            labels,
             live_inputs: live_inputs(day),
         }
     }
 }
 
-/// The orders printed on a date: from `summary.toml`, else counted from its files.
-pub(crate) fn order_count(folder: &DateFolder) -> Result<usize, StoreError> {
+/// The labels printed on a date: from `summary.toml`, else counted from its files.
+pub(crate) fn label_count(folder: &DateFolder) -> Result<usize, StoreError> {
     let summary = read_text(&folder.dir().join(SUMMARY_TOML))?;
     if let Some(summary) = summary.as_deref().and_then(read_summary) {
-        return Ok(summary.order_count());
+        return Ok(summary.label_count());
     }
     let files = DateFiles::read(folder)?;
     Ok(files
@@ -62,19 +62,19 @@ pub struct DateRead {
 
 impl DateRead {
     /// Read `date`'s `day.toml` and `summary.toml` from `data_dir`; without `summary.toml` its
-    /// orders are counted from its files.
+    /// labels are counted from its files.
     pub fn of(data_dir: &Path, date: Date) -> Result<Self, StoreError> {
         let folder = DateFolder::new(data_dir, date);
         let dir = folder.dir().to_path_buf();
         let read = match read_text(&dir.join(DAY_TOML))? {
             Some(text) => match read_day_head(date, &text) {
-                Ok(day) => Ok(Some((day, order_count(&folder)?))),
+                Ok(day) => Ok(Some((day, label_count(&folder)?))),
                 Err(damage) => Err(damage),
             },
             None => missing_day_toml(&dir).map_or(Ok(None), Err),
         };
         let found = match read {
-            Ok(Some((day, orders))) => Found::Summary(DateSummary::of(&day, orders)),
+            Ok(Some((day, labels))) => Found::Summary(DateSummary::of(&day, labels)),
             Ok(None) => Found::Nothing,
             Err(damage) => Found::Damaged(damage),
         };
@@ -122,18 +122,18 @@ impl Summaries {
 
     /// A date as a commit left it.
     pub fn refresh(&mut self, day: &Day) {
-        let orders = day.live.values().map(|live| live.saved.orders.len()).sum();
+        let labels = day.live.values().map(|live| live.saved.orders.len()).sum();
         self.take(DateRead {
             date: day.date,
-            found: Found::Summary(DateSummary::of(day, orders)),
+            found: Found::Summary(DateSummary::of(day, labels)),
         });
     }
 
-    /// The saved orders of `date`, none of a damaged date or one without a saved batch; `None` until it
+    /// The saved labels of `date`, none of a damaged date or one without a saved batch; `None` until it
     /// is read.
-    pub fn orders(&self, date: Date) -> Option<usize> {
+    pub fn labels(&self, date: Date) -> Option<usize> {
         self.has_read(date)
-            .then(|| self.dates.get(&date).map_or(0, |summary| summary.orders))
+            .then(|| self.dates.get(&date).map_or(0, |summary| summary.labels))
     }
 
     /// Whether `date` is archived, as its folder is now; not until it is read.

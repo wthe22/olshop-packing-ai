@@ -93,7 +93,7 @@ test("one row a variant: each row names its item, the variant in a column of its
 test("an order content's items: the quantity, the name, the variant and the SKU apart", () => {
   render(SummaryContents, {
     heading: "Order contents",
-    right: "1 content · 2 orders",
+    right: "1 content · 2 labels",
     rows: [
       {
         number: "1",
@@ -101,7 +101,7 @@ test("an order content's items: the quantity, the name, the variant and the SKU 
           { name: "Spion Beat", variant: "honda", quantity: 2, sku: "SPION-BEAT-H" },
           { name: "Tas Motor", variant: "", quantity: 1, sku: null },
         ],
-        orders: 2,
+        labels: 2,
       },
     ],
     sort: { key: "number", direction: "ascending" },
@@ -120,9 +120,9 @@ test("an order content's items: the quantity, the name, the variant and the SKU 
 test("a batch's group says the order of its labels under its head; a date's contents say none", () => {
   const contents = (labelOrder) => ({
     heading: "A  Sepatu",
-    right: "2 orders · 2 units",
+    right: "2 labels · 2 units",
     labelOrder,
-    rows: [{ number: "A-1", items: [{ name: "Spion Beat", variant: "", quantity: 1 }], orders: 2 }],
+    rows: [{ number: "A-1", items: [{ name: "Spion Beat", variant: "", quantity: 1 }], labels: 2 }],
     sort: { key: "number", direction: "ascending" },
     onSort: () => {},
   });
@@ -146,10 +146,10 @@ test("on the Stats page each row says its share of all: a variant's, an item's a
   assert.deepEqual(shares(), [["36.4%", "8"], ["13.6%", "3"], ["22.7%", "5"], ["22.7%", "5"], ["40.9%", "9"]]);
   unmount();
 
-  const content = (number, orders) => ({ number, items: [{ name: "Spion Beat", variant: "", quantity: 1 }], orders });
+  const content = (number, labels) => ({ number, items: [{ name: "Spion Beat", variant: "", quantity: 1 }], labels });
   render(SummaryContents, {
     heading: "Order contents",
-    right: "2 contents · 4 orders",
+    right: "2 contents · 4 labels",
     rows: [content("1", 3), content("2", 1)],
     sort: { key: "number", direction: "ascending" },
     onSort: () => {},

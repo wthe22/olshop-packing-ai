@@ -17,14 +17,14 @@ of a date. Its tables sort, and **Save to PDF** saves it as shown where the owne
 │  └──────────────┘ └──────────────────────┘ └──────────────┘                            │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │  ▓ Inputs                                                                            ▓ │
-│    FILE                    SHOPS            ORDERS  PAGES  LEFT OUT  HASH              │
-│    labels_3.pdf            Toko Alfa           120    130         2  3f1c0a9be2d4      │
+│    FILE                    SHOPS        ORDERS  COMBINED  PAGES  LEFT OUT  HASH        │
+│    labels_3.pdf            Toko Alfa       120         1    129         2  3f1c0a9be2d4│
 │    1 warning ˅                                                                         │
-│    labels_4.pdf            Toko Alfa             9      9         0  9b0e51c2aa17      │
-│    Total                                       129    139         2                    │
-│  ▓ 2-A  Sepatu                                                 88 orders · 96 units  ▓ │
+│    labels_4.pdf            Toko Alfa         9         0      9         0  9b0e51c2aa17│
+│    Total                                   129         1    138         2              │
+│  ▓ 2-A  Sepatu                                                 88 labels · 96 units  ▓ │
 │    Labels: Read order                                                                  │
-│    NO. ▲         ITEM                                VARIANT  SKU            ORDERS    │
+│    NO. ▲         ITEM                                VARIANT  SKU            LABELS    │
 │    A-1       ×1  Sepatu Standar Samping Motor        honda    SELL-SEP-01        80    │
 │  ▓ Pick summary (units to take from stock)                         [Variants│Items]  ▓ │
 │    ITEM ▲                                            VARIANT  SKU             UNITS    │
@@ -41,11 +41,16 @@ of a date. Its tables sort, and **Save to PDF** saves it as shown where the owne
   It is not shown when there is one account.
 - **The figures** stand on top as tiles, as on the [Stats page](range-summary.md) ([D-UI-27](../decisions/ui-screens.md)):
   the orders (on a date's, in how many batches), the units and the units per order, the group PDFs.
+- **Orders and labels.** A label can hold two orders ([D-LABEL-37](../decisions/label.md)). What was sold is counted in
+  *orders*: the figures, **Accounts**, **Inputs** and the head of each batch on the day summary. What is printed, packed and
+  handed over is counted in *labels*: **Couriers**, the groups, **Order contents**. **Inputs** and a batch's head also say how many
+  orders are *combined* into another's label, 1 for a label of two, 0 when none is (*129 orders · 1 combined · 156 units*), so
+  the orders less the combined are the labels ([D-APP-76](../decisions/date-files.md)).
 - **The parts** are those of the PDF, one under the other, each a card under its shaded head: the facts,
   each group with its order contents, the picks; for a date, the batches as their Day cards show them, the
   couriers, the inputs, the day's picks and order contents. **Accounts** and **Couriers** stand side by side
   (stacked when the parts are narrower than 60rem, as at 1093 px with the panel shown; a name wraps
-  between its words only), each name with its part of the orders as a bar and a percentage. The page
+  between its words only), each name with its part of the orders, or of the labels, as a bar and a percentage. The page
   scrolls; nothing is cut into pages, and a long table is drawn 100 rows at a time as it is scrolled.
 - **Rows of facts** (the warnings, the versions, a day summary's batches) are as the PDF's: a row without a
   key starts at the card's left, and one without counts runs to its right. The keys take the room of the
@@ -57,13 +62,13 @@ of a date. Its tables sort, and **Save to PDF** saves it as shown where the owne
   stand in line apart from the longest code, its filter (*Every order left*, faint, for the group without
   one) and its own label order (*As the rule*, faint, when it has none)
   ([D-LABEL-31](../decisions/summaries.md#d-label-31--each-group-says-the-order-of-its-labels-under-its-bar)).
-- **Inputs** is a table under the heads *File*, *Shops*, *Orders*, *Pages*, *Left out*, *Hash*: each input
+- **Inputs** is a table under the heads *File*, *Shops*, *Orders*, *Combined*, *Pages*, *Left out*, *Hash*: each input
   PDF with the shops of its orders ([D-APP-50](../decisions/versions.md); several only for a PDF this app
-  wrote from several shops, empty when no order names a sender), the orders written from it, its pages,
+  wrote from several shops, empty when no order names a sender), the orders written from it and how many of them are combined, its pages,
   those in no written copy, and its short hash; under the name of a file that has any, how many errors and
   warnings name it (*1 error · 29 warnings*, each number in its colour, red and amber), rare enough to get
   no column of its own (the room of a window goes to what every file has); not its
-  pages written, nor why pages were left out: the summary PDF's line of pages read says those. A 0 left out
+  pages written, nor why pages were left out: the summary PDF's line of pages read says those. A 0 combined or left out
   is faint and plain; a 0 of orders is not, as the gap looked for. Shops take a set share, a name never
   broken, its comma with it; the whole file name shows. On a narrow card the shops stand under the name and
   their column folds away. A file's errors and warnings are closed at first; that count, with a chevron, in the link colour of the
@@ -80,14 +85,14 @@ of a date. Its tables sort, and **Save to PDF** saves it as shown where the owne
   under Inputs, a line for each, errors first (*1 error under Inputs*, *3 warnings under Inputs*); *none*
   when there is neither.
 - **Order contents** (a group's, or the day's) are a table under the heads *No.*, *Item*, *Variant*, *SKU*,
-  *Orders*: each item a line as on [Search](search.md), its quantity (*×2*), its name, its variant and its
+  *Labels*: each item a line as on [Search](search.md), its quantity (*×2*), its name, its variant and its
   Seller SKU apart, no SKU left empty. A content with no item reads *No packing list*. A batch's
   group has, between its head and the table, one muted line of how its labels are ordered, as its PDF says
   it: *Labels: Read order*, or the group's own order or the rule's in words
   ([D-LABEL-31](../decisions/summaries.md#d-label-31--each-group-says-the-order-of-its-labels-under-its-bar));
   the day's order contents have none.
 - **The picks** are a table under *Item*, *Variant*, *SKU*, *Units*, the units at the right end as the order
-  contents' orders are: the item's short name ([item names](../rules-file/config.md#item-names)), its
+  contents' labels are: the item's short name ([item names](../rules-file/config.md#item-names)), its
   variant in a column of its own, muted as on Search, empty for none, and its Seller SKU as Search's chip;
   beside the item's other variants no variant reads *No variant* ([D-UI-28](../decisions/ui-screens.md)). The name has nearly half
   the card, so most long names stay on one line. **Variants|Items**

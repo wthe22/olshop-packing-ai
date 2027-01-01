@@ -68,18 +68,18 @@ fn pick(name: &str, variant: &str, sku: Option<&str>) -> Pick {
 fn contents(items: Vec<ItemLine>) -> Part {
     Part::Contents {
         heading: "A  Sepatu".into(),
-        right: "7 orders · 7 units".into(),
+        right: "7 labels · 7 units".into(),
         label_order: None,
         rows: vec![
             ContentRow {
                 number: "A-1".into(),
                 items,
-                orders: 5,
+                labels: 5,
             },
             ContentRow {
                 number: "A-2".into(),
                 items: Vec::new(),
-                orders: 2,
+                labels: 2,
             },
         ],
     }
@@ -120,7 +120,7 @@ fn the_pick_list_has_a_column_of_skus() {
     assert_eq!(skus.count(), 2);
 }
 
-/// An order content's SKUs stand beside their items' first lines, left of the orders and of their
+/// An order content's SKUs stand beside their items' first lines, left of the labels and of their
 /// share; one too long for its column goes on under itself, and an order content with no packing
 /// list says so.
 #[test]
@@ -144,8 +144,8 @@ fn an_order_content_has_its_items_skus_beside_them() {
             "the next item under both lines"
         );
         assert!((below.bottom - at(&page, "Tas Motor").bottom).abs() < 2.0);
-        let orders = at(&page, if shares { "71.4%" } else { "5" });
-        assert!(first.right < orders.left, "{first:?} left of {orders:?}");
+        let labels = at(&page, if shares { "71.4%" } else { "5" });
+        assert!(first.right < labels.left, "{first:?} left of {labels:?}");
         assert!(at(&page, "No packing list").bottom < below.bottom);
     }
 }

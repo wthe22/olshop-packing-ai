@@ -94,8 +94,8 @@ fn the_dates_are_counted_one_by_one_and_summed_over_the_range() {
     assert_eq!(
         printed(&view.parts[2]).rows,
         [
-            Row::new("J&T Express").count(0, 8, "order", "orders"),
-            Row::new("Unknown").count(0, 1, "order", "orders"),
+            Row::new("J&T Express").count(0, 8, "label", "labels"),
+            Row::new("Unknown").count(0, 1, "label", "labels"),
         ]
     );
     let Part::Picks { heading, rows } = &view.parts[3] else {
@@ -114,7 +114,7 @@ fn the_dates_are_counted_one_by_one_and_summed_over_the_range() {
     let Part::Contents { right, rows, .. } = &view.parts[4] else {
         panic!("the order contents come last");
     };
-    assert_eq!(right, "2 contents · 9 orders");
+    assert_eq!(right, "2 contents · 9 labels");
     assert_eq!(
         rows[0],
         ContentRow {
@@ -125,7 +125,7 @@ fn the_dates_are_counted_one_by_one_and_summed_over_the_range() {
                 Some("SELL-SEP-01"),
                 1
             )],
-            orders: 6,
+            labels: 6,
         }
     );
 }
@@ -176,7 +176,7 @@ fn the_pdf_lists_the_dates_then_the_items_then_the_order_contents_from_new_pages
     }
     assert!(texts[1].contains("Items"), "{}", texts[1]);
     assert!(texts[2].contains("Order contents"), "{}", texts[2]);
-    // Each item's share of the 12 units, each content's of the 9 orders, beside its count.
+    // Each item's share of the 12 units, each content's of the 9 labels, beside its count.
     assert_eq!(texts[1].matches("50.0%").count(), 2, "{}", texts[1]);
     for shown in ["66.7%", "33.3%"] {
         assert!(texts[2].contains(shown), "{shown}: {}", texts[2]);

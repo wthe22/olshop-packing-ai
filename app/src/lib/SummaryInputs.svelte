@@ -1,5 +1,6 @@
 <script lang="ts">
-  // A summary's inputs: each label PDF with its shops, orders, pages, pages left out and its short hash.
+  // A summary's inputs: each label PDF with its shops, its orders and how many of them are combined into
+  // another's label, its pages, pages left out and its short hash.
   // Under a file that has any, a line of how many errors and warnings name it, rare enough to get no
   // column; it opens them, closed at first. On the day summary each batch's files stand under its line,
   // which carries the batch's totals, and after its name how many errors and warnings its files have;
@@ -17,6 +18,7 @@
 
   interface Totals {
     orders: number;
+    combined: number;
     pages: number;
     left_out: number;
   }
@@ -24,6 +26,7 @@
   const sum = (files: InputFile[], of: (file: InputFile) => number) => files.reduce((all, file) => all + of(file), 0);
   const of = (files: InputFile[]): Totals => ({
     orders: sum(files, (file) => file.orders),
+    combined: sum(files, (file) => file.combined),
     pages: sum(files, (file) => file.pages),
     left_out: sum(files, (file) => file.left_out),
   });
@@ -42,13 +45,14 @@
   let head = $state(0);
 </script>
 
-<!-- `faint`: a 0 that means nothing is missing. A file's 0 orders is the gap looked for, so it stays plain. -->
+<!-- `faint`: a 0 that is nothing to look at. A file's 0 orders is the gap looked for, so it stays plain. -->
 {#snippet num(n: number, faint = false)}
   <td class="num" class:none={faint && n === 0}>{n}</td>
 {/snippet}
 
 {#snippet counts(totals: Totals)}
   {@render num(totals.orders)}
+  {@render num(totals.combined, true)}
   {@render num(totals.pages)}
   {@render num(totals.left_out, true)}
 {/snippet}
@@ -70,7 +74,7 @@
 
 {#snippet finding(text: string, error: boolean, first: boolean, inset: boolean)}
   <tr class="finding">
-    <td colspan="5" class:inset>
+    <td colspan="6" class:inset>
       <div class="line">
         <span class={error ? "flag-error" : "flag-warning"}
           >{first ? (error ? words.finding.error : words.finding.warning) : ""}</span
@@ -90,6 +94,7 @@
         <col class="count" />
         <col class="count" />
         <col class="count" />
+        <col class="count" />
         <col class="hash" />
       </colgroup>
       <thead bind:clientHeight={head}>
@@ -97,6 +102,7 @@
           <th>{words.columns.file}</th>
           <th class="shops"><span>{words.columns.shops}</span></th>
           <th class="num">{words.columns.orders}</th>
+          <th class="num">{words.columns.combined}</th>
           <th class="num">{words.columns.pages}</th>
           <th class="num">{words.columns.leftOut}</th>
           <th>{words.columns.hash}</th>
@@ -143,7 +149,7 @@
               {/each}
               {#if findings.length > long}
                 <tr class="finding">
-                  <td colspan="5" class:inset>
+                  <td colspan="6" class:inset>
                     <div class="line">
                       <span></span>
                       <span
@@ -294,7 +300,7 @@
     padding-left: 1.75rem;
   }
 
-  /* No page left out is faint and plain, on any row, a bold one too. */
+  /* No order combined and no page left out is faint and plain, on any row, a bold one too. */
   .batch td.none,
   .total td.none,
   .none {

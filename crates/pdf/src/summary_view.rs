@@ -21,7 +21,7 @@ pub struct SummaryView {
     /// The same counts as numbers, for the screen's figures.
     pub totals: Totals,
     pub parts: Vec<Part>,
-    /// Each item's units and each order content's orders shown with their share of all: on the
+    /// Each item's units and each order content's labels shown with their share of all: on the
     /// summary of several dates, which tells what sold most.
     pub shares: bool,
 }
@@ -61,7 +61,7 @@ pub enum Part {
         heading: String,
         batches: Vec<BatchInputs>,
     },
-    /// Numbered order contents with their orders: a group of a batch, or the day's contents.
+    /// Numbered order contents with their labels: a group of a batch, or the day's contents.
     Contents {
         heading: String,
         right: String,
@@ -114,7 +114,7 @@ pub struct BatchInputs {
 }
 
 /// A label PDF as the batch read it: the name it had, its pages, its short hash and its shops; the
-/// orders written from it, its pages left out, and the warnings and errors that name it.
+/// orders written from it and how many of them share a label with one before, its pages left out, and the warnings and errors that name it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct InputFile {
     pub name: String,
@@ -123,6 +123,7 @@ pub struct InputFile {
     /// The shops its orders name, as `day.toml` keeps them; none: no sender on them.
     pub shops: Vec<String>,
     pub orders: u32,
+    pub combined: u32,
     /// Its pages in no written copy.
     pub left_out: u32,
     pub warnings: Vec<String>,

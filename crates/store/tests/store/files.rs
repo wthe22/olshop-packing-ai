@@ -75,6 +75,29 @@ fn a_summary_toml_that_still_holds_each_contents_items_reads_as_one_without() {
 }
 
 #[test]
+fn a_summary_toml_of_1_0_counts_labels_and_one_of_another_x_is_not_read() {
+    let (_data, folder) = marked_batch("files-summary-1-0");
+    let now = text(&folder, SUMMARY_TOML);
+    let old = (now.replace("label_count", "order_count"))
+        .replace("combined_count = 0\n", "")
+        .replace("schema = \"1.1\"", "schema = \"1.0\"");
+    let read = read_summary(&old).unwrap();
+    assert_eq!(read.batches, read_summary(&now).unwrap().batches);
+    assert_eq!(read.label_count(), 3);
+
+    let next = now
+        .replace("schema = \"1.1\"", "schema = \"2.0\"")
+        .replace("label_count = 3", "label_count = 900");
+    assert_eq!(read_summary(&next), None);
+    fs::write(folder.dir().join(SUMMARY_TOML), &next).unwrap();
+    assert_eq!(
+        read_date_summary(&folder).unwrap(),
+        read_summary(&now),
+        "counted from the date's other files"
+    );
+}
+
+#[test]
 fn a_date_reads_back_as_it_was_written() {
     let (_data, folder) = marked_batch("files-read-back");
     let mut files = read(&folder);

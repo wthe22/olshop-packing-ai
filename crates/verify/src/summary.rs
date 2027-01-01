@@ -1,6 +1,6 @@
 //! V6: a summary PDF saved on request, its printed counts read back as text, equal the date files':
 //! the orders, units and groups of its header, the ledger of its facts page, and each group bar's
-//! orders and units, in group order. An account's summary counts that account's orders and the whole
+//! labels and units, in group order. An account's summary counts that account's orders and the whole
 //! batch's ledger.
 
 use std::path::Path;
@@ -20,16 +20,12 @@ fn counts_re() -> &'static Regex {
     })
 }
 
-/// A group bar's counts, `<orders> orders · <units> units` (`1 order`, `1 unit` since
-/// 0.9.0-beta.2, `1 orders` before), looked for after the ledger: the group
-/// pages follow the facts pages, whose account rows read the same. The page header's counts read
-/// the same too and go on to `<groups> groups`, which tells the two apart. The group's name before them is not
-/// read: lopdf reads no text of a character the summary draws with its CID font (an `é` in a name).
+/// A group bar's counts, `<labels> labels · <units> units`, looked for after the ledger: the group
+/// pages follow the facts pages, which count the couriers' labels. The group's name before them is
+/// not read: lopdf reads no text of a character the summary draws with its CID font (an `é` in a name).
 fn group_re() -> &'static Regex {
     static R: OnceLock<Regex> = OnceLock::new();
-    R.get_or_init(|| {
-        Regex::new(r"(\d+) orders?\D+(\d+) units?(\D+\d+ groups?)?").expect("built-in group regex")
-    })
+    R.get_or_init(|| Regex::new(r"(\d+) labels?\D+(\d+) units?").expect("built-in group regex"))
 }
 
 fn ledger_re() -> &'static Regex {
@@ -124,7 +120,7 @@ fn check_counts(shown: &Batch, whole: &Batch, path: &Path, file: &str, findings:
     compare(
         "orders, units and groups",
         counts_re(),
-        [all.len() as u64, units(shown, &all), groups.len() as u64],
+        [orders_on(&all), units(shown, &all), groups.len() as u64],
     );
     compare(
         "pages read, written and left out",
@@ -137,7 +133,6 @@ fn check_counts(shown: &Batch, whole: &Batch, path: &Path, file: &str, findings:
         .map_or(text.len(), |ledger| ledger.end());
     let printed: Vec<Option<[u64; 2]>> = group_re()
         .captures_iter(&text[after_ledger..])
-        .filter(|caps| caps.get(3).is_none())
         .map(|caps| Some([caps[1].parse().ok()?, caps[2].parse().ok()?]))
         .collect();
     if printed.len() != groups.len() {
@@ -152,24 +147,32 @@ fn check_counts(shown: &Batch, whole: &Batch, path: &Path, file: &str, findings:
         );
     }
     for (at, group) in groups.iter().enumerate() {
-        let orders: Vec<&Order> = shown
+        let labels: Vec<&Order> = shown
             .orders
             .iter()
             .filter(|order| order.group == group.code)
             .collect();
-        let want = [orders.len() as u64, units(shown, &orders)];
+        let want = [labels.len() as u64, units(shown, &labels)];
         let printed = printed.get(at).copied().flatten();
         if printed != Some(want) {
             findings.error(
                 MISSING,
                 About::Batch,
                 format!(
-                    "{file} prints the orders and units {printed:?} for {}, but {want:?} are saved",
+                    "{file} prints the labels and units {printed:?} for {}, but {want:?} are saved",
                     group.file
                 ),
             );
         }
     }
+}
+
+/// The orders on these labels: a label for two holds two.
+fn orders_on(labels: &[&Order]) -> u64 {
+    labels
+        .iter()
+        .map(|label| label.order_ids().count() as u64)
+        .sum()
 }
 
 fn units(batch: &Batch, orders: &[&Order]) -> u64 {

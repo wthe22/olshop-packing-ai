@@ -68,7 +68,7 @@ pub(crate) fn panel(state: &AppState, months: &[String]) -> Result<PanelView, St
                 DateRow {
                     date: date.to_string(),
                     today: date == today,
-                    orders: summaries.orders(date).filter(|_| read),
+                    orders: summaries.labels(date).filter(|_| read),
                     damaged: read && summaries.damaged.contains_key(&date),
                     folder: (date != today || today_has_folder)
                         .then(|| data_dir.join(date.to_string()).display().to_string()),

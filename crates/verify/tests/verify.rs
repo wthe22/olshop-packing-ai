@@ -380,7 +380,7 @@ fn a_summary_that_prints_other_counts_is_found() {
     let mut no_group = right_summary();
     no_group.remove(4);
     let mut other_units = right_summary();
-    other_units[4] = "Z  Lainnya - 3 orders - 4 units".into();
+    other_units[4] = "Z  Lainnya - 3 labels - 4 units".into();
     let cases = [
         ("summary-counts", wrong, "orders, units and groups"),
         ("summary-group", no_group, GROUP_FILE),
@@ -400,6 +400,34 @@ fn a_summary_that_prints_other_counts_is_found() {
         });
         assert!(has(&findings, finding), "{tag}: {findings:?}");
     }
+}
+
+#[test]
+fn a_summary_counts_both_orders_of_a_label_in_its_header_and_the_label_in_its_group() {
+    let folder = Folder::new("summary-two-orders");
+    let mut files = Files::of(1);
+    files.pages = with_other_id(&files.pages, "580000000000000109");
+    files.write(&folder.date());
+    let path = folder.date().join("saved summary.pdf");
+    let check = |lines: &[String]| {
+        summary_pdf(&path, lines);
+        verify_batch_summary(&BatchSummaryCheck {
+            date_dir: &folder.date(),
+            batch: 1,
+            account: None,
+            accounts: &accounts(),
+            path: &path,
+        })
+    };
+    let mut lines = right_summary();
+    let labels_only = check(&lines);
+    assert!(
+        has(&labels_only, "[3, 3, 1], but [4, 3, 1] are saved"),
+        "{labels_only:?}"
+    );
+    lines[0] = "4 orders - 3 units - 1 groups - printed 09:12".into();
+    let right = check(&lines);
+    assert!(right.is_clean(), "{right:?}");
 }
 
 #[test]

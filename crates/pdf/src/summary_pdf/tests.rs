@@ -111,6 +111,7 @@ fn the_counts_and_the_picks_come_from_the_record() {
         counts(&record),
         Counts {
             orders: 3,
+            combined: 0,
             units: 4,
             groups: 2
         }
@@ -142,7 +143,7 @@ fn each_group_lists_its_order_contents_in_printing_order() {
             GroupSection {
                 code: "A".to_string(),
                 name: "Sepatu".to_string(),
-                orders: 2,
+                labels: 2,
                 units: 2,
                 label_order: LEGACY.to_string(),
                 contents: vec![ContentRow {
@@ -153,19 +154,19 @@ fn each_group_lists_its_order_contents_in_printing_order() {
                         Some("SELL-SEP-01"),
                         1
                     )],
-                    orders: 2,
+                    labels: 2,
                 }],
             },
             GroupSection {
                 code: "Z".to_string(),
                 name: "Lainnya".to_string(),
-                orders: 1,
+                labels: 1,
                 units: 2,
                 label_order: LEGACY.to_string(),
                 contents: vec![ContentRow {
                     number: "Z-1".to_string(),
                     items: vec![ItemLine::new("Spion Beat", "", None, 2)],
-                    orders: 1,
+                    labels: 1,
                 }],
             },
         ]
@@ -211,7 +212,7 @@ fn a_content_the_label_order_split_is_a_row_for_each_run() {
     let numbered: Vec<(String, usize)> = group_sections(&record, &NameSeparators::default())[0]
         .contents
         .iter()
-        .map(|row| (row.number.clone(), row.orders))
+        .map(|row| (row.number.clone(), row.labels))
         .collect();
     assert_eq!(
         numbered,
@@ -250,8 +251,8 @@ fn the_facts_page_says_what_the_batch_is() {
             section(
                 "Couriers",
                 vec![
-                    Row::new("J&T Express").count(0, 2, "order", "orders"),
-                    Row::new("Unknown").count(0, 1, "order", "orders"),
+                    Row::new("J&T Express").count(0, 2, "label", "labels"),
+                    Row::new("Unknown").count(0, 1, "label", "labels"),
                 ]
             ),
             section("Warnings", vec![Row::new("1 warning under Inputs")]),
@@ -452,7 +453,7 @@ fn an_accounts_summary_has_its_own_couriers_and_the_batchs_inputs_but_no_account
     );
     assert_eq!(
         sections[0].rows,
-        [Row::new("J&T Express").count(0, 1, "order", "orders")]
+        [Row::new("J&T Express").count(0, 1, "label", "labels")]
     );
     assert_eq!(
         sections[2].rows,
@@ -466,7 +467,7 @@ fn a_courier_the_rules_no_longer_name_shows_its_code() {
     let rows = &facts(&record, &record, "0.3.3", &[])[1].rows;
     assert_eq!(
         rows,
-        &[Row::new("jnt-express").count(0, 3, "order", "orders")]
+        &[Row::new("jnt-express").count(0, 3, "label", "labels")]
     );
 }
 
@@ -694,12 +695,12 @@ fn a_long_group_code_does_not_run_into_its_text() {
             },
             Part::Contents {
                 heading: "PAGI-SEKALI  Pagi".to_string(),
-                right: "3 orders".to_string(),
+                right: "3 labels".to_string(),
                 label_order: None,
                 rows: vec![ContentRow {
                     number: "PAGI-SEKALI-12".to_string(),
                     items: vec![ItemLine::new("Spion Beat", "", None, 1)],
-                    orders: 3,
+                    labels: 3,
                 }],
             },
         ],

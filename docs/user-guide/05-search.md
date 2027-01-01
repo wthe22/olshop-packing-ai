@@ -61,7 +61,7 @@ returns. It changes nothing.
   counted), with the busiest date.
 - **Orders per day** is a chart: point at a column to see its date and counts, click it to open that date.
   **Table** shows the same as rows; a date opens it. Over many months a column holds a week or a month.
-- Then the accounts and the couriers with their share of the orders, the units packed per item (click a
+- Then the accounts with their share of the orders and the couriers with their share of the labels, the units packed per item (click a
   head to sort; **Items** totals each item over its variants, as on the day summary) and the order
   contents. **Save to PDF** saves it where you choose, sorted as shown.
 

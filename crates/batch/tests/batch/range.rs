@@ -169,8 +169,9 @@ fn no_order() -> BatchSaved {
 }
 
 /// 5 Oct with nothing saved; 6 Oct damaged; 7 Oct two batches of every kind of shop, one order
-/// with no courier; 8 Oct one batch; 9 Oct a batch of the shop no account lists, one order of two
-/// items, and a batch without an order.
+/// with no courier; 8 Oct one batch, its last label (Spion ×2) of two
+/// orders; 9 Oct a batch of the shop no account lists, one order of two items, and a batch without an
+/// order.
 fn range_dates(data_dir: &std::path::Path) {
     let alfa = Some(ALFA);
     let mut nine = record(1, [Some(LIAR); 3], [Some(JNT); 3]);
@@ -183,6 +184,8 @@ fn range_dates(data_dir: &std::path::Path) {
             sku: None,
         },
     );
+    let mut eight = record(1, [alfa, alfa, Some(BETA)], [Some(JNT); 3]);
+    eight.orders[2].other_ids.ids = vec![OrderId::new("580000000000000900")];
     let dates = [
         (
             7,
@@ -195,7 +198,7 @@ fn range_dates(data_dir: &std::path::Path) {
                 record(2, [None, alfa, alfa], [None, Some(JNT), Some(JNT)]),
             ],
         ),
-        (8, vec![record(1, [alfa, alfa, Some(BETA)], [Some(JNT); 3])]),
+        (8, vec![eight]),
         (9, vec![nine, no_order()]),
     ];
     for (day, records) in dates {
@@ -242,7 +245,7 @@ fn lines(view: &SummaryView) -> Vec<String> {
                     let items = (row.items.iter())
                         .map(|item| format!("{} / {} ×{}", item.name, item.variant, item.quantity));
                     let items: Vec<String> = items.collect();
-                    format!("{}. {} = {}", row.number, items.join(" + "), row.orders)
+                    format!("{}. {} = {}", row.number, items.join(" + "), row.labels)
                 }));
             }
             other => panic!("not a part of a summary of several dates: {other:?}"),
@@ -280,20 +283,20 @@ fn a_range_shows_each_dates_records_with_or_without_its_summary_toml() {
         lines(&all.view),
         [
             "Stats · All accounts · 2026-10-05 to 2026-10-09",
-            "12 orders · 17 units · 4 batches",
+            "13 orders · 17 units · 4 batches",
             "2026-10-07 6 8 2",
-            "2026-10-08 3 4 1",
+            "2026-10-08 4 4 1",
             "2026-10-09 3 5 1",
             "Accounts: Alfa 5 6",
             "Accounts: No account 5 8",
-            "Accounts: Beta 2 3",
+            "Accounts: Beta 3 3",
             "Couriers: J&T Express 10",
             "Couriers: SiCepat 1",
             "Couriers: Unknown 1",
             "pick Sarung Jok / hitam 1",
             "pick Sepatu Standar Samping Motor / honda 8",
             "pick Spion Beat /  8",
-            "3 contents · 12 orders",
+            "3 contents · 12 labels",
             "1. Sepatu Standar Samping Motor / honda ×1 = 8",
             "2. Spion Beat /  ×2 = 3",
             "3. Sarung Jok / hitam ×1 + Spion Beat /  ×2 = 1",
@@ -305,13 +308,13 @@ fn a_range_shows_each_dates_records_with_or_without_its_summary_toml() {
         lines(&beta.view),
         [
             "Stats · Beta · 2026-10-05 to 2026-10-09",
-            "2 orders · 3 units · 2 batches",
+            "3 orders · 3 units · 2 batches",
             "2026-10-07 1 1 1",
-            "2026-10-08 1 2 1",
+            "2026-10-08 2 2 1",
             "Couriers: J&T Express 2",
             "pick Sepatu Standar Samping Motor / honda 1",
             "pick Spion Beat /  2",
-            "2 contents · 2 orders",
+            "2 contents · 2 labels",
             "1. Sepatu Standar Samping Motor / honda ×1 = 1",
             "2. Spion Beat /  ×2 = 1",
         ]

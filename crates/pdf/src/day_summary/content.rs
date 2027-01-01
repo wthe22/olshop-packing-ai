@@ -96,8 +96,9 @@ pub(crate) fn parts(
         .collect()
 }
 
-/// A batch as its Day card: the batch, when it was saved and from how many files, its orders and
-/// units at the right; then each group with its orders and order contents.
+/// A batch as its Day card: the batch, when it was saved and from how many files, and at the right its
+/// orders, how many of them are combined into another's label, and its units; then each group with its
+/// labels and order contents.
 fn batch_section(batch: &DayBatch<'_>, separators: &NameSeparators) -> Section {
     let record = batch.record;
     let counts = batch_counts(record);
@@ -109,8 +110,9 @@ fn batch_section(batch: &DayBatch<'_>, separators: &NameSeparators) -> Section {
             count(record.inputs.len(), "file", "files")
         ),
         right: Some(format!(
-            "{} · {}",
+            "{} · {} combined · {}",
             count(counts.orders, "order", "orders"),
+            counts.combined,
             count(counts.units as usize, "unit", "units")
         )),
         rows: group_sections(record, separators)
@@ -118,7 +120,7 @@ fn batch_section(batch: &DayBatch<'_>, separators: &NameSeparators) -> Section {
             .map(|group| {
                 Row::new(group.name)
                     .key(format!("{}-{}", record.batch, group.code))
-                    .count(0, group.orders, "order", "orders")
+                    .count(0, group.labels, "label", "labels")
                     .count(1, group.contents.len(), "content", "contents")
             })
             .collect(),
@@ -134,8 +136,8 @@ pub(crate) fn picks(facts: &DayFacts<'_>, once: &[Cow<'_, BatchSaved>]) -> Vec<P
 type Lines = Vec<(String, u16)>;
 
 /// Each order content of the day once, over every batch and group, numbered from 1, with its
-/// orders: how many orders are one item, two of it, or a mix. Most orders first; among contents
-/// with as many orders, the one-line ones by display name and then quantity, then the mixed ones by
+/// labels: how many labels are one item, two of it, or a mix. Most labels first; among contents
+/// with as many labels, the one-line ones by display name and then quantity, then the mixed ones by
 /// their lines.
 pub(crate) fn order_contents(
     facts: &DayFacts<'_>,
@@ -146,7 +148,7 @@ pub(crate) fn order_contents(
     content_rows(&tally, facts.names.separators)
 }
 
-/// The orders of each order content over some batches.
+/// The labels of each order content over some batches.
 pub(crate) type ContentTally = BTreeMap<OrderContent, usize>;
 
 pub(crate) fn tally_contents<'r>(
@@ -157,7 +159,7 @@ pub(crate) fn tally_contents<'r>(
         for order in &record.orders {
             let content = &record.contents[order.content as usize];
             match tally.get_mut(content) {
-                Some(orders) => *orders += 1,
+                Some(labels) => *labels += 1,
                 None => {
                     tally.insert(content.clone(), 1);
                 }
@@ -170,7 +172,7 @@ pub(crate) fn tally_contents<'r>(
 pub(crate) fn content_rows(tally: &ContentTally, separators: &NameSeparators) -> Vec<ContentRow> {
     let mut contents: Vec<(Lines, &OrderContent, usize)> = tally
         .iter()
-        .map(|(content, &orders)| {
+        .map(|(content, &labels)| {
             let lines = content
                 .items
                 .iter()
@@ -181,21 +183,21 @@ pub(crate) fn content_rows(tally: &ContentTally, separators: &NameSeparators) ->
                     )
                 })
                 .collect();
-            (lines, content, orders)
+            (lines, content, labels)
         })
         .collect();
-    contents.sort_by(|(a, _, a_orders), (b, _, b_orders)| {
-        b_orders
-            .cmp(a_orders)
+    contents.sort_by(|(a, _, a_labels), (b, _, b_labels)| {
+        b_labels
+            .cmp(a_labels)
             .then_with(|| (a.len() > 1, a).cmp(&(b.len() > 1, b)))
     });
     contents
         .into_iter()
         .enumerate()
-        .map(|(index, (_, content, orders))| ContentRow {
+        .map(|(index, (_, content, labels))| ContentRow {
             number: (index + 1).to_string(),
             items: ItemLine::all(content, separators),
-            orders,
+            labels,
         })
         .collect()
 }
@@ -203,22 +205,22 @@ pub(crate) fn content_rows(tally: &ContentTally, separators: &NameSeparators) ->
 /// The order contents under their bar; none when there are none.
 pub(crate) fn contents_part(rows: Vec<ContentRow>) -> Option<Part> {
     (!rows.is_empty()).then(|| Part::Contents {
-        heading: "Order contents (orders per content)".to_string(),
+        heading: "Order contents".to_string(),
         right: contents_counts(&rows),
         label_order: None,
         rows,
     })
 }
 
-/// The order contents' bar's counts: `3 contents · 6 orders`.
+/// The order contents' bar's counts: `3 contents · 6 labels`.
 pub(crate) fn contents_counts(contents: &[ContentRow]) -> String {
     format!(
         "{} · {}",
         count(contents.len(), "content", "contents"),
         count(
-            contents.iter().map(|row| row.orders).sum(),
-            "order",
-            "orders"
+            contents.iter().map(|row| row.labels).sum(),
+            "label",
+            "labels"
         )
     )
 }

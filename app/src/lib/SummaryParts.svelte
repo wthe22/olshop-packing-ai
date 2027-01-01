@@ -28,7 +28,7 @@
     from?: string;
     to?: string;
     onOpenDate?: (day: string) => void;
-    // Each item's units and each content's orders with their share of all (the summary of several
+    // Each item's units and each content's labels with their share of all (the summary of several
     // dates).
     shares?: boolean;
   } = $props();

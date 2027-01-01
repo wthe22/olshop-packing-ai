@@ -20,10 +20,11 @@ use crate::section::{Row, Section, count};
 use crate::summary_pdf::SummaryFacts;
 use crate::summary_view::{BatchInputs, InputFile, Ledger, Part, Pick, RuleGroup};
 
-/// The header's counts: orders, units and group PDFs.
+/// The header's counts: orders, how many of them share a label with one before, units and group PDFs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct Counts {
     pub orders: usize,
+    pub combined: usize,
     pub units: u32,
     pub groups: usize,
 }
@@ -34,8 +35,10 @@ pub(crate) fn counts(record: &BatchSaved) -> Counts {
         .iter()
         .map(|order| order_units(record, order))
         .sum();
+    let combined = record.orders.iter().map(SavedOrder::combined).sum();
     Counts {
-        orders: record.orders.len(),
+        orders: record.orders.len() + combined,
+        combined,
         units,
         groups: record.outputs.iter().filter(|o| o.group.is_some()).count(),
     }
@@ -107,19 +110,19 @@ pub(crate) fn pick_lines(tally: PickTally, separators: &NameSeparators) -> Vec<P
 pub(crate) struct GroupSection {
     pub code: String,
     pub name: String,
-    pub orders: usize,
+    pub labels: usize,
     pub units: u32,
     /// The group's own label order, or the rule's: `Ship by A to Z`.
     pub label_order: String,
     pub contents: Vec<ContentRow>,
 }
 
-/// One order content of a group: its number in the group (`A-1`), its items, and its orders.
+/// One order content of a group: its number in the group (`A-1`), its items, and its labels.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
 pub struct ContentRow {
     pub number: String,
     pub items: Vec<ItemLine>,
-    pub orders: usize,
+    pub labels: usize,
 }
 
 /// One item of an order content: its short name, its variation (empty for none), its
@@ -180,32 +183,32 @@ pub(crate) fn group_sections(
             let mut contents: Vec<(u16, usize)> = Vec::new();
             for order in record.orders.iter().filter(|order| &order.group == code) {
                 match contents.last_mut() {
-                    Some((content, orders)) if *content == order.content => *orders += 1,
+                    Some((content, labels)) if *content == order.content => *labels += 1,
                     _ => contents.push((order.content, 1)),
                 }
             }
             let content = |at: u16| &record.contents[at as usize];
             let units = contents
                 .iter()
-                .map(|&(at, orders)| {
+                .map(|&(at, labels)| {
                     let items = &content(at).items;
                     let each: u32 = items.iter().map(|i| u32::from(i.quantity)).sum();
-                    each * orders as u32
+                    each * labels as u32
                 })
                 .sum();
             Some(GroupSection {
                 code: code.clone(),
                 name: group_name(record, code).to_string(),
-                orders: contents.iter().map(|(_, orders)| orders).sum(),
+                labels: contents.iter().map(|(_, labels)| labels).sum(),
                 units,
                 label_order: label_order(record, code),
                 contents: contents
                     .iter()
                     .enumerate()
-                    .map(|(index, &(at, orders))| ContentRow {
+                    .map(|(index, &(at, labels))| ContentRow {
                         number: format!("{code}-{}", index + 1),
                         items: ItemLine::all(content(at), separators),
-                        orders,
+                        labels,
                     })
                     .collect(),
             })
@@ -364,6 +367,8 @@ pub(crate) fn batch_inputs(
             .inputs
             .iter()
             .map(|input| {
+                let labels = || record.orders.iter().filter(|o| o.pdf == input.pdf);
+                let combined: usize = labels().map(SavedOrder::combined).sum();
                 let naming = |findings: &[SavedFinding]| -> Vec<String> {
                     findings
                         .iter()
@@ -376,7 +381,8 @@ pub(crate) fn batch_inputs(
                     pages: input.page_count,
                     hash: input.sha256.short().to_string(),
                     shops: shops.get(&input.pdf).cloned().unwrap_or_default(),
-                    orders: record.orders.iter().filter(|o| o.pdf == input.pdf).count() as u32,
+                    orders: (labels().count() + combined) as u32,
+                    combined: combined as u32,
                     left_out: left_out(record, Some(input.pdf)).total(),
                     warnings: naming(&record.warnings),
                     errors: naming(&record.errors),
@@ -448,11 +454,14 @@ fn unbroken(shops: &[String]) -> Vec<String> {
         .collect()
 }
 
-/// A file's line under its name: its orders, then its pages left out and how many errors and warnings
-/// name it, each only when there are any, as the screen counts them: `5 orders · 2 pages left out ·
-/// 1 error · 29 warnings`, `1 order`.
+/// A file's line under its name: its orders, then how many of them are combined, its pages left out and
+/// how many errors and warnings name it, each only when there are any, as the screen counts them: `5
+/// orders · 1 combined · 2 pages left out · 1 error · 29 warnings`, `1 order`.
 fn input_line(file: &InputFile) -> String {
     let mut parts = vec![count(file.orders as usize, "order", "orders")];
+    if file.combined > 0 {
+        parts.push(format!("{} combined", file.combined));
+    }
     if file.left_out > 0 {
         parts.push(format!(
             "{} left out",
@@ -508,8 +517,8 @@ pub(crate) fn input_head(inputs: &BatchInputs) -> Option<Row> {
     })
 }
 
-/// The orders per courier, by the courier's name in `couriers` (its code when the file no longer
-/// names it), most first; the orders no clue named are *Unknown*, last.
+/// The labels per courier, by the courier's name in `couriers` (its code when the file no longer
+/// names it), most first; the labels no clue named are *Unknown*, last.
 pub(crate) fn courier_rows<'r>(
     orders: impl IntoIterator<Item = &'r SavedOrder>,
     couriers: &[Courier],
@@ -519,7 +528,7 @@ pub(crate) fn courier_rows<'r>(
     courier_tally_rows(&tally, couriers)
 }
 
-/// The orders per courier code; `None` for the orders no clue named.
+/// The labels per courier code; `None` for the labels no clue named.
 pub(crate) type CourierTally = BTreeMap<Option<CourierCode>, usize>;
 
 pub(crate) fn tally_couriers<'r>(
@@ -545,7 +554,7 @@ pub(crate) fn courier_tally_rows(tally: &CourierTally, couriers: &[Courier]) -> 
     known
         .into_iter()
         .chain(unknown)
-        .map(|(name, n)| Row::new(name).count(0, n, "order", "orders"))
+        .map(|(name, n)| Row::new(name).count(0, n, "label", "labels"))
         .collect()
 }
 

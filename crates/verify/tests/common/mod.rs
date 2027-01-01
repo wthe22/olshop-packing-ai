@@ -254,7 +254,7 @@ pub fn right_summary() -> Vec<String> {
         "Toko Alfa 2 orders 2 units".into(),
         "Toko Beta 1 order 1 unit".into(),
         "6 pages read = 4 written + 2 left out (2 repeats, 0 saved earlier)".into(),
-        "Z  Lainnya - 3 orders - 3 units".into(),
+        "Z  Lainnya - 3 labels - 3 units".into(),
     ]
 }
 

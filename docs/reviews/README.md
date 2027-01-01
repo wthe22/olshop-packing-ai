@@ -19,4 +19,4 @@ owner sees, what the owner wants. A resolved item is deleted; its answer is writ
 [../development/plan/](../development/plan/README.md). Numbers are never reused. A scope file stays in
 place when it holds no item, so the next finding of that scope has a home.
 
-Open items: `label.md` (R-LABEL-21, orders and labels in the summaries), `ui.md` (R-UI-61 the warnings) and `app.md` (R-APP-2, the owner's reading of [the workflow](../software-design/workflow/README.md); R-APP-21, the `day.toml` draft).
+Open items: `ui.md` (R-UI-61 the warnings) and `app.md` (R-APP-2, the owner's reading of [the workflow](../software-design/workflow/README.md); R-APP-21, the `day.toml` draft).

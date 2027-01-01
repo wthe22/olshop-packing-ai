@@ -1,6 +1,6 @@
 <script lang="ts">
-  // Names with their counts, the accounts or the couriers: each name's part of the orders as a bar
-  // and a percentage, then its counts.
+  // Names with their counts, the accounts' orders or the couriers' labels: each name's part of them all
+  // as a bar and a percentage, then its counts.
   import { texts } from "../texts";
   import type { Count, FactRow } from "./api/summary";
   import SummaryCard from "./SummaryCard.svelte";

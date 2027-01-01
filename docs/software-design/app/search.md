@@ -11,7 +11,7 @@ No index of the orders is kept ([D-APP-15](../decisions/app-features.md)); what 
 reads its files when asked.
 
 - **Each date's summary.** A date's `day.toml` and `summary.toml` are read for it ([files](../data/files.md);
-  without `summary.toml` the orders are counted from the date's files), and only its number of orders and
+  without `summary.toml` the labels are counted from the date's files), and only its number of labels and
   its live inputs (which tell a date whose PDFs were deleted) are kept. A date is
   read the first time it is needed, on a thread of its own, and kept: when the data folder opens, the dates
   of the months the panel shows open (this month and the open date's); a month's dates when the panel

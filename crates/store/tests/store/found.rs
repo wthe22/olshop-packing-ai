@@ -142,7 +142,7 @@ fn each_dates_summary_counts_its_orders_from_day_toml() {
     commit_batch(&october(&data, 8), second(), false, "second");
     fs::create_dir_all(october(&data, 9).dir()).unwrap();
     let mut summaries = Summaries::default();
-    let counts = |summaries: &Summaries| [7, 8, 9].map(|day| summaries.orders(date(2026, 10, day)));
+    let counts = |summaries: &Summaries| [7, 8, 9].map(|day| summaries.labels(date(2026, 10, day)));
     assert_eq!(
         counts(&summaries),
         [None; 3],
@@ -178,7 +178,7 @@ fn a_damaged_day_toml_is_named() {
     fs::write(&day_toml, format!("not toml [\n{text}")).unwrap();
     let mut summaries = Summaries::default();
     summaries.take(DateRead::of(data.path(), date(2026, 10, 7)).unwrap());
-    assert_eq!(summaries.orders(date(2026, 10, 7)), Some(0));
+    assert_eq!(summaries.labels(date(2026, 10, 7)), Some(0));
     assert_eq!(summaries.damaged[&date(2026, 10, 7)].file, DAY_TOML);
 
     fs::remove_file(&day_toml).unwrap();

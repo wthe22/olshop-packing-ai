@@ -17,7 +17,7 @@ use crate::date::{DateFiles, DateFolder};
 use crate::day::{DAY_TOML, Day, LiveBatch, RECORD_FILES};
 use crate::files::files_in;
 use crate::inputs::{is_input_name, is_known_input, live_inputs};
-use crate::summary::order_count;
+use crate::summary::label_count;
 use crate::working::working_of;
 
 /// Whether a date folder holding `live_inputs` (its live batches' input file names) is archived.
@@ -177,7 +177,7 @@ pub fn look_at_date(folder: &DateFolder, today: Date) -> Result<DateLook, StoreE
     };
     let orders = match files.damage() {
         Some(damage) if damage.file == DAY_TOML => 0,
-        _ => order_count(folder)?,
+        _ => label_count(folder)?,
     };
     let live_inputs = live_inputs(day);
     let refusal = if folder.date() == today {

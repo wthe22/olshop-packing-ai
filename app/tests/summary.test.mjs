@@ -17,11 +17,11 @@ test("a head click sorts by its column; a second click turns the order around", 
     [PDF_ORDER.picks, "item", { key: "item", direction: "descending" }],
     [{ key: "units", direction: "descending" }, "units", { key: "units", direction: "ascending" }],
     [PDF_ORDER.contents, "items", { key: "items", direction: "ascending" }],
-    [PDF_ORDER.contents, "orders", { key: "orders", direction: "descending" }],
-    [{ key: "orders", direction: "descending" }, "number", { key: "number", direction: "ascending" }],
+    [PDF_ORDER.contents, "labels", { key: "labels", direction: "descending" }],
+    [{ key: "labels", direction: "descending" }, "number", { key: "number", direction: "ascending" }],
   ];
   for (const [sort, key, want] of table) {
-    assert.deepEqual(nextSort(sort, key, ["units", "orders"]), want, `${sort.key} then ${key}`);
+    assert.deepEqual(nextSort(sort, key, ["units", "labels"]), want, `${sort.key} then ${key}`);
   }
 });
 

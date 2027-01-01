@@ -2,13 +2,13 @@ use super::{ContentKey, Direction, PickKey, Sort, SummaryOrder};
 use crate::summary_view::{ContentRow, ItemLine, Part, Pick, SummaryView};
 
 fn view() -> SummaryView {
-    let content = |number: &str, items: &[(&str, u16)], orders| ContentRow {
+    let content = |number: &str, items: &[(&str, u16)], labels| ContentRow {
         number: number.to_string(),
         items: items
             .iter()
             .map(|&(name, quantity)| ItemLine::new(name, "", None, quantity))
             .collect(),
-        orders,
+        labels,
     };
     let pick = |units, name: &str, variant: &str| Pick {
         units,
@@ -98,12 +98,12 @@ fn contents_sort_by_number_items_or_orders_keeping_their_numbers() {
             ["A-1", "A-3", "A-2"],
         ),
         (
-            ContentKey::Orders,
+            ContentKey::Labels,
             Direction::Ascending,
             ["A-1", "A-3", "A-2"],
         ),
         (
-            ContentKey::Orders,
+            ContentKey::Labels,
             Direction::Descending,
             ["A-2", "A-1", "A-3"],
         ),

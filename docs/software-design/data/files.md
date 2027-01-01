@@ -13,7 +13,7 @@ traces to the pages it was read from.
 | `pages.csv` 1.1 | A row for every page of every input: where it was printed, and what it reads as, a value typed or picked included |
 | `order-contents.csv` 1.0 | The items of each order content; orders packed alike share one ([D-LABEL-15](../decisions/label.md)) |
 | `problems.toml` 1.0 | What to take note of, by page: problems, warnings, why a page was left out; the verifier's findings on a batch saved anyway; the owner's answers, for reference only |
-| `summary.toml` 1.0 | Every count of each batch, kept for speed: counted from the files above |
+| `summary.toml` 1.1 | Every count of each batch, kept for speed: counted from the files above |
 | `checksum.toml` 1.0 | The SHA-256 of `pages.csv`, `order-contents.csv` and `problems.toml` as last written |
 
 - **Written** by a change, through its working folder ([save](save.md#a-change)): each file that differs
@@ -307,17 +307,26 @@ account* (the shop against `config.toml`'s accounts) and *changed outside the pr
 
 Every count of each batch, counted from `pages.csv`, `problems.toml` and `order-contents.csv`, with a
 group's name from `day.toml`: kept for speed, written again by every change that changes it, and counted
-again by the verifier. The panel's count of a date's orders and the Stats page's figures are read from
+again by the verifier. The panel's count of a date's labels and the Stats page's figures are read from
 it, Stats with each order content's items from `order-contents.csv` by its `content_id`; without it,
 they are counted from the other files in memory, and nothing is written. Units are the picks summed.
 A file written by 0.11.0-alpha.4 to alpha.6 still holds each content's items: they are passed over, and
-the next change of the date writes the file without them. Batch 2 of the example:
+the next change of the date writes the file without them.
+
+**Labels and orders** ([D-APP-76](../decisions/date-files.md)). `label_count` is a place's labels printed. An input and a shop
+also say how many of their orders are *combined* into another's label: 1 for a label of two orders, 2 for one of three, 0 when
+each label holds one. Their orders are the two added. A courier, a group and an order content are shown in labels alone, so they
+have no `combined_count`. A file of 1.0 has `order_count` where this one has `label_count`; it counted labels too, and reads
+as those with none combined. A file of another X is not read, and its date is counted from the other files.
+
+Batch 2 of the example:
 
 ```toml
-schema = "1.0"
+schema = "1.1"
 
 [batches.2.inputs.2]
-order_count = 1
+label_count = 1
+combined_count = 0
 shops = ["Toko Beta"]
 
 [[batches.2.inputs.2.problems]]
@@ -330,13 +339,14 @@ page_count = 1
 
 [[batches.2.shops]]
 shop = "Toko Beta"
-order_count = 1
+label_count = 1
+combined_count = 0
 earliest_ship_by_date = "2026-10-09"
 latest_ship_by_date = "2026-10-09"
 
 [[batches.2.shops.couriers]]
 courier_code = "jnt-express"
-order_count = 1
+label_count = 1
 
 [[batches.2.shops.picking_list]]
 name = "Sepatu Lari"
@@ -346,17 +356,17 @@ quantity = 1
 [[batches.2.shops.groups]]
 code = "A"
 name = "Sepatu"
-order_count = 1
+label_count = 1
 
 [[batches.2.shops.groups.order_contents]]
 content_id = 1
-order_count = 1
+label_count = 1
 first_output_page = 1
 ```
 
 ```
 Root {
-  schema: String                  // "1.0"
+  schema: String                  // "1.1"
   batches: Map<BatchID, BatchSummary>
 }
 
@@ -366,7 +376,8 @@ BatchSummary {
 }
 
 InputSummary {                    // the ledger's brackets on the Day screen
-  order_count: u16                // its copies printed
+  label_count: u16                // its copies printed
+  combined_count: u16             // the orders on those labels beyond the first of each
   shops: List<String>             // the shops of its orders, each once, sorted (D-APP-50)
   left_out: List<PageCount>       // every page not printed, by why
   problems: List<PageCount>       // the pages that carry each other problem or warning
@@ -376,28 +387,29 @@ PageCount { type: ProblemType, page_count: u16 }
 
 ShopSummary {
   shop: String                    // as pages.csv holds it; empty: no sender
-  order_count: u16
+  label_count: u16
+  combined_count: u16
   earliest_ship_by_date: Option<Date>
   latest_ship_by_date: Option<Date>
-  couriers: List<CourierCount>    // most orders first
+  couriers: List<CourierCount>    // most labels first
   picking_list: List<ItemPick>    // its units per item
-  groups: List<GroupSummary>      // its orders in each group that has any
+  groups: List<GroupSummary>      // its labels in each group that has any
   left_out: List<PageCount>       // its copies' pages not printed, by why
 }
 
-CourierCount { courier_code: Option<CourierCode>, order_count: u16 }   // none: Unknown
+CourierCount { courier_code: Option<CourierCode>, label_count: u16 }   // none: Unknown
 
 GroupSummary {
   code: String                    // GroupPdf.code
   name: String                    // kept for speed: the group's name in day.toml's sort rule
-  order_count: u16
+  label_count: u16
   order_contents: List<ContentSummary>   // each run in printing order; a sort may split a content into
                                          // runs (D-LABEL-15), so a content may be here twice
 }
 
 ContentSummary {
   content_id: Option<OrderContentID>     // none: no item lines read; its items: order-contents.csv
-  order_count: u16
+  label_count: u16
   first_output_page: u16          // where the run starts in the group PDF
 }
 

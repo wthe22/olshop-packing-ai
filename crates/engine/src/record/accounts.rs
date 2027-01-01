@@ -33,7 +33,7 @@ pub fn account_counts<'r>(
                     counts.len() - 1
                 }
             };
-            counts[at].orders += 1;
+            counts[at].orders += 1 + order.combined();
             counts[at].units += order_units(record, order);
         }
     }

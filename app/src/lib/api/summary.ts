@@ -9,7 +9,7 @@ export interface SummaryView {
   // The same counts as numbers, for the figures at the top.
   totals: Totals;
   parts: SummaryPart[];
-  // Each item's units and each order content's orders shown with their share of all: on the summary
+  // Each item's units and each order content's labels shown with their share of all: on the summary
   // of several dates.
   shares: boolean;
 }
@@ -46,11 +46,11 @@ export interface FactRow {
   counts: [Count | null, Count | null];
 }
 
-// One order content: its number, its items and its orders.
+// One order content: its number, its items and its labels.
 export interface ContentRow {
   number: string;
   items: ItemLine[];
-  orders: number;
+  labels: number;
 }
 
 // One item of an order content: its name up to the first `|`, its variant (empty for none), its
@@ -79,13 +79,16 @@ export interface Pick {
 }
 
 // A label PDF as the batch read it, with the shops its orders name (none: no sender on them), the
-// orders written from it, its pages left out, and the warnings and errors that name it.
+// orders written from it and how many of them are combined into another's label, its pages left out, and
+// the warnings and errors that name it.
 export interface InputFile {
   name: string;
   pages: number;
   hash: string;
   shops: string[];
   orders: number;
+  // The orders that share a label with one before: 1 for a label of two.
+  combined: number;
   // Its pages in no written copy.
   left_out: number;
   warnings: string[];
@@ -132,7 +135,7 @@ export type SummaryPart =
 
 export type Direction = "ascending" | "descending";
 export type PickKey = "units" | "item";
-export type ContentKey = "number" | "items" | "orders";
+export type ContentKey = "number" | "items" | "labels";
 
 export interface Sort<K> {
   key: K;

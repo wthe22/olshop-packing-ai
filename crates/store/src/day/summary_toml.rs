@@ -1,15 +1,17 @@
 //! `summary.toml`: every count a summary shows, so the panel reads it alone and Stats with each
 //! order content's items from `order-contents.csv`. Kept for speed: counted from the date's other
 //! files by every change that writes them, and by a reader that finds it missing, which writes
-//! nothing. A file of 0.11.0-alpha.4 to alpha.6 still holds each content's items: they are passed
-//! over, and the next change of the date writes it without them.
+//! nothing. It counts labels, and beside them, where orders are shown, how many more orders they
+//! hold (`combined_count`). A file of 1.0 names the labels `order_count` and has no combined ones.
+//! A file of 0.11.0-alpha.4 to alpha.6 still holds each content's items: they are passed over, and
+//! the next change of the date writes it without them.
 
 use std::collections::BTreeMap;
 
 use jiff::civil::Date;
 use packing_engine::ids::CourierCode;
-use packing_engine::record::{BatchSaved, ItemPick, OrderContent};
-use packing_engine::schema::Schema;
+use packing_engine::record::{BatchSaved, ItemPick, OrderContent, SavedOrder};
+use packing_engine::schema::{Schema, SchemaFit};
 use serde::{Deserialize, Serialize};
 
 use super::numbered::Numbered;
@@ -18,7 +20,7 @@ use super::{DAY_TOML, SUMMARY_TOML, read_day_head};
 use crate::StoreError;
 use crate::date::{DateFiles, DateFolder, read_text};
 
-pub const SUMMARY_TOML_SCHEMA: Schema = Schema::new(1, 0);
+pub const SUMMARY_TOML_SCHEMA: Schema = Schema::new(1, 1);
 
 #[derive(Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct SummaryToml {
@@ -37,7 +39,10 @@ pub struct BatchSummary {
 
 #[derive(Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct InputSummary {
-    pub order_count: u16,
+    #[serde(alias = "order_count")]
+    pub label_count: u16,
+    #[serde(default)]
+    pub combined_count: u16,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub shops: Vec<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -56,7 +61,10 @@ pub struct PageCount {
 #[derive(Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct ShopSummary {
     pub shop: String,
-    pub order_count: u16,
+    #[serde(alias = "order_count")]
+    pub label_count: u16,
+    #[serde(default)]
+    pub combined_count: u16,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub earliest_ship_by_date: Option<Date>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -75,14 +83,16 @@ pub struct ShopSummary {
 pub struct CourierCount {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub courier_code: Option<CourierCode>,
-    pub order_count: u16,
+    #[serde(alias = "order_count")]
+    pub label_count: u16,
 }
 
 #[derive(Debug, PartialEq, Serialize, Deserialize)]
 pub struct GroupSummary {
     pub code: String,
     pub name: String,
-    pub order_count: u16,
+    #[serde(alias = "order_count")]
+    pub label_count: u16,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub order_contents: Vec<ContentSummary>,
 }
@@ -91,7 +101,8 @@ pub struct GroupSummary {
 pub struct ContentSummary {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub content_id: Option<u16>,
-    pub order_count: u16,
+    #[serde(alias = "order_count")]
+    pub label_count: u16,
     pub first_output_page: u16,
 }
 
@@ -100,14 +111,19 @@ impl ShopSummary {
     pub fn name(&self) -> Option<&str> {
         Some(self.shop.as_str()).filter(|name| !name.is_empty())
     }
+
+    /// The orders on its labels.
+    pub fn orders(&self) -> usize {
+        usize::from(self.label_count) + usize::from(self.combined_count)
+    }
 }
 
 impl SummaryToml {
-    /// The orders printed on the date.
-    pub fn order_count(&self) -> usize {
+    /// The labels printed on the date.
+    pub fn label_count(&self) -> usize {
         (self.batches.0.iter())
             .flat_map(|(_, batch)| &batch.inputs.0)
-            .map(|(_, input)| usize::from(input.order_count))
+            .map(|(_, input)| usize::from(input.label_count))
             .sum()
     }
 }
@@ -143,7 +159,8 @@ pub(super) fn batch_summary(facts: &BatchFacts<'_>) -> BatchSummary {
         inputs.push((
             u16::from(pdf),
             InputSummary {
-                order_count: count(orders().count()),
+                label_count: count(orders().count()),
+                combined_count: count(orders().map(SavedOrder::combined).sum()),
                 shops,
                 left_out,
                 problems,
@@ -192,7 +209,8 @@ fn shop_summaries(facts: &BatchFacts<'_>) -> Vec<ShopSummary> {
                     .map(String::as_str),
             );
             ShopSummary {
-                order_count: count(orders.len()),
+                label_count: count(orders.len()),
+                combined_count: count(orders.iter().map(|&at| saved.orders[at].combined()).sum()),
                 earliest_ship_by_date: dates().min(),
                 latest_ship_by_date: dates().max(),
                 couriers: couriers(orders.iter().map(|&at| &saved.orders[at].courier)),
@@ -227,23 +245,23 @@ fn groups(facts: &BatchFacts<'_>, orders: &[usize]) -> Vec<GroupSummary> {
             groups.push(GroupSummary {
                 code: order.group.clone(),
                 name,
-                order_count: 0,
+                label_count: 0,
                 order_contents: Vec::new(),
             });
             last = None;
         }
         let group = groups.last_mut().expect("pushed");
-        group.order_count += 1;
+        group.label_count += 1;
         let content = usize::from(order.content);
         match (last, group.order_contents.last_mut()) {
             (Some(previous), Some(run))
                 if previous + 1 == at && saved.orders[previous].content == order.content =>
             {
-                run.order_count += 1;
+                run.label_count += 1;
             }
             _ => group.order_contents.push(ContentSummary {
                 content_id: content_id(&saved.contents[content], facts.content_ids[content]),
-                order_count: 1,
+                label_count: 1,
                 first_output_page,
             }),
         }
@@ -264,12 +282,12 @@ fn couriers<'a>(of: impl Iterator<Item = &'a Option<CourierCode>>) -> Vec<Courie
     }
     let mut couriers: Vec<CourierCount> = counted
         .into_iter()
-        .map(|(courier, order_count)| CourierCount {
+        .map(|(courier, label_count)| CourierCount {
             courier_code: courier.cloned(),
-            order_count,
+            label_count,
         })
         .collect();
-    couriers.sort_by_key(|a| std::cmp::Reverse(a.order_count));
+    couriers.sort_by_key(|a| std::cmp::Reverse(a.label_count));
     couriers
 }
 
@@ -329,12 +347,14 @@ pub(super) fn text_of(summary: &SummaryToml) -> String {
     toml::to_string(summary).expect("plain TOML")
 }
 
-/// The file read; none when it does not.
+/// The file read; none when it does not, or is of an X this copy does not know.
 pub fn read_summary(text: &str) -> Option<SummaryToml> {
-    toml::from_str(text).ok()
+    let summary: SummaryToml = toml::from_str(text).ok()?;
+    let schema = Schema::parse(&summary.schema)?;
+    (SUMMARY_TOML_SCHEMA.fit(schema) == SchemaFit::Reads).then_some(summary)
 }
 
-/// A date's summary: its `summary.toml`, or, when that is missing or does not read, counted from
+/// A date's summary: its `summary.toml`, or, when that is missing or is not read, counted from
 /// the date's files as a change would write it, writing nothing. None for a date without
 /// `day.toml`, or whose `day.toml` (or, counted, another file) is damaged.
 pub fn read_date_summary(folder: &DateFolder) -> Result<Option<SummaryToml>, StoreError> {

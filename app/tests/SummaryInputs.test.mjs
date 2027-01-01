@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// A summary's Inputs table drawn: each file with the shops of its orders, its orders, pages, pages
-// left out and its short hash; under a file that has any, a line of how many errors and warnings name
+// A summary's Inputs table drawn: each file with the shops of its orders, its orders, those combined
+// into another's label, its pages, pages left out and its short hash; under a file that has any, a line of how many errors and warnings name
 // it, no column of its own, that opens its errors and then its warnings under it; each batch's totals
 // on its line on the day summary, with how many errors and warnings after its name, and the totals in
 // the last row.
@@ -22,13 +22,14 @@ globalThis.ResizeObserver ??= class {
   disconnect() {}
 };
 const ledger = { read: 130, written: 129, repeats: 1, earlier: 0, unread: 0 };
-// A file with nothing left out and nothing that names it: an order a page.
+// A file with nothing combined or left out and nothing that names it: an order a page.
 const file = (name, pages, hash, shops) => ({
   name,
   pages,
   hash,
   shops,
   orders: pages,
+  combined: 0,
   left_out: 0,
   warnings: [],
   errors: [],
@@ -45,7 +46,7 @@ const cells = () =>
     );
 const lines = () => screen.getAllByRole("row").map((row) => row.textContent.replace(/\s+/g, " ").trim());
 
-test("each input names its shops beside its file, its orders and its pages left out", () => {
+test("each input names its shops beside its file, its orders, those combined and its pages left out", () => {
   render(SummaryInputs, {
     heading: "Inputs",
     batches: [
@@ -55,6 +56,7 @@ test("each input names its shops beside its file, its orders and its pages left 
           {
             ...file("labels_3.pdf", 130, "3f1c0a9be2d4", ["Toko Alfa"]),
             orders: 120,
+            combined: 1,
             left_out: 1,
           },
           file("mixed.pdf", 12, "aaaaaaaaaaaa", ["Toko Alfa", "Toko Beta"]),
@@ -66,14 +68,14 @@ test("each input names its shops beside its file, its orders and its pages left 
   });
   const heads = screen.getAllByRole("columnheader").map((head) => head.textContent);
   const c = words.columns;
-  assert.deepEqual(heads, [c.file, c.shops, c.orders, c.pages, c.leftOut, c.hash], "no column for what is rare");
+  assert.deepEqual(heads, [c.file, c.shops, c.orders, c.combined, c.pages, c.leftOut, c.hash], "no column for what is rare");
   const rows = cells();
-  assert.deepEqual(rows[1], ["labels_3.pdf", "Toko Alfa", "120", "130", "1", "3f1c0a9be2d4"]);
-  assert.deepEqual(rows[2], ["mixed.pdf", "Toko Alfa, Toko Beta", "12", "12", "0", "aaaaaaaaaaaa"]);
-  assert.deepEqual(rows[3], ["no sender.pdf", "", "0", "2", "2", "bbbbbbbbbbbb"]);
-  assert.deepEqual(rows[4], [c.total, "", "132", "144", "3", ""], "the totals");
+  assert.deepEqual(rows[1], ["labels_3.pdf", "Toko Alfa", "120", "1", "130", "1", "3f1c0a9be2d4"]);
+  assert.deepEqual(rows[2], ["mixed.pdf", "Toko Alfa, Toko Beta", "12", "0", "12", "0", "aaaaaaaaaaaa"]);
+  assert.deepEqual(rows[3], ["no sender.pdf", "", "0", "0", "2", "2", "bbbbbbbbbbbb"]);
+  assert.deepEqual(rows[4], [c.total, "", "132", "1", "144", "3", ""], "the totals");
   const faint = [...document.querySelectorAll("td.num.none")].map((cell) => cell.closest("tr").querySelector(".name").textContent);
-  assert.deepEqual(faint, ["mixed.pdf"], "none left out is faint; no orders, the gap looked for, is not");
+  assert.deepEqual(faint, ["mixed.pdf", "mixed.pdf", "no sender.pdf"], "none combined or left out is faint; no orders, the gap looked for, is not");
   const under = [...document.querySelectorAll(".under-name")].map((shops) => shops.textContent);
   assert.deepEqual(under, ["Toko Alfa", "Toko Alfa, Toko Beta"], "the shops under the name for a narrow card; none for none");
 });
@@ -91,9 +93,9 @@ test("on the day summary each batch's files stand under its own line", () => {
     ],
   });
   const rows = cells();
-  assert.deepEqual(rows[1], [words.inputsOf(2, 1), "", "2", "3", "1", ""], "a batch's line carries its totals");
-  assert.deepEqual(rows[3], [words.inputsOf(1, 1), "", "4", "4", "0", ""]);
-  assert.deepEqual(rows[5], [words.columns.total, "", "6", "7", "1", ""], "the day's totals last");
+  assert.deepEqual(rows[1], [words.inputsOf(2, 1), "", "2", "0", "3", "1", ""], "a batch's line carries its totals");
+  assert.deepEqual(rows[3], [words.inputsOf(1, 1), "", "4", "0", "4", "0", ""]);
+  assert.deepEqual(rows[5], [words.columns.total, "", "6", "0", "7", "1", ""], "the day's totals last");
 });
 
 test("a day batch's line says after its name how many errors and warnings its files have, only when any", () => {

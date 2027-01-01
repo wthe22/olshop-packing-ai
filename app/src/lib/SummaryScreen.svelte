@@ -76,7 +76,7 @@
 
   const sortPicks = (key: PickKey) => (order = { ...order, picks: nextSort(order.picks, key, ["units"]) });
   const sortContents = (key: ContentKey) =>
-    (order = { ...order, contents: nextSort(order.contents, key, ["orders"]) });
+    (order = { ...order, contents: nextSort(order.contents, key, ["labels"]) });
 
   // The top's height, which the input PDFs' column heads stay under.
   let bar = $state(0);

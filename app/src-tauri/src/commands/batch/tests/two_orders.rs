@@ -1,27 +1,31 @@
 //! One label for two orders, read, saved and found again: by either Order ID in Search, Reprint and
-//! the reminders, both in the export, and nothing for Check data to put right.
+//! the reminders, both in the export, and nothing for Check data to put right. Its summaries count two
+//! orders, one of them combined, on one label, and its units once.
 
 use std::fs;
 use std::sync::atomic::AtomicBool;
 use std::sync::mpsc::channel;
 
+use packing_engine::ids::BatchId;
 use packing_engine::record::Datetime;
+use packing_pdf::summary_order::SummaryOrder;
+use packing_pdf::summary_view::Part;
 use serde_json::json;
-use testkit::testdata;
+use testkit::{PdfiumGuard, TempDir, testdata};
 
 use super::search::find;
 use super::{DAY, Reading, date, day, read_into_draft, save, started};
+use crate::AppState;
 use crate::commands::day::check::{check_with_labels, fix};
 use crate::commands::day::reprint::orders_in;
+use crate::commands::day::summary::{SummaryChoice, save_pdf, summary_of};
+use crate::commands::range::{self, RangeChoice};
 use crate::commands::reminders::add;
 use crate::commands::search::{export_csv, shown_query};
 
-const MAIN: &str = "580000000000000601";
-const OTHER: &str = "580000000000000602";
-
-#[test]
-fn a_label_for_two_orders_is_one_label_found_by_either_id() {
-    let (program, state, _guard) = started("app-two-orders");
+/// The label of `labels-two-orders.pdf` saved as batch 1.
+fn saved(tag: &str) -> (TempDir, AppState, PdfiumGuard) {
+    let (program, state, guard) = started(tag);
     let reading = Reading {
         paths: vec![testdata("labels-two-orders.pdf")],
         first: Vec::new(),
@@ -35,7 +39,15 @@ fn a_label_for_two_orders_is_one_label_found_by_either_id() {
         .unwrap();
     assert_eq!(read.orders, 1);
     save(&state);
+    (program, state, guard)
+}
 
+const MAIN: &str = "580000000000000601";
+const OTHER: &str = "580000000000000602";
+
+#[test]
+fn a_label_for_two_orders_is_one_label_found_by_either_id() {
+    let (program, state, _guard) = saved("app-two-orders");
     let csv_of_date = program.path().join("data").join(DAY).join("pages.csv");
     let pages = fs::read_to_string(&csv_of_date).unwrap();
     let rows: Vec<&str> = pages.lines().skip(1).collect();
@@ -96,4 +108,53 @@ fn a_label_for_two_orders_is_one_label_found_by_either_id() {
     );
     fix(&state, DAY, steps.clone()).unwrap();
     assert_eq!(fs::read_to_string(&csv_of_date).unwrap(), pages);
+}
+
+#[test]
+fn its_summaries_count_two_orders_one_combined_on_one_label() {
+    let (program, state, _guard) = saved("app-two-orders-summary");
+    let of_batch = |batch| SummaryChoice {
+        batch,
+        account: None,
+        order: SummaryOrder::default(),
+    };
+    let one = Some(BatchId::new(1));
+    let batch = summary_of(&state, DAY, &of_batch(one)).unwrap();
+    assert_eq!(batch.counts, "2 orders · 3 units · 1 group");
+    let inputs = (batch.parts.iter()).find_map(|part| match part {
+        Part::Inputs { batches, .. } => Some(&batches[0].files[0]),
+        _ => None,
+    });
+    assert_eq!(
+        inputs.map(|file| (file.orders, file.combined)),
+        Some((2, 1))
+    );
+    let day_of = summary_of(&state, DAY, &of_batch(None)).unwrap();
+    let Part::Facts(head) = &day_of.parts[0] else {
+        panic!("the batch's head first");
+    };
+    assert_eq!(
+        head.right.as_deref(),
+        Some("2 orders · 1 combined · 3 units")
+    );
+
+    let chosen = TempDir::new("app-two-orders-chosen");
+    let target = chosen.path().join("batch.pdf");
+    let found = save_pdf(&state, DAY, &of_batch(one), &target).unwrap();
+    assert!(found.is_empty() && target.is_file(), "{found:?}");
+
+    let every = RangeChoice {
+        range: None,
+        account: None,
+    };
+    let stats = range::summary_of(&state, &every, &AtomicBool::new(false), &mut |_, _| {})
+        .unwrap()
+        .expect("not stopped");
+    assert_eq!(stats.view.counts, "2 orders · 3 units · 1 batch");
+    let file = program.path().join("data").join(DAY).join("summary.toml");
+    let text = fs::read_to_string(&file).unwrap();
+    assert!(
+        text.contains("[batches.1.inputs.1]\nlabel_count = 1\ncombined_count = 1\n"),
+        "{text}"
+    );
 }
