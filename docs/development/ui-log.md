@@ -26,7 +26,7 @@ a review. **Why a look was needed:**
 | [The save, and changes not saved](#the-save-and-changes-not-saved) | 0.13 | 0 | | Built 2026-12-29 with the optimizations; waits for the owner's look |
 | [Title bar](#title-bar) | 0.12 | 2 | looks | Look 1, 2026-12-28: too crowded; four screens under **More**; look 2: accepted, built in beta.1 |
 | [Changelog](#changelog) | 0.12 | 2 | words, looks | Look 1, 2026-12-25: too verbose; headlines alone, in alpha.8; look 2, 2026-12-28: each page over its changes, the owner's layout, in beta.1; waits for the owner's look |
-| [Labels in place of orders](#labels-in-place-of-orders) | 0.13 | 2 | words | Drawn 2027-01-01 from the owner's design; look 2, the same day: accepted for every screen but Summary, Day summary and Stats, and built; the words of those three wait for the owner |
+| [Labels in place of orders](#labels-in-place-of-orders) | 0.13 | 3 | words | Drawn 2027-01-01 from the owner's design; look 2, the same day: accepted for every screen but Summary, Day summary and Stats, and built; look 3: both counts on Inputs and on each batch's head; those three wait for the owner's yes |
 | [A past date, read only](#a-past-date-read-only) | 0.12 | 2 | looks, words | Drawn 2026-12-24 at *"try to design the drawing first"*; look 1, 2026-12-25: the switch at the bottom; look 2: its words, and at the end of the page; built in alpha.6; waits for the owner's try of it |
 | [Reprint](#reprint) | 0.12 | 20 | job, hard data, looks | **Failure (20 looks).** Looks 12 to 20, 2026-12-31: the list gone through page by page, **Mark as done**, the tooltips, the texts no picture showed, the keys ← and →, the arrows to the first and the last page; for alpha.12, not built. Before: Look 1: the pages of each PDF in its list, in alpha.2; look 2: the page shown as large as the window allows, in alpha.3; look 3: *today* in its title, in alpha.4; looks 4 to 6: the printed mark, the chips, in alpha.9; look 7, 2026-12-28: each name of the list on one line, *"so far it looks good"*; look 8, the same day: a printer for a PDF sent and not ticked, a clearer dash; look 9, the same day: a thin grey clock in the printer's place; look 10, the same day: *"it still feels off"*, six signs side by side: the owner picked the word *Sent*, and heads that start with a capital; look 11, the same day: accepted, built in beta.2 |
 | [Every screen's texts](#every-screens-texts) | 0.13 | 1 | words | Every screen, 2026-12-31: every text read by the text-reviewer, the changes read by a fresh one; built in alpha.12; look 1, the same day: three answers and three faults, for alpha.13, not built; the other questions of the list wait |
@@ -1103,6 +1103,22 @@ Built with look 2's yes, in the program's own words, all the agent's:
 
 The `text-reviewer` would also write *2 labels repeated*, *2 labels whose copies differ* and *12 labels saved in batch 1*: passed on to the
 owner, as the draft kept *orders* there.
+
+**Look 3** (2027-01-01), on the three sheets of look 2, sent again as the question had come without them (*"where is the sample/draft for
+stats/summary?"*): *"i think at input, and header of each batch, also say how many orders. so i think day.toml and/or summary.toml needs to be
+adjusted to keep order and label count, i forgot which files needs it"*. Cause: a count left out. Inputs and a batch are where the
+platform's orders are compared with the packages, so one count there was not enough. Sent: Summary and Day summary with both, and the field
+it needs in `summary.toml`.
+
+| What | Whose |
+|---|---|
+| The number of orders on Inputs and on each batch's head | the owner's |
+| *Orders* as a column before *Labels*; *129 orders · 128 labels · 156 units*, orders first as on top of the page | the agent's |
+| *Header of each batch* read as the heads on Day summary; the Day page keeps *N labels*, the groups too | the agent's, said to the owner |
+
+The `text-reviewer` found no fault and read *129 orders · 128 labels* right without an explanation. The `ui-reviewer` found the arrangement to hold.
+Left for the owner by them: a grey *562 labels* under ORDERS on top; the dates panel's 562 without a word beside ORDERS 563; the
+groups' numbers not lined up by digit; *Left out* does not say that it counts pages; *Hash*.
 
 ## A past day, told from today
 

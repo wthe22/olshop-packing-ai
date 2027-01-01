@@ -25,9 +25,9 @@ The status block holds the handoffs since the last release, newest first. A rele
 - **Handoff of 2027-01-01 — one label for two orders: built, and a question on the summaries.** Built at the owner's *"everything is
   okay except for stats/summary"*: both Order IDs kept, either one finds the label, *labels* on Day, Sort, Cleanup and Search
   ([D-LABEL-37](../../software-design/decisions/label.md), [UI log](../ui-log.md#labels-in-place-of-orders)). What to answer, in chat:
-  which parts of Summary, Day summary and Stats say *labels* ([R-LABEL-21](../../reviews/label.md)); the draft and its
-  pictures were sent. On a yes it is built as the table there says, with the PDFs, the verifier's reading of them and
-  `shops[].order_count`.
+  the draft of Summary, Day summary and Stats with both counts on Inputs and on each batch's head, and `label_count` beside every
+  `order_count` of `summary.toml`, now 1.1 ([R-LABEL-21](../../reviews/label.md)). On a yes: the field and its reading of 1.0 files, the
+  screens, the PDFs, the verifier's reading of them, in the same alpha as `pages.csv` 1.1; Stats' units count by `label_count`.
   Passed on with it, unanswered: Day counts a group's different contents and Sort the rows it opens, so the two differ where the label
   order splits one content (48 of 1,707 group PDFs of the owner's data); *All orders go into one PDF* stands on Sort and Sort rules
   alike, so it was left for the rework.
