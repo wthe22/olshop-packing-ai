@@ -3,20 +3,19 @@
 When a date's files are changed, missing or older than this version. The files themselves are
 [D-APP-39](app.md); the step that puts their values right is [21 Check and Fix](../workflow/05-after-save.md#21-check-and-fix).
 
-## D-APP-76 — `summary.toml` counts labels, and the orders combined into another's label
+## D-APP-76 — `summary.toml` counts orders and labels
 
-**Decision.** (v0.13.) `label_count` takes the place of `order_count` everywhere in `summary.toml`. An input and a shop also have
-`combined_count`, the orders on their labels beyond the first of each: 1 for a label of two orders, 2 for one of three, 0 for none.
-Their orders are the two added. The file is 1.1, no date is migrated, and a file of 1.0 reads as labels with none combined. The
-program reads its version from now on, and counts the date from its other files when the X is not its own.
+**Decision.** (v0.13.) An input and a shop have `order_count`, their orders, and `label_count`, their labels. A courier, a group and
+an order content have `label_count` alone. The *combined* of a screen or a PDF, 1 for a label of two orders, 2 for one of
+three, 0 for none, is the orders less the labels, and is not stored. The file is 1.1, no date is migrated, and a file of 1.0, whose
+`order_count` counted labels, reads as that number of both. The program reads its version from now on, and counts the date
+from its other files when the X is not its own.
 
 **Why.** The owner (2027-01-01): "at input, and header of each batch, also say how many orders"; then, of the label count
 beside it, "its better to say combined. seeing orders and labels having the same number is such a noise. so if there are 2 orders in
-1 label, combined = 1, if no then 0"; and "for safety to prevent misinterpretation from previous versions. maybe it needs a schema
-version bump". The number alone does not protect: 0.11 and 0.12 never look at it in this file. The old name does: without an
-`order_count` they cannot read the file, and count the date from its other files. Tried with 0.12's own code on a date of 27 labels
-and 28 orders, one of them combined: with the name kept and counting orders, its Stats said 28 where its own pages have 27. The
-bump is a Y, as no field changes its meaning ([D-APP-34](versions.md)).
+1 label, combined = 1, if no then 0"; then, of what is stored, "it should be order_count and label_count. they are the truths
+after all. then at ui combined will just subtract them". The bump is a Y: should 0.11 or 0.12 misread the count of a date saved by
+this version, "it's just fine ... it's a minor error. just make sure to bump minor version" ([D-APP-34](versions.md)).
 
 **Applies to.** [files](../data/files.md#summarytoml), [Summary](../ui/summary.md), [Stats](../ui/range-summary.md), [summary
 PDF](../labels/summary-pdf.md), [day summary](../labels/day-summary.md).

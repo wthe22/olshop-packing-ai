@@ -1122,7 +1122,8 @@ The `text-reviewer` read *combined* right everywhere. Passed on to the owner: *H
 the wording of five warnings. The `ui-reviewer` found the arrangement and
 *Combined* to hold. It saw that a group's row said *22 contents* where *Order contents* said *15 contents* for
 the same 27 labels: the row counted a content again each time the label order splits it, where the Day page counts it once. Put right, so
-Day, Day summary and Order contents agree. Left open by it: the pictures' made-up numbers differ between Stats and Day summary; *combined* on top of the page or on Stats, which nothing says there.
+Day, Day summary and Order contents agree. The owner, 2027-01-01, of what is stored: *"i think it should be order_count and label_count. they are
+the truths after all. then at ui combined will just subtract them"*: done, the screens the same. Left open by it: the pictures' made-up numbers differ between Stats and Day summary; *combined* on top of the page or on Stats, which nothing says there.
 
 **Look 3** (2027-01-01), on the three sheets of look 2, sent again as the question had come without them (*"where is the sample/draft for
 stats/summary?"*): *"i think at input, and header of each batch, also say how many orders. so i think day.toml and/or summary.toml needs to be

@@ -119,7 +119,7 @@ fn batch_section(batch: &DayBatch<'_>, separators: &NameSeparators) -> Section {
         right: Some(format!(
             "{} · {} combined · {}",
             count(counts.orders, "order", "orders"),
-            counts.combined,
+            counts.orders - counts.labels,
             count(counts.units as usize, "unit", "units")
         )),
         rows: group_sections(record, separators)

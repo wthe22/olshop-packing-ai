@@ -29,7 +29,7 @@ const file = (name, pages, hash, shops) => ({
   hash,
   shops,
   orders: pages,
-  combined: 0,
+  labels: pages,
   left_out: 0,
   warnings: [],
   errors: [],
@@ -56,11 +56,11 @@ test("each input names its shops beside its file, its orders, those combined and
           {
             ...file("labels_3.pdf", 130, "3f1c0a9be2d4", ["Toko Alfa"]),
             orders: 120,
-            combined: 1,
+            labels: 119,
             left_out: 1,
           },
           file("mixed.pdf", 12, "aaaaaaaaaaaa", ["Toko Alfa", "Toko Beta"]),
-          { ...file("no sender.pdf", 2, "bbbbbbbbbbbb", []), orders: 0, left_out: 2 },
+          { ...file("no sender.pdf", 2, "bbbbbbbbbbbb", []), orders: 0, labels: 0, left_out: 2 },
         ],
         ledger,
       },
@@ -86,7 +86,7 @@ test("on the day summary each batch's files stand under its own line", () => {
     batches: [
       {
         batch: 2,
-        files: [{ ...file("b.pdf", 3, "cccccccccccc", ["Toko Beta"]), orders: 2, left_out: 1 }],
+        files: [{ ...file("b.pdf", 3, "cccccccccccc", ["Toko Beta"]), orders: 2, labels: 2, left_out: 1 }],
         ledger,
       },
       { batch: 1, files: [file("a.pdf", 4, "dddddddddddd", ["Toko Alfa"])], ledger },

@@ -79,16 +79,16 @@ export interface Pick {
 }
 
 // A label PDF as the batch read it, with the shops its orders name (none: no sender on them), the
-// orders written from it and how many of them are combined into another's label, its pages left out, and
-// the warnings and errors that name it.
+// orders written from it and the labels they are on, its pages left out, and the warnings and errors that
+// name it.
 export interface InputFile {
   name: string;
   pages: number;
   hash: string;
   shops: string[];
   orders: number;
-  // The orders that share a label with one before: 1 for a label of two.
-  combined: number;
+  // Fewer than its orders when one label is for several.
+  labels: number;
   // Its pages in no written copy.
   left_out: number;
   warnings: string[];

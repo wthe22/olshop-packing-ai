@@ -1,8 +1,8 @@
 //! `summary.toml`: every count a summary shows, so the panel reads it alone and Stats with each
 //! order content's items from `order-contents.csv`. Kept for speed: counted from the date's other
 //! files by every change that writes them, and by a reader that finds it missing, which writes
-//! nothing. It counts labels, and beside them, where orders are shown, how many more orders they
-//! hold (`combined_count`). A file of 1.0 names the labels `order_count` and has no combined ones.
+//! nothing. An input and a shop count their orders and their labels, fewer when one label is for
+//! several orders; the rest counts labels. A file of 1.0 counts labels alone, as `order_count`.
 //! A file of 0.11.0-alpha.4 to alpha.6 still holds each content's items: they are passed over, and
 //! the next change of the date writes it without them.
 
@@ -39,10 +39,9 @@ pub struct BatchSummary {
 
 #[derive(Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct InputSummary {
-    #[serde(alias = "order_count")]
-    pub label_count: u16,
+    pub order_count: u16,
     #[serde(default)]
-    pub combined_count: u16,
+    pub label_count: u16,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub shops: Vec<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -61,10 +60,9 @@ pub struct PageCount {
 #[derive(Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct ShopSummary {
     pub shop: String,
-    #[serde(alias = "order_count")]
-    pub label_count: u16,
+    pub order_count: u16,
     #[serde(default)]
-    pub combined_count: u16,
+    pub label_count: u16,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub earliest_ship_by_date: Option<Date>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -111,11 +109,6 @@ impl ShopSummary {
     pub fn name(&self) -> Option<&str> {
         Some(self.shop.as_str()).filter(|name| !name.is_empty())
     }
-
-    /// The orders on its labels.
-    pub fn orders(&self) -> usize {
-        usize::from(self.label_count) + usize::from(self.combined_count)
-    }
 }
 
 impl SummaryToml {
@@ -159,8 +152,8 @@ pub(super) fn batch_summary(facts: &BatchFacts<'_>) -> BatchSummary {
         inputs.push((
             u16::from(pdf),
             InputSummary {
+                order_count: count(orders().map(SavedOrder::order_count).sum()),
                 label_count: count(orders().count()),
-                combined_count: count(orders().map(SavedOrder::combined).sum()),
                 shops,
                 left_out,
                 problems,
@@ -209,8 +202,12 @@ fn shop_summaries(facts: &BatchFacts<'_>) -> Vec<ShopSummary> {
                     .map(String::as_str),
             );
             ShopSummary {
+                order_count: count(
+                    (orders.iter())
+                        .map(|&at| saved.orders[at].order_count())
+                        .sum(),
+                ),
                 label_count: count(orders.len()),
-                combined_count: count(orders.iter().map(|&at| saved.orders[at].combined()).sum()),
                 earliest_ship_by_date: dates().min(),
                 latest_ship_by_date: dates().max(),
                 couriers: couriers(orders.iter().map(|&at| &saved.orders[at].courier)),
@@ -349,8 +346,18 @@ pub(super) fn text_of(summary: &SummaryToml) -> String {
 
 /// The file read; none when it does not, or is of an X this copy does not know.
 pub fn read_summary(text: &str) -> Option<SummaryToml> {
-    let summary: SummaryToml = toml::from_str(text).ok()?;
+    let mut summary: SummaryToml = toml::from_str(text).ok()?;
     let schema = Schema::parse(&summary.schema)?;
+    if schema == Schema::new(1, 0) {
+        for (_, batch) in &mut summary.batches.0 {
+            for (_, input) in &mut batch.inputs.0 {
+                input.label_count = input.order_count;
+            }
+            for shop in &mut batch.shops {
+                shop.label_count = shop.order_count;
+            }
+        }
+    }
     (SUMMARY_TOML_SCHEMA.fit(schema) == SchemaFit::Reads).then_some(summary)
 }
 

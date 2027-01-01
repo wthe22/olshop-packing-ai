@@ -78,8 +78,12 @@ fn a_summary_toml_that_still_holds_each_contents_items_reads_as_one_without() {
 fn a_summary_toml_of_1_0_counts_labels_and_one_of_another_x_is_not_read() {
     let (_data, folder) = marked_batch("files-summary-1-0");
     let now = text(&folder, SUMMARY_TOML);
-    let old = (now.replace("label_count", "order_count"))
-        .replace("combined_count = 0\n", "")
+    let both = |n: u8| format!("order_count = {n}\nlabel_count = {n}\n");
+    let old = (1..=3)
+        .fold(now.clone(), |text, n| {
+            text.replace(&both(n), &format!("order_count = {n}\n"))
+        })
+        .replace("label_count", "order_count")
         .replace("schema = \"1.1\"", "schema = \"1.0\"");
     let read = read_summary(&old).unwrap();
     assert_eq!(read.batches, read_summary(&now).unwrap().batches);

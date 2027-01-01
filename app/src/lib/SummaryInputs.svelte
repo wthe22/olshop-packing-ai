@@ -18,7 +18,7 @@
 
   interface Totals {
     orders: number;
-    combined: number;
+    labels: number;
     pages: number;
     left_out: number;
   }
@@ -26,7 +26,7 @@
   const sum = (files: InputFile[], of: (file: InputFile) => number) => files.reduce((all, file) => all + of(file), 0);
   const of = (files: InputFile[]): Totals => ({
     orders: sum(files, (file) => file.orders),
-    combined: sum(files, (file) => file.combined),
+    labels: sum(files, (file) => file.labels),
     pages: sum(files, (file) => file.pages),
     left_out: sum(files, (file) => file.left_out),
   });
@@ -52,7 +52,7 @@
 
 {#snippet counts(totals: Totals)}
   {@render num(totals.orders)}
-  {@render num(totals.combined, true)}
+  {@render num(totals.orders - totals.labels, true)}
   {@render num(totals.pages)}
   {@render num(totals.left_out, true)}
 {/snippet}

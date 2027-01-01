@@ -111,7 +111,7 @@ fn the_counts_and_the_picks_come_from_the_record() {
         counts(&record),
         Counts {
             orders: 3,
-            combined: 0,
+            labels: 3,
             units: 4,
             groups: 2
         }

@@ -1,8 +1,8 @@
 schema = "1.1"
 
 [batches.1.inputs.1]
+order_count = 3
 label_count = 3
-combined_count = 0
 shops = ["Toko Alfa"]
 
 [[batches.1.inputs.1.left_out]]
@@ -15,8 +15,8 @@ page_count = 1
 
 [[batches.1.shops]]
 shop = ""
+order_count = 1
 label_count = 1
-combined_count = 0
 earliest_ship_by_date = "2026-10-08"
 latest_ship_by_date = "2026-10-08"
 
@@ -45,8 +45,8 @@ page_count = 1
 
 [[batches.1.shops]]
 shop = "Toko Alfa"
+order_count = 2
 label_count = 2
-combined_count = 0
 earliest_ship_by_date = "2026-10-08"
 latest_ship_by_date = "2026-10-08"
 

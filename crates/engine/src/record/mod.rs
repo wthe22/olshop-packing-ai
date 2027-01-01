@@ -187,9 +187,9 @@ impl SavedOrder {
         self.other_ids.with_main(&self.order_id)
     }
 
-    /// How many orders its label holds beyond the first: 1 for a label of two.
-    pub fn combined(&self) -> usize {
-        self.other_ids.ids.len()
+    /// How many orders its label is for.
+    pub fn order_count(&self) -> usize {
+        1 + self.other_ids.ids.len()
     }
 
     /// Whether its label is `id`'s, as its main order or another.

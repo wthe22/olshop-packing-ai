@@ -313,11 +313,11 @@ they are counted from the other files in memory, and nothing is written. Units a
 A file written by 0.11.0-alpha.4 to alpha.6 still holds each content's items: they are passed over, and
 the next change of the date writes the file without them.
 
-**Labels and orders** ([D-APP-76](../decisions/date-files.md)). `label_count` is a place's labels printed. An input and a shop
-also say how many of their orders are *combined* into another's label: 1 for a label of two orders, 2 for one of three, 0 when
-each label holds one. Their orders are the two added. A courier, a group and an order content are shown in labels alone, so they
-have no `combined_count`. A file of 1.0 has `order_count` where this one has `label_count`; it counted labels too, and reads
-as those with none combined. A file of another X is not read, and its date is counted from the other files.
+**Orders and labels** ([D-APP-76](../decisions/date-files.md)). An input and a shop have both: `order_count`, the orders, and
+`label_count`, the labels printed for them, fewer when one label is for two orders. The *combined* a screen shows is the one
+less the other, and is not stored. A courier, a group and an order content are shown in labels alone, so they have no
+`order_count`. A file of 1.0 has `order_count` alone, which counted labels: it reads as the number of both. A file of another X
+is not read, and its date is counted from the other files.
 
 Batch 2 of the example:
 
@@ -325,8 +325,8 @@ Batch 2 of the example:
 schema = "1.1"
 
 [batches.2.inputs.2]
+order_count = 1
 label_count = 1
-combined_count = 0
 shops = ["Toko Beta"]
 
 [[batches.2.inputs.2.problems]]
@@ -339,8 +339,8 @@ page_count = 1
 
 [[batches.2.shops]]
 shop = "Toko Beta"
+order_count = 1
 label_count = 1
-combined_count = 0
 earliest_ship_by_date = "2026-10-09"
 latest_ship_by_date = "2026-10-09"
 
@@ -376,8 +376,8 @@ BatchSummary {
 }
 
 InputSummary {                    // the ledger's brackets on the Day screen
+  order_count: u16                // the orders on its copies printed, each label's others with them
   label_count: u16                // its copies printed
-  combined_count: u16             // the orders on those labels beyond the first of each
   shops: List<String>             // the shops of its orders, each once, sorted (D-APP-50)
   left_out: List<PageCount>       // every page not printed, by why
   problems: List<PageCount>       // the pages that carry each other problem or warning
@@ -387,8 +387,8 @@ PageCount { type: ProblemType, page_count: u16 }
 
 ShopSummary {
   shop: String                    // as pages.csv holds it; empty: no sender
+  order_count: u16
   label_count: u16
-  combined_count: u16
   earliest_ship_by_date: Option<Date>
   latest_ship_by_date: Option<Date>
   couriers: List<CourierCount>    // most labels first

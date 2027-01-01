@@ -125,10 +125,7 @@ fn its_summaries_count_two_orders_one_combined_on_one_label() {
         Part::Inputs { batches, .. } => Some(&batches[0].files[0]),
         _ => None,
     });
-    assert_eq!(
-        inputs.map(|file| (file.orders, file.combined)),
-        Some((2, 1))
-    );
+    assert_eq!(inputs.map(|file| (file.orders, file.labels)), Some((2, 1)));
     let day_of = summary_of(&state, DAY, &of_batch(None)).unwrap();
     let Part::Facts(head) = &day_of.parts[0] else {
         panic!("the batch's head first");
@@ -154,7 +151,7 @@ fn its_summaries_count_two_orders_one_combined_on_one_label() {
     let file = program.path().join("data").join(DAY).join("summary.toml");
     let text = fs::read_to_string(&file).unwrap();
     assert!(
-        text.contains("[batches.1.inputs.1]\nlabel_count = 1\ncombined_count = 1\n"),
+        text.contains("[batches.1.inputs.1]\norder_count = 2\nlabel_count = 1\n"),
         "{text}"
     );
 }

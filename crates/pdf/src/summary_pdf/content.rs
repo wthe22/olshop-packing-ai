@@ -20,11 +20,11 @@ use crate::section::{Row, Section, count};
 use crate::summary_pdf::SummaryFacts;
 use crate::summary_view::{BatchInputs, InputFile, Ledger, Part, Pick, RuleGroup};
 
-/// The header's counts: orders, how many of them share a label with one before, units and group PDFs.
+/// The header's counts: orders, the labels they are on, units and group PDFs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct Counts {
     pub orders: usize,
-    pub combined: usize,
+    pub labels: usize,
     pub units: u32,
     pub groups: usize,
 }
@@ -35,10 +35,9 @@ pub(crate) fn counts(record: &BatchSaved) -> Counts {
         .iter()
         .map(|order| order_units(record, order))
         .sum();
-    let combined = record.orders.iter().map(SavedOrder::combined).sum();
     Counts {
-        orders: record.orders.len() + combined,
-        combined,
+        orders: record.orders.iter().map(SavedOrder::order_count).sum(),
+        labels: record.orders.len(),
         units,
         groups: record.outputs.iter().filter(|o| o.group.is_some()).count(),
     }
@@ -368,7 +367,6 @@ pub(crate) fn batch_inputs(
             .iter()
             .map(|input| {
                 let labels = || record.orders.iter().filter(|o| o.pdf == input.pdf);
-                let combined: usize = labels().map(SavedOrder::combined).sum();
                 let naming = |findings: &[SavedFinding]| -> Vec<String> {
                     findings
                         .iter()
@@ -381,8 +379,8 @@ pub(crate) fn batch_inputs(
                     pages: input.page_count,
                     hash: input.sha256.short().to_string(),
                     shops: shops.get(&input.pdf).cloned().unwrap_or_default(),
-                    orders: (labels().count() + combined) as u32,
-                    combined: combined as u32,
+                    orders: labels().map(SavedOrder::order_count).sum::<usize>() as u32,
+                    labels: labels().count() as u32,
                     left_out: left_out(record, Some(input.pdf)).total(),
                     warnings: naming(&record.warnings),
                     errors: naming(&record.errors),
@@ -460,7 +458,7 @@ fn unbroken(shops: &[String]) -> Vec<String> {
 fn input_line(file: &InputFile) -> String {
     let mut parts = vec![
         count(file.orders as usize, "order", "orders"),
-        format!("{} combined", file.combined),
+        format!("{} combined", file.orders - file.labels),
     ];
     if file.left_out > 0 {
         parts.push(format!(

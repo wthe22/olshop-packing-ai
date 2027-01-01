@@ -131,7 +131,7 @@ fn shop_orders(
     accounts: &[Account],
 ) -> Option<ShopOrders> {
     let account = account_of_shop(shop.name(), accounts).to_string();
-    let orders = shop.orders();
+    let orders = usize::from(shop.order_count);
     let couriers = (shop.couriers.into_iter())
         .map(|courier| (courier.courier_code, usize::from(courier.label_count)))
         .collect();
