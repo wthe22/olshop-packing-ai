@@ -22,11 +22,12 @@ The status block holds the handoffs since the last release, newest first. A rele
   only 1 feature id like to change tho before the stable release, which is the sort rule. it has limitations and i want to rework
   it, but on another session"*. Then, the same day, in that session: *"yea anyway this will be for next version, v0.14. ui would
   also probably need to be reworked"*. So: no new feature in v0.13, and nothing of the sort rule rework is built in it.
-- **Handoff of 2027-01-01 — one label for two orders.** Review 2 of the change to the stored data: the draft,
-  [two-orders-draft.md](../../reviews/two-orders-draft.md), with one question, Q1; its main points are in chat. Where to answer: in
-  chat. After the owner's yes it is written into `software-design/` and `decisions/`, deleted, and built in an alpha of
-  v0.13, with alpha.13's fixes or after them, as the owner says ([R-LABEL-21](../../reviews/label.md)). The builder's
-  notes are in `tmp/two-orders-notes.md`.
+- **Handoff of 2027-01-01 — one label for two orders.** The owner's own design, drawn: the pictures of each screen it
+  changes, today and new, sent in chat ([UI log](../ui-log.md#labels-in-place-of-orders)), and the draft of the stored data,
+  [two-orders-draft.md](../../reviews/two-orders-draft.md), with Q1 (*labels* on every screen) and Q2 (the file's new name in v0.13 or
+  v0.14). Where to answer: in chat. After the owner's yes it is written into `software-design/` and `decisions/`, deleted, and
+  built in an alpha of v0.13, with alpha.13's fixes or after them, as the owner says ([R-LABEL-21](../../reviews/label.md)). The
+  builder's notes are in `tmp/two-orders-notes.md`, the sketch the pictures are of in `tmp/look-two-orders/sketch.diff`.
 - **For v0.14, the owner's word: the sort rule rework.** Its questions are answered
   ([D-RULES-12](../../software-design/decisions/rules.md)); the owner's words on what limits it, the counts and the
   owner's looks at the proposal are in the [UI log](../ui-log.md#sort-rules). The draft,

@@ -1050,6 +1050,31 @@ Kept:
 - **⚠ damaged** without a tooltip: no step in the app puts such a date right, and a click opens the date, which names the file
   and why.
 
+## Labels in place of orders
+
+One label that holds two orders ([R-LABEL-21](../reviews/label.md)). Not built: pictures of a sketch on made-up data, for the owner's yes.
+
+**Look 1** (2027-01-01). The owner's words, on a draft told as a table of counts: *"okay i wont read all text you sent, because the
+terms you use are so confusing and doesnt make sense to ask"*; *"i think in the day page, N orders should just be renamed to N
+labels"*; *"show which ui would be affected and needs layout adjustments"*. Why it was needed: the draft told what each count becomes
+in place of showing the screens. Sent: five sheets, today over new, what differs in a violet box.
+
+| What | Whose |
+|---|---|
+| *N labels* on the Day page: the head, each batch, each group | the owner's |
+| *Labels* for the same number on Sort, Summary, Stats, Cleanup, Search and the summary PDFs | the agent's, asked (Q1) |
+| Search: the other Order ID under the main one, the rest of the card's row beside the main one | the agent's |
+| Reprint: the other Order ID under the main one; its line comes out of the room kept for the chips, so the foot stands still | the agent's |
+| Reminders: no change of layout; the row shows the ID that was typed | the agent's |
+
+The `ui-reviewer` found Reprint's foot pushed to the edge of the small window (put right), Reminders and the search by the other ID not
+drawn (drawn), and made-up numbers that did not add up (put right). The `text-reviewer`'s changes, each with *labels* beside it on the
+screen: *Save as a CSV file, one line per item* for **Export**'s tooltip, *No saved labels on these dates.*, *No saved label matches.*,
+and the warnings that count labels, *3 labels with an unknown courier*. *2 orders repeated* and *also saved on the 7 dates before* keep
+*orders*: they count Order IDs met twice. Left for the owner by the reviewers: nothing says which of the two IDs is the main one; *1612* in
+the dates panel and Cleanup beside *1,612* in Stats; the loose dots in Sort's head line.
+A fresh one read the texts no picture shows and would change none.
+
 ## A past day, told from today
 
 **What holds now.**

@@ -17,8 +17,13 @@ way round, one order on two labels, is in it twice, each time on another day wit
 
 **Wanted.** The label keeps every Order ID it prints; its items are the label's and are never split between its orders.
 
-**The owner's answer** to whether it counts as one order or two (2027-01-01): *"according to platform and correctness, this counts
-as 2. but what should change?"*
+**The owner's answers** (2027-01-01): to whether it counts as one order or two, *"according to platform and correctness, this counts
+as 2. but what should change?"*; then, on the first draft, *"the terms you use are so confusing"*, with a design of the owner's own:
+*"main order id, which is always at the bottom of the page, fills order_id. then other listed order ids go to a new column, named
+other_order_ids, which is a list of order ids, separated by + is ever there is any labels that have more than 2 order ids"*; *"its
+continuation pages will list down whatever order id is written on that page"*; *"pages.csv should be renamed to label-pages.csv"*;
+*"in the day page, N orders should just be renamed to N labels"*. On all 5 labels at hand the bottom Order ID is the first of the
+two listed, and the next page prints that one alone.
 
-**Waits for the owner's yes** to the draft, [two-orders-draft.md](two-orders-draft.md), and the answer to its Q1; nothing is built
-before it.
+**Waits for the owner's yes** to the draft drawn on that design, [two-orders-draft.md](two-orders-draft.md), and the answers to its
+Q1 and Q2; nothing is built before it.
