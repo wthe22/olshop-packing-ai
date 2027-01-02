@@ -6,8 +6,15 @@ finished phase moves to `archive/`. Phase and task numbers live only here.
 The status block holds the handoffs since the last release, newest first. A release moves them to
 `docs/archive/` in its commit, so the block stays short.
 
-## Status (2026-12-29)
+## Status (2027-01-02)
 
+- **Handoff of 2027-01-02 — v0.13.0-alpha.13: a label of two orders, the faults of the bug review, and the owner's answers on
+  alpha.12's texts.** Built at the owner's *"yes"* to *"Should I build alpha.13 now"*. What to try: a PDF with a label of two orders read and
+  saved, then either Order ID typed in **Search** and **Reprint**; **Summary** and **Day summary** of that date, with their
+  *Combined* column; once for the dates saved before, **Check data** › **Check all**, then **Fix**; **Amend** with the batch's own PDFs
+  added again; and a day's work. A date changed in v0.12 afterwards loses its second Order IDs, and **Fix** puts them back. Where
+  to answer: in chat. The open questions of alpha.12's list still wait for the owner
+  ([UI log](../ui-log.md#every-screens-texts)).
 - **Handoff of 2026-12-31 — the rules for words, after Reprint's looks 12 to 18.** Every text of a changed screen
   is reviewed, those in no picture too; a control and its tooltip never name what they sit on; a control the
   screen already has is drawn the same way again ([UI rules](../ui-rules.md#few-looks);
@@ -28,7 +35,7 @@ The status block holds the handoffs since the last release, newest first. A rele
   Stats built too, at the owner's *"yes ... its better to say combined"*: orders for what was sold, labels for what is packed, *combined* on
   Inputs and each batch's head, `summary.toml` 1.1 ([D-APP-76](../../software-design/decisions/date-files.md)), in the same alpha as
   `pages.csv` 1.1. Left: the owner's look at the pictures `tmp/look-two-orders/` 11 and 12; what both reviewers
-  passed on is in the UI log, look 4. Its changelog lines are in the handoff for alpha.13 below.
+  passed on is in the UI log, look 4.
   Passed on with it, unanswered: Day counts a group's different contents and Sort the rows it opens, so the two differ where the label
   order splits one content (48 of 1,707 group PDFs of the owner's data); *All orders go into one PDF* stands on Sort and Sort rules
   alike, so it was left for the rework.
@@ -45,29 +52,6 @@ The status block holds the handoffs since the last release, newest first. A rele
   [UI log](../ui-log.md#every-screens-texts)); then all of it is built in one v0.14 alpha with its migration, which also gives `pages.csv` its new name, `label-pages.csv`
   ([D-LABEL-37](../../software-design/decisions/label.md)). The builder's
   notes are in `tmp/sort-rule-filter-notes.md`.
-- **Handoff of 2026-12-31 — for v0.13.0-alpha.13: the owner's answers on alpha.12's texts, and three faults.** *Variant* for
-  *Variation*, *Data was changed outside the app or damaged*, *100 orders found so far*; Search's export, the two **Cancel**
-  buttons and **Delete All PDFs** ([UI log](../ui-log.md#every-screens-texts), the owner's answers). Not built: the owner says
-  when. The build writes its changelog entry, under *New batch*'s area *Reading labels*: `[Improved] Cancel asks before it
-  drops the files listed`; under *Search*: `[Fixed] A cancelled export keeps the file that was there` and `[Improved] One word,
-  Variant, for what the platform calls Variation`; under *Sort rules*: `[Improved] Cancel asks before it drops changes`; under
-  *Whole app*: `[Fixed] Delete All PDFs while a PDF is open leaves the date ready to be cleaned up again`. The other questions
-  of alpha.12's list wait for the owner. From the bug review before the stable version, also for alpha.13: under *New batch*:
-  `[Fixed] Amend keeps an order picked over the one an earlier batch of the date saved`, `[Fixed] A picked copy stays picked
-  when an Order ID is typed on another page`, `[Fixed] A PDF dropped just as a read ends is no longer lost`, `[Fixed] Amend no longer lists
-  its own PDFs a second time when they are added again`, `[Improved] An answer to a problem of a big batch shows sooner`; under *Day*:
-  `[Fixed] An amend or a revert is refused when the other PC amended the same batch meanwhile`; under *Whole app*: `[Fixed] A
-  screen opened while labels are read stays open when the read ends`, `[Fixed] A date saved by a newer version is never written
-  over`, `[Fixed] Delete Output PDFs keeps PDFs that cannot be made again`; under *Search*: `[Fixed] An order in two batches of a
-  date opens one card at a time`; under *Parse rules*: `[Fixed] A keyword typed twice no longer breaks the label profiles`;
-  under *Cleanup*: `[Improved] The page opens four times as fast`. From the owner's answers of 2027-01-01, under *Whole app*: `[Fixed] A
-  data folder that was moved or renamed is no longer replaced by an empty one: it can be chosen where it is now`; under *Day*: `[Fixed] The day summary counts an
-  order saved in two batches once`; under *Stats*: `[Improved] Save to PDF is grey while labels are read`; under *Reading labels*: `[New]
-  A label of two orders keeps both Order IDs`; under *Search*: `[New] Either Order ID of such a label finds it, and the export has both`; under
-  *Reprint* and *Reminders*: `[New] Either Order ID of a label of two orders finds it`; under *Day screen*, *Sort screen* and *Search*: `[Changed] N orders is
-  now N labels`; under
-  *Summary* and *Stats*: `[Changed] Orders for what was sold, labels for what is packed` and `[New] Inputs and each batch say how many orders
-  are combined into another's label`, and under *Summary* `[Fixed] Day summary counts a group's contents as the Day page does`; under *Settings*: `[To do, Fixed] Check data adds the second Order ID of labels saved before: press Check all, then Fix`.
 - **Handoff of 2026-12-31 — v0.13.0-alpha.12: Reprint gone through page by page, and clearer texts.** Built at the owner's
   *"then build exe and send it here"*. What to try: in **Reprint**, **‹**, **›** and **×** over the chips, the arrows with a
   bar to the first and the last page, the keys ← and → after a click outside the boxes, **Add** at its new place beside the

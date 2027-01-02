@@ -45,6 +45,68 @@ with the code:
 - `app.toml` 1 since 0.11.0
 - `packing-app.toml` 1 since 0.8.0
 
+## 0.13.0-alpha.13 — 2027-01-02
+
+### Start
+- [Fixed] A data folder that was moved can be chosen where it is now
+
+### Day screen
+- [Changed] N orders is now N labels
+- [Fixed] No amend or revert of a batch another PC amended meanwhile
+
+### Reprint
+- [New] Either Order ID of a label of two orders finds it
+
+### Reading labels
+- [New] A label of two orders keeps both Order IDs
+- [Improved] An answer to a problem of a big batch shows sooner
+- [Improved] Cancel asks before it drops the files listed
+- [Fixed] Amend no longer lists its own PDFs twice when they are added again
+- [Fixed] Amend keeps an order picked over an earlier batch's
+- [Fixed] A picked copy stays picked when an Order ID is typed elsewhere
+- [Fixed] A PDF dropped just as a read ends is no longer lost
+
+### Sort screen
+- [Changed] N orders is now N labels
+
+### Batch and day summary
+- [Changed] Orders for what was sold, labels for what is packed
+- [New] Inputs and each batch say how many orders are combined
+- [Fixed] The day summary counts an order saved in two batches once
+- [Fixed] The day summary counts a group's contents as the Day page does
+
+### Stats page
+- [Changed] Orders for what was sold, labels for what is packed
+- [Improved] Save to PDF is grey while labels are read
+
+### Search
+- [New] Either Order ID of a label of two orders finds it
+- [New] The export has both Order IDs of such a label
+- [Changed] N orders is now N labels
+- [Improved] One word, Variant, for what the platform calls Variation
+- [Fixed] A cancelled export keeps the file that was there
+- [Fixed] An order in two batches of a date opens one card at a time
+
+### Reminders
+- [New] Either Order ID of a label of two orders finds it
+
+### Sort rules
+- [Improved] Cancel asks before it drops changes
+
+### Parse rules
+- [Fixed] A keyword typed twice no longer breaks the label profiles
+
+### Settings
+- [New, To do] Add second Order IDs to older dates: Check data, Check all, Fix
+- [Improved] Check data reads labels again three times as fast
+
+### Whole app
+- [Improved] Cleanup opens four times as fast
+- [Fixed] A date saved by a newer version is never written over
+- [Fixed] Delete Output PDFs keeps PDFs that cannot be made again
+- [Fixed] Delete All PDFs can be tried again after a PDF was open
+- [Fixed] A screen opened while labels are read stays open after the read
+
 ## 0.13.0-alpha.12 — 2026-12-31
 
 ### Day screen
