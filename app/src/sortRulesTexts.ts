@@ -25,7 +25,7 @@ export const sortRulesTexts = {
   theRule: (rule: string) => `the sort rule ${rule}`,
   theFile: "the file",
   // The groups card's head: the groups, and the count column while a batch is open.
-  groups: "Group",
+  groups: "Groups",
   inBatchHead: (n: number) => `In batch ${n}`,
   ruleName: "Rule name",
   // **+ New rule** starts with one group `Z Lainnya`, or copies the rule shown.
@@ -53,7 +53,7 @@ export const sortRulesTexts = {
   fixMistake: "Fix the mistake in red first",
   takesRest: "No filter: takes all other orders",
   // Drawn after a plus icon.
-  addGroup: "Add group",
+  addGroup: "New group",
   editFile: "Edit file as text",
   unsaved: "Unsaved changes",
   fileText: "config.toml",
@@ -70,24 +70,36 @@ export const sortRulesTexts = {
   moveDown: "Move down",
   // Why a group beside the one with no filter cannot trade places with it.
   restStaysLast: "The group with no filter stays last",
-  // The boxes: **All of these** / **Any of these**, rows and boxes inside boxes.
+  // What a box says of its conditions.
   allOf: "All of these",
   anyOf: "Any of these",
-  addCondition: "+ condition",
-  addBox: "+ group",
-  removeBox: "× group",
-  // A row's ×.
-  removeCondition: "Remove",
-  not: "not",
+  noneOf: "None of these",
+  notAllOf: "Not all of these",
+  // A box of items says first which items of the order it is about, then, once it has two conditions
+  // or more, how many of them such an item matches.
+  everyItem: "Every item",
+  anyItem: "At least one item",
+  noItem: "No item",
+  notEveryItem: "Not every item",
+  matchesAll: "matches all of these",
+  matchesAny: "matches any of these",
+  // Each drawn after a plus icon.
+  addCondition: "Condition",
+  addBox: "Condition group",
+  addItemsBox: "Item conditions",
+  // The × of a row and of a box.
+  remove: "Remove",
   // The fold under a typed filter, and what it shows.
   helpExamples: "Examples",
   examples: [
-    "name contains \"sepatu\"",
-    "total_quantity = 1",
-    "tracking_id starts_with \"JY\"",
-    "courier equals \"jnt-express\"",
-    "courier is_empty",
+    "items.all(name.contains(\"sepatu\") and name.contains(\"samping\"))",
+    "items.all(name.contains(\"sepatu\") and (variant == \"\" or variant.contains(\"hitam\")))",
+    "items.any(name.contains(\"spion\") or name.contains(\"knalpot\"))",
+    "not items.any(name.contains(\"sepatu\"))",
+    "total_quantity == 1",
+    "tracking_id.starts_with(\"JY\")",
+    "courier != \"jnt-express\"",
+    "courier == \"\"",
     "ship_by < \"2026-10-07\"",
-    "not name contains \"sepatu\" and (name contains \"spion\" or name contains \"knalpot\")",
   ],
 } as const;

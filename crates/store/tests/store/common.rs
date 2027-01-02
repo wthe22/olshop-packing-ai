@@ -7,7 +7,8 @@ use jiff::civil::date;
 use packing_engine::ids::{BatchId, OrderId, PdfId};
 use packing_engine::record::{BatchSaved, OutputFile};
 use packing_store::{
-    DateFiles, DateFolder, MakePdf, Operation, OperationKind, input_path, working_of,
+    DateFiles, DateFolder, MakePdf, Operation, OperationKind, Records, input_path, sha256_of,
+    unseal, working_of,
 };
 use testkit::TempDir;
 
@@ -104,6 +105,26 @@ pub fn commit_batch(folder: &DateFolder, saved: BatchSaved, amends: bool, tag: &
     assert!(after.is_empty(), "{after:?}");
     assert!(no_change_left(folder));
     files
+}
+
+/// `records` as 4.0 wrote them: `day.toml` without its syntax and its filter in the words of then,
+/// the pages under their name of then.
+pub fn in_format_4_0(records: &mut Records) {
+    let (body, _) = unseal(&records.day_toml).unwrap();
+    let body = body
+        .replace(
+            "schema = \"4.1\"\nsort_rule_syntax = 2\n",
+            "schema = \"4.0\"\n",
+        )
+        .replace(
+            "items.any(name.contains(\"sepatu\"))",
+            "name contains \"sepatu\"",
+        );
+    let data = TempDir::new("seal");
+    let file = data.path().join("day.toml");
+    fs::write(&file, &body).unwrap();
+    records.day_toml = format!("{body}# sha256: {}\n", sha256_of(&file).unwrap());
+    records.checksum_toml = (records.checksum_toml).replace("label-pages.csv", "pages.csv");
 }
 
 /// No change of the date is left in `working/`.

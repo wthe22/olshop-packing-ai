@@ -90,9 +90,9 @@ fn a_cleanup_deletes_the_known_pdfs_and_keeps_every_other_file() {
             "backup.pdf",
             "checksum.toml",
             "day.toml",
+            "label-pages.csv",
             "notes.txt",
             "order-contents.csv",
-            "pages.csv",
             "problems.toml",
             "summary.toml",
             "update-0.8.0"

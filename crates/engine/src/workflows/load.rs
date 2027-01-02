@@ -51,14 +51,7 @@ impl File<'_> {
         let found = schema.get_ref();
         let message = match Schema::parse(found).map(|version| expected.fit(version)) {
             Some(SchemaFit::Reads) => return Ok(()),
-            Some(SchemaFit::Newer) => {
-                return Err(WorkflowsError {
-                    file: self.name,
-                    line: 0,
-                    col: 0,
-                    message: saved_by_a_newer_version(self.name),
-                });
-            }
+            Some(SchemaFit::Newer) => return Err(self.newer()),
             Some(SchemaFit::Older) => format!(
                 "format {found} is too old: this version of the app reads {}{}",
                 expected.family(),
@@ -68,9 +61,19 @@ impl File<'_> {
         };
         Err(self.error(&schema.span(), message))
     }
+
+    /// The file is of a format, or of a syntax of its sort rules, above this copy's.
+    pub(super) fn newer(&self) -> WorkflowsError {
+        WorkflowsError {
+            file: self.name,
+            line: 0,
+            col: 0,
+            message: saved_by_a_newer_version(self.name),
+        }
+    }
 }
 
-/// Why `file`, of a major above the one this copy writes, is not opened.
+/// Why `file`, of a format above this copy's, is not opened.
 pub fn saved_by_a_newer_version(file: &str) -> String {
     format!("{file} was saved by a newer version of the app. Update the app to open it.")
 }

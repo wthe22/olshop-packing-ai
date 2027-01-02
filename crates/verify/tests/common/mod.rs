@@ -70,7 +70,7 @@ impl Drop for Folder {
     }
 }
 
-/// A date's `day.toml`, `pages.csv`, `order-contents.csv` and `problems.toml`.
+/// A date's `day.toml`, `label-pages.csv`, `order-contents.csv` and `problems.toml`.
 #[derive(Clone)]
 pub struct Files {
     pub day: String,
@@ -92,12 +92,18 @@ impl Files {
 
     pub fn write(&self, dir: &Path) {
         fs::write(dir.join("day.toml"), &self.day).unwrap();
-        fs::write(dir.join("pages.csv"), &self.pages).unwrap();
+        let older = self.day.starts_with("schema = \"4.0\"");
+        let pages = if older {
+            "pages.csv"
+        } else {
+            "label-pages.csv"
+        };
+        fs::write(dir.join(pages), &self.pages).unwrap();
         fs::write(dir.join("order-contents.csv"), &self.contents).unwrap();
         fs::write(dir.join("problems.toml"), &self.problems).unwrap();
     }
 
-    /// `pages.csv` with the row of `page` taken out.
+    /// `label-pages.csv` with the row of `page` taken out.
     pub fn without_page(&mut self, page: u16) {
         let start = format!("1,{page},");
         let kept: Vec<&str> = (self.pages.lines())
@@ -112,7 +118,8 @@ fn day_toml(batch: u8) -> String {
     let zero = "0".repeat(64);
     let time = "2026-10-08T09:00:00+07:00";
     format!(
-        r#"schema = "4.0"
+        r#"schema = "4.1"
+sort_rule_syntax = 2
 date = "{DATE}"
 
 [input_pdfs.1]

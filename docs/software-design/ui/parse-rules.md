@@ -147,7 +147,7 @@ under the list.
 - **Delete**, only for a courier that is written, asks *Delete Grab?* — *Saved orders will show the ID
   grab instead of the name Grab.* (with *Its 2 label profiles will also be deleted.* first when it has any) [Delete] [Cancel], then
   takes the courier and its profiles out of the file. It is grey while a sort rule picks the courier
-  (`courier equals`), with *Used by the sort rule harian* as its tooltip.
+  (`courier ==`), with *Used by the sort rule harian* as its tooltip.
 - **Save** writes the name; its code stays, so saved orders and sort rules keep it. A new courier stays
   open after **Save**, now written.
 

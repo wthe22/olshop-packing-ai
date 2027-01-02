@@ -9,7 +9,7 @@ use std::str::FromStr;
 
 use toml_edit::{ArrayOfTables, DocumentMut, Item, Table};
 
-use super::config_file::courier_equals;
+use super::config_file::couriers_compared;
 use super::edit::set_text;
 use super::profiles::{ProfileEdit, TrackingEdit, add_profile_to};
 use super::{Workflows, WorkflowsError, load_workflows};
@@ -112,7 +112,7 @@ pub fn delete_courier(
     Ok((written, workflows))
 }
 
-/// The first sort rule with a filter that picks the courier by its code (`courier equals`).
+/// The first sort rule with a filter that compares the courier's code (`courier ==`, `courier !=`).
 pub fn rule_picking<'a>(workflows: &'a Workflows, code: &CourierCode) -> Option<&'a str> {
     workflows
         .sort_rules
@@ -122,9 +122,9 @@ pub fn rule_picking<'a>(workflows: &'a Workflows, code: &CourierCode) -> Option<
                 .iter()
                 .filter_map(|group| group.filter.as_ref())
                 .any(|filter| {
-                    courier_equals(&filter.condition)
+                    couriers_compared(&filter.condition)
                         .iter()
-                        .any(|value| value.trim().eq_ignore_ascii_case(code.as_str()))
+                        .any(|value| value.eq_ignore_ascii_case(code.as_str()))
                 })
         })
         .map(|rule| rule.name.as_str())

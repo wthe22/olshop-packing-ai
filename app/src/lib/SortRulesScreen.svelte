@@ -9,6 +9,7 @@
   import { askBefore, leaveUnsaved } from "./leaving";
   import { confirmBox } from "./confirm.svelte";
   import * as api from "./api/rules";
+  import { accountsList, NO_ACCOUNT } from "./api/accounts";
   import type { Courier } from "./api/couriers";
   import { openingRule } from "./sortRules";
   import { texts } from "../texts";
@@ -43,6 +44,7 @@
   let lastUsed = $state<string | null>(null);
   let current = $state("");
   let couriers = $state<Courier[]>([]);
+  let accounts = $state<string[]>([]);
   let generalError = $state<string | null>(null);
   let loadError = $state<string | null>(null);
   let busy = $state(false);
@@ -78,12 +80,13 @@
   onMount(() => askBefore(mayLeave));
 
   // The rules of the file with their switches, the rule used last, the file's text and the
-  // couriers; the open draft's rule and the preselected one for the first rule to show.
+  // couriers; the accounts; the open draft's rule and the preselected one for the first rule to show.
   async function loadList() {
-    const [view, preselect] = await Promise.all([api.rulesList(), api.sortRules()]);
+    const [view, preselect, listed] = await Promise.all([api.rulesList(), api.sortRules(), accountsList()]);
     rules = view.rules;
     lastUsed = preselect.last_used;
     couriers = view.couriers;
+    accounts = [...listed.map((account) => account.name), NO_ACCOUNT];
     fileText = savedText = view.text;
     return { view, preselect };
   }
@@ -376,6 +379,7 @@
             {entry}
             {draftBatch}
             {couriers}
+            {accounts}
             {ruleOrder}
             upOff={moveOff(entries, index, -1)}
             downOff={moveOff(entries, index, 1)}
@@ -520,6 +524,8 @@
     padding: 0.65rem 0;
     border-top: 1px solid var(--border);
     background: var(--header-bg);
+    /* Over the line of pixels a scaled screen leaves between the foot and the panel's edge. */
+    box-shadow: 0 3px 0 var(--header-bg);
   }
 
   .spacer {

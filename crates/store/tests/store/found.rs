@@ -42,27 +42,27 @@ fn a_dates_live_orders_are_found_by_their_fields() {
     let seventh = day(&october(&data, 7), batch(1, outputs(1)));
     let cases = [
         (
-            "order_id equals \"580000000000000002\"",
+            "order_id == \"580000000000000002\"",
             vec!["580000000000000002"],
         ),
         (
-            "tracking_id starts_with \"jy0000000003\"",
+            "tracking_id.starts_with(\"jy0000000003\")",
             vec!["580000000000000003"],
         ),
         (
-            "name contains \"spion\" and line_quantity = 2",
+            "items.any( name.contains(\"spion\") and quantity == 2 )",
             vec!["580000000000000002"],
         ),
         (
-            "seller_sku equals \"SELL-SEP-01\" and variation equals \"honda\"",
+            "items.all( sku == \"SELL-SEP-01\" and variant == \"honda\" )",
             vec!["580000000000000001", "580000000000000003"],
         ),
         (
-            "courier equals \"jnt-express\" and ship_by = \"2026-10-08\" and total_quantity = 1",
+            "courier == \"jnt-express\" and ship_by == \"2026-10-08\" and total_quantity == 1",
             vec!["580000000000000001", "580000000000000003"],
         ),
         (
-            "display_name equals \"Sepatu Standar Samping Motor — honda\"",
+            "items.any( display_name == \"Sepatu Standar Samping Motor — honda\" )",
             vec!["580000000000000001", "580000000000000003"],
         ),
     ];
@@ -125,8 +125,11 @@ fn a_label_for_two_orders_is_found_by_either_id_as_saved() {
         read.left_out[0].read.other_ids.ids,
         std::slice::from_ref(&other)
     );
-    for filter in ["equals", "contains", "starts_with"] {
-        let filter = format!("order_id {filter} \"{other}\"");
+    for filter in [
+        format!("order_id == \"{other}\""),
+        format!("order_id.contains(\"{other}\")"),
+        format!("order_id.starts_with(\"{other}\")"),
+    ] {
         assert_eq!(ids(&seventh, &filter), [first], "{filter}");
     }
     let found = find(&seventh, &other).unwrap();

@@ -1,5 +1,5 @@
 //! `order-contents.csv`: a row for each item of each order content, a content's rows together,
-//! sorted by `content_id`. A content with no items has no rows: a row of `pages.csv` that names
+//! sorted by `content_id`. A content with no items has no rows: a row of `label-pages.csv` that names
 //! none has no item lines read.
 
 use std::collections::BTreeMap;

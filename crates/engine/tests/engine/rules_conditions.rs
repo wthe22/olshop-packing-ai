@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 use std::fs;
 
 use jiff::civil::Date;
+use packing_engine::ids::OrderId;
 use packing_engine::names::NameSeparators;
 use packing_engine::orders::shown_variation;
 use packing_engine::rules::{
@@ -25,6 +26,8 @@ struct Fixture {
 #[serde(deny_unknown_fields)]
 struct Order {
     order_id: String,
+    #[serde(default)]
+    other_order_ids: Vec<OrderId>,
     tracking_id: String,
     courier: String,
     ship_by: Option<Date>,
@@ -72,6 +75,10 @@ impl FilterFields for Order {
 
     fn order_id(&self) -> &str {
         &self.order_id
+    }
+
+    fn other_order_ids(&self) -> &[OrderId] {
+        &self.other_order_ids
     }
 
     fn tracking_id(&self) -> &str {

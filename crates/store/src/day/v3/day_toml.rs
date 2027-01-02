@@ -4,11 +4,13 @@
 
 use jiff::civil::Date;
 use packing_engine::ids::{BatchId, PdfId};
-use packing_engine::record::{Datetime, LabelSortRule, LeftOutCopy, LeftOutPages, Sha256};
+use packing_engine::label_order::LabelOrder;
+use packing_engine::record::{Datetime, LeftOutCopy, LeftOutPages, Sha256};
 use packing_engine::schema::Schema;
 use serde::Deserialize;
 
 use super::super::numbered::Numbered;
+use super::super::sort_rules::own_order_by;
 
 /// 3.1: the date's truth; a group's `press_print_time` and `is_printed`; an input's `shops`.
 /// 3.2: a batch's `left_out_pages`.
@@ -21,7 +23,7 @@ pub(super) struct Root {
     #[serde(default)]
     pub input_pdfs: Numbered<LabelPdf>,
     #[serde(default)]
-    pub label_sort_rules: Numbered<LabelSortRule>,
+    pub label_sort_rules: Numbered<SortRule>,
     #[serde(default)]
     pub label_batches: Vec<LabelBatch>,
 }
@@ -31,6 +33,23 @@ pub(super) struct LabelPdf {
     pub filename: String,
     pub hash_sha256: Sha256,
     pub page_count: u16,
+}
+
+#[derive(Deserialize)]
+pub(super) struct SortRule {
+    pub name: String,
+    #[serde(default, deserialize_with = "own_order_by")]
+    pub label_order: Option<LabelOrder>,
+    pub label_groups: Vec<GroupRule>,
+}
+
+#[derive(Deserialize)]
+pub(super) struct GroupRule {
+    pub code: String,
+    pub name: String,
+    pub filter: Option<String>,
+    #[serde(default, deserialize_with = "own_order_by")]
+    pub label_order: Option<LabelOrder>,
 }
 
 #[derive(Deserialize)]

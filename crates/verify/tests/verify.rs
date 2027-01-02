@@ -250,7 +250,7 @@ fn files_that_do_not_add_up_are_found_each_by_its_type() {
         ),
         (
             "a new day.toml that does not read",
-            |f| f.day = f.day.replace("schema = \"4.0\"", "schema = "),
+            |f| f.day = f.day.replace("schema = \"4.1\"", "schema = "),
             "day.toml cannot be read",
             MISSING,
         ),
@@ -351,14 +351,20 @@ fn a_batch_number_and_the_other_live_batches_are_checked() {
         ),
         "{joined:?}"
     );
-    let mut broken = Files::of(1);
-    broken.pages = "pdf_id\n".into();
-    let current = Save {
-        current: Some(broken),
-        ..Save::right()
+    for (schema, says) in [
+        ("4.1", "label-pages.csv cannot be read"),
+        ("4.0", "\\pages.csv cannot be read"),
+    ] {
+        let mut broken = Files::of(1);
+        broken.day = broken.day.replace("\"4.1\"", &format!("\"{schema}\""));
+        broken.pages = "pdf_id\n".into();
+        let current = Save {
+            current: Some(broken),
+            ..Save::right()
+        }
+        .verify(&format!("current-broken-{schema}"));
+        assert!(has(&current, says), "{current:?}");
     }
-    .verify("current-broken");
-    assert!(has(&current, "pages.csv cannot be read"), "{current:?}");
 }
 
 #[test]
@@ -571,7 +577,8 @@ fn an_output_page_that_is_not_the_pages_place_is_found() {
         ..Save::right()
     }
     .verify("output-page");
-    let text = "order 580000000000000103 is on page 4 of its group PDF, but pages.csv says page 5";
+    let text =
+        "order 580000000000000103 is on page 4 of its group PDF, but label-pages.csv says page 5";
     assert!(has(&findings, text), "{findings:?}");
 }
 

@@ -72,11 +72,11 @@ pub const CONFIG_FILE: &str = "config.toml";
 /// the owner's migration at start ([`migrate_parser`]).
 pub const PARSER_SCHEMA: Schema = Schema::new(2, 0);
 
-/// The schema of `config.toml`: 2.0 since v0.11.0-alpha.4, which names the sort rules as a date's
-/// `day.toml` does (`sort_rules`, `groups`, `order_by`) and gives every rule its order. A 1.x file is
+/// The schema of `config.toml`: 3.0 since v0.13.0-alpha.14, which says how its sort rules are written
+/// (`sort_rule_syntax`). A change of that syntax alone raises only its own number. A 1.x or 2.x file is
 /// converted in memory ([`convert_config`]) and written only by the owner's migration at start
 /// ([`migrate_config`]).
-pub const CONFIG_SCHEMA: Schema = Schema::new(2, 0);
+pub const CONFIG_SCHEMA: Schema = Schema::new(3, 0);
 
 /// The parser the program carries: its couriers and their label profiles, the channel strips that
 /// are not couriers, the Order ID rules, the ship-by rules and the packing-list headings.

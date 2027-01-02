@@ -63,7 +63,7 @@ others ([New batch](../ui/new-batch.md)); one is taken off before the batch goes
 
 At most one copy of each repeated order stays in a batch; the app never writes two and never merges them
 ([D-APP-23](../decisions/app-features.md)). A pick that leaves out every order of the batch is refused. An
-order saved earlier is compared on its tracking ID, courier and page count, which the date's `pages.csv`
+order saved earlier is compared on its tracking ID, courier and page count, which the date's `label-pages.csv`
 holds.
 
 A pick names its copy by file and page, so it stays that copy's when an Order ID given later makes another page an
@@ -76,7 +76,7 @@ Each order with **one** copy's pages and **one** copy's item lines; the `Qty Tot
 copy. The plan, the order contents and the numbers see the orders as if the repeats had never been in the
 inputs.
 
-Every copy left out keeps its rows in `pages.csv`, in no group, with its Order ID; its reason is a problem
+Every copy left out keeps its rows in `label-pages.csv`, in no group, with its Order ID; its reason is a problem
 of its first page in `problems.toml` ([files](../data/files.md#problemstoml)): `repeat` (a copy of the batch
 is printed), `changed_copies` (no copy is) or `saved_earlier` (another batch of the date printed it).
 The Day card lists them (**Left out ▸**), the verifier counts them in the ledger

@@ -17,24 +17,28 @@ them ([D-UI-45](../decisions/ui.md)).
 │ │ 2 Then by [Product name    ▾] (A to Z|Z to A)            ↑ ↓ ×                      │ │
 │ │ + Then by                                                                           │ │
 │ ├────────────────────────────────────────────────────────────────────────────────────┤ │
-│ │ GROUP  An order goes into the first group it matches.               IN BATCH 3      │ │
+│ │ GROUPS  An order goes into the first group it matches.              IN BATCH 3      │ │
 │ ├────────────────────────────────────────────────────────────────────────────────────┤ │
 │ │ [A] [Sepatu          ] [Boxes|Text]  ↑ ↓ 🗑                                      130 │ │
-│ │      All of these ▾  [ ] not                                                        │ │
-│ │      [Product name ▾] [contains ▾] [sepatu              ]  [ ] not  ×               │ │
-│ │      [+ condition] [+ group]                                                        │ │
+│ │      [All of these ▾]  + Condition  + Condition group  + Item conditions            │ │
+│ │      ┌──────────────────────────────────────────────────────────────────────┐       │ │
+│ │      │ [Every item ▾] [matches all of these ▾]  + Condition  + Condit…  × │       │ │
+│ │      │ [Product name ▾] [contains ▾] [sepatu           ] ×                  │       │ │
+│ │      │ [Variant      ▾] [contains ▾] [hitam            ] ×                  │       │ │
+│ │      └──────────────────────────────────────────────────────────────────────┘       │ │
+│ │      [Total quantity ▾] [= ▾] [1  ] ×                                               │ │
 │ │      [✓] Own label order                                                            │ │
 │ │          1 Sort by [Ship by ▾] (Earliest first|Latest first)  ↑ ↓ ×                 │ │
 │ │          + Then by                                                                  │ │
 │ ├────────────────────────────────────────────────────────────────────────────────────┤ │
 │ │ [B] [Spion & Knalpot ] [Boxes|Text]  ↑ ↓ 🗑                                       20 │ │
-│ │      All of these ▾ … (a box inside a box: Any of these ▾ …)                        │ │
+│ │      … (a box inside a box: [Any of these ▾] …)                                     │ │
 │ ├────────────────────────────────────────────────────────────────────────────────────┤ │
 │ │ [Z] [Lainnya         ]               ↑ ↓ 🗑                                      106 │ │
 │ │      [✓] No filter: takes all other orders                                          │ │
 │ │      [ ] Own label order  Same as the rule: Total quantity High to low, then by …   │ │
 │ ├────────────────────────────────────────────────────────────────────────────────────┤ │
-│ │ + Add group                                                                         │ │
+│ │ + New group                                                                         │ │
 │ └────────────────────────────────────────────────────────────────────────────────────┘ │
 │ Edit file as text                                 Unsaved changes  [Cancel]  [Save]    │
 └────────────────────────────────────────────────────────────────────────────────────────┘
@@ -89,28 +93,42 @@ The rule shown is one card: its head is the rule, its rows the groups.
   letters), **Boxes | Text** for its filter, then **↑ ↓** and **🗑** (asks first) right after it, in one
   column from group to group as the label order's rows have theirs, and at the right the count it takes in
   the open batch. The filter
-  stands under the name, no wider than a line can be read in one glance (58 rem). The last
+  stands under the name, its boxes as wide as their rows, its text no wider than a line can be read in one
+  glance (58 rem). The last
   group may have no filter: its tick **No filter: takes all other orders** replaces the filter, and it stays
   last: the arrow that would move another group past it is greyed with *The group with no filter stays last*.
-  **+ Add group** at the foot of the card adds one above it.
-- **A box** is **All of these** (*and*) or **Any of these** (*or*), switched with its **▾**; it holds rows and
-  other boxes. **+ condition** adds a row, **+ group** a box inside; **×** removes a row, **× group** a box.
-  An empty box is an error: *A group has no conditions. Add one or remove the group.*, or *Add a
-  condition.* for the outer one.
+  **+ New group** at the foot of the card adds one above it.
+- **A box** says on its own line how its parts are joined: **All of these** (*and*), **Any of these** (*or*), **None of
+  these** or **Not all of these**. It holds conditions and other boxes. What can be added to it stands on the same line:
+  **+ Condition** adds a condition, **+ Condition group** a box with one condition to fill in, **+ Item conditions** a box
+  about the order's items. **×** removes a condition or a box, and a box goes with its last condition. The outer box has
+  no frame and no **×**; emptied, it is an error, *Add a condition.*
+  Each × of a box stands in one column, and what is added gets the cursor in its value.
+- **A box of item conditions** is about one and the same item. Its first list says which items of the order: **Every
+  item**, **At least one item**, **No item** or **Not every item**. Once it holds two parts, a second list says how such an
+  item matches them: **matches all of these** or **matches any of these**. Its conditions and the boxes inside it offer the
+  fields of an item only, and it holds no other box of item conditions
+  ([the items of an order](../rules-file/conditions.md#the-items-of-an-order)).
+- **An item's field outside such a box** (*Product name contains sepatu* on its own) takes an order when at least one
+  item has it, and *does not contain* when no item has it.
 - **A condition** is one comparison, field · operator · value:
-  - **Field**: Product name (`name`), Display name, Variant, Seller SKU, Item quantity, Total quantity,
-    Different items (`distinct_items`), Courier, Order ID, Tracking ID, Ship by
-    ([fields](../rules-file/conditions.md#fields)).
-  - **Operator**: text — contains, equals, starts with, and *is unknown* (Courier, Tracking ID) or *is
-    empty* (the other text fields), which takes no value; number and date — =, ≠, <, ≤, >, ≥.
+  - **Field**: of an item Product name (`name`), Display name, Variant, Seller SKU, Item quantity (`quantity`); of the
+    order Total quantity, Different items (`distinct_items`), Courier, Account, Shop, Address, Order ID, Tracking ID,
+    Ship by ([fields](../rules-file/conditions.md#fields)).
+  - **Operator**: text — *contains*, *equals*, *starts with* and *is empty*, each with its opposite after it (*does not
+    contain*, *does not equal*, *does not start with*, *is not empty*); on Courier and Tracking ID the last two read *is
+    unknown* and *is known*. *Is empty* and its opposite take no value. Number and date — =, ≠, <, ≤, >, ≥.
   - **Value**: typed without quotes; a whole number for a number field; `2026-10-07` for Ship by, any other text
     refused with *Ship by needs a date typed as yyyy-mm-dd, for example 2026-12-31.* Courier
     *equals* is a list of the couriers by name, stored by code; Courier *contains* and *starts with* take
     typed text, matched against the couriers' names (`J&T` takes J&T Express and J&T Cargo,
     [D-RULES-4](../decisions/rules.md)). Switching between them carries the value over: a picked courier
-    becomes its name, typed text picks the first courier whose name holds it. A wrong value is red with the
-    language's message.
-- **not** (per row and per box) reverses it: a row of B reads "name does not contain sepatu".
+    becomes its name, typed text picks the first courier whose name holds it. Account *equals* is a list of the
+    accounts, *No account* last; an account the filter names and that is gone stands in the list too. A wrong value is red
+    with the language's message.
+- **A typed `not`** shows in the lists: on a text the opposite operator, on a number the opposite sign, on a box its
+  opposite. A date `not` before or after one, and a `not` on an item's number outside a box of item conditions, have no
+  opposite sign and show as a box *None of these* around the condition.
 - **Own label order**, under the filter, gives the group a label order of its own, starting as the rule's,
   in the same rows under the tick; unticked, the line says the rule's in words: *Same as the rule: Total
   quantity High to low, then by …*, or *Same as the rule: Read order*.

@@ -29,7 +29,8 @@ const tree = {
   root: {
     kind: "all",
     not: false,
-    children: [{ Row: { not: false, field: "tracking_id", operator: "equals", value: { text: "JY" } } }],
+    items: null,
+    children: [{ Row: { not: false, field: "tracking_id", operator: "==", value: { text: "JY" } } }],
   },
 };
 
@@ -52,12 +53,13 @@ function backend(extra = {}) {
         { field: "order_content", direction: "ascending" },
       ],
       groups: [
-        { code: "SN", name: "Same day", filter: 'tracking_id = "JY"', label_order: null, origin: 0 },
+        { code: "SN", name: "Same day", filter: 'tracking_id == "JY"', label_order: null, origin: 0 },
         { code: "R", name: "Rest", filter: null, label_order: null, origin: 1 },
       ],
     }),
+    accounts_list: () => [{ name: "Toko Alfa", shops: ["Toko Alfa"] }],
     filter_to_tree: () => tree,
-    tree_to_filter: () => 'tracking_id = "JY"',
+    tree_to_filter: () => 'tracking_id == "JY"',
     rules_check: ({ card }) => ({
       errors: card.groups.map(() => null),
       general: null,
@@ -164,7 +166,7 @@ test("the last key removed leaves the read order, saved as no key; Sort by adds 
   assert.equal(screen.getAllByText(order.asRule(order.read)).length, 2);
   await fireEvent.click(button(order.addFirst));
   assert.equal(screen.getAllByRole("combobox", { name: order.field }).length, 1);
-  await fireEvent.click(screen.getByRole("button", { name: order.removeKey }));
+  await fireEvent.click(screen.getAllByRole("button", { name: order.removeKey })[0]);
   await fireEvent.click(button(words.save));
   await waitFor(() => assert.ok(calls.some((call) => call.command === "rules_save")));
   const { card } = calls.find((call) => call.command === "rules_save").args;
@@ -184,6 +186,82 @@ test("a group is deleted only when its question is answered yes", async () => {
   yes = true;
   await fireEvent.click(screen.getAllByTitle(words.delete)[0]);
   await waitFor(() => assert.deepEqual(codes(), ["R"]));
+});
+
+test("item conditions say which items, and offer an item's fields alone", async () => {
+  const calls = backend();
+  draw();
+  await waitFor(() => assert.deepEqual(codes(), ["SN", "R"]));
+  const box = () => document.querySelector(".boxes .group");
+  const lists = (part) => [...part.querySelectorAll("select")].map((list) => [...list.options].map((option) => option.textContent));
+  await fireEvent.click(button(words.addItemsBox));
+  const ofItem = ["Product name", "Display name", "Variant", "Seller SKU", "Item quantity"];
+  const whichItems = [words.everyItem, words.anyItem, words.noItem, words.notEveryItem];
+  const head = () => box().querySelector(".head");
+  assert.deepEqual(lists(head()), [whichItems], "one condition is joined with nothing");
+  assert.deepEqual(lists(box().querySelector(".row"))[0], ofItem);
+  await fireEvent.change(box().querySelector("select"), { target: { value: "not any" } });
+  await fireEvent.click(within(box()).getByRole("button", { name: words.addBox }));
+  assert.deepEqual(lists(head()), [whichItems, [words.matchesAll, words.matchesAny]], "two are");
+  const inner = () => box().querySelector(".group");
+  assert.deepEqual(lists(inner().querySelector(".row"))[0], ofItem, "a box in it too");
+  assert.equal(screen.getAllByRole("button", { name: words.addItemsBox }).length, 1, "none inside it");
+  const sent = calls.findLast((call) => call.command === "tree_to_filter").args.tree.root.children[1].Group;
+  const row = { Row: { not: false, field: "name", operator: "contains", value: { text: "" } } };
+  assert.deepEqual(sent, {
+    kind: "all",
+    not: true,
+    items: "any",
+    children: [row, { Group: { kind: "all", not: false, items: null, children: [row] } }],
+  });
+  await fireEvent.click(within(inner()).getAllByTitle(words.remove)[1]);
+  assert.equal(inner(), null, "a box goes with its last condition");
+  await fireEvent.click(within(head()).getByTitle(words.remove));
+  assert.equal(box(), null);
+});
+
+test("a condition and a box are turned around in their own lists", async () => {
+  const calls = backend();
+  draw();
+  await waitFor(() => assert.deepEqual(codes(), ["SN", "R"]));
+  const root = () => calls.findLast((call) => call.command === "tree_to_filter").args.tree.root;
+  const change = (part, value) => fireEvent.change(document.querySelector(part), { target: { value } });
+  await change(".boxes > .row .second", "not starts_with");
+  assert.deepEqual([root().children[0].Row.not, root().children[0].Row.operator], [true, "starts_with"]);
+  await change(".boxes > .row .first", "total_quantity");
+  assert.deepEqual([root().children[0].Row.not, root().children[0].Row.operator], [false, "=="]);
+  await change(".boxes > .head select", "not any");
+  assert.deepEqual([root().not, root().kind], [true, "any"]);
+});
+
+test("what is added to a box gets the cursor in its value", async () => {
+  backend();
+  draw();
+  await waitFor(() => assert.deepEqual(codes(), ["SN", "R"]));
+  const boxes = document.querySelector(".boxes");
+  const typedIn = (part) => assert.equal(document.activeElement, [...part.querySelectorAll(".value")].at(-1));
+  await fireEvent.click(within(boxes).getByRole("button", { name: words.addCondition }));
+  await waitFor(() => typedIn(boxes));
+  await fireEvent.click(within(boxes).getByRole("button", { name: words.addItemsBox }));
+  await waitFor(() => typedIn(boxes.querySelector(".group")));
+});
+
+test("Account equals picks from the accounts, one that is gone among them while the filter names it", async () => {
+  backend({
+    filter_to_tree: () => ({
+      root: {
+        kind: "all",
+        not: false,
+        items: null,
+        children: [{ Row: { not: false, field: "account", operator: "==", value: { text: "Toko Lama" } } }],
+      },
+    }),
+  });
+  draw();
+  await waitFor(() => assert.deepEqual(codes(), ["SN", "R"]));
+  const picks = document.querySelector(".boxes select.value");
+  assert.equal(picks.value, "Toko Lama");
+  assert.deepEqual([...picks.options].map((option) => option.textContent), ["Toko Lama", "Toko Alfa", "No account"]);
 });
 
 test("another rule's tab with unsaved changes asks first; a no stays on the rule", async () => {

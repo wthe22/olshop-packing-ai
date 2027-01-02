@@ -69,7 +69,7 @@ shops = ["Toko Beta"]
 - **A label with no sender** (no `Pengirim` caption, or no name and no phone after it) is not asked about: its
   order has no shop and is under **No account**.
 - **Skip** on the shop prompt goes on to the plan and writes nothing: those orders are under **No account**,
-  their shop kept in `pages.csv` as read. Listing that shop in an account later moves them to it; it is
+  their shop kept in `label-pages.csv` as read. Listing that shop in an account later moves them to it; it is
   asked about again at the next read ([D-APP-58](../decisions/accounts.md)).
 
 ## Creating, renaming and deleting

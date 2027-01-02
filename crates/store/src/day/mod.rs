@@ -7,11 +7,12 @@ mod checksum_toml;
 mod contents_csv;
 mod csv;
 mod day_toml;
+mod label_pages_csv;
 pub(crate) mod numbered;
-mod pages_csv;
 mod problems_toml;
 mod read;
 mod seal;
+mod sort_rules;
 mod summary_toml;
 mod texts;
 pub(crate) mod v3;
@@ -28,10 +29,11 @@ pub use checksum_toml::CHECKSUM_TOML_SCHEMA;
 pub(crate) use checksum_toml::named as checksum_named;
 pub use contents_csv::{ORDER_CONTENTS_CSV_SCHEMA, read_date_contents};
 pub use day_toml::DAY_TOML_SCHEMA;
+pub use label_pages_csv::LABEL_PAGES_CSV_SCHEMA;
 pub use numbered::Numbered;
-pub use pages_csv::PAGES_CSV_SCHEMA;
 pub use problems_toml::{PROBLEM_TYPES, PROBLEMS_TOML_SCHEMA, VERIFIER_TYPES};
 pub use read::{Damage, DateText, read_day, read_day_head};
+pub(crate) use read::{data_files, is_newer, schema_of};
 pub use seal::unseal;
 pub(crate) use seal::{seal_holds, sealed};
 pub use summary_toml::{
@@ -41,25 +43,25 @@ pub use summary_toml::{
 pub(crate) use texts::texts;
 
 pub const DAY_TOML: &str = "day.toml";
-pub const PAGES_CSV: &str = "pages.csv";
+pub const LABEL_PAGES_CSV: &str = "label-pages.csv";
 pub const ORDER_CONTENTS_CSV: &str = "order-contents.csv";
 pub const PROBLEMS_TOML: &str = "problems.toml";
 pub const SUMMARY_TOML: &str = "summary.toml";
 pub const CHECKSUM_TOML: &str = "checksum.toml";
+/// The pages of a date of 4.0, taken out by the migration.
+pub const PAGES_CSV: &str = "pages.csv";
 /// The files of a date before 4.0, taken out by the migration.
 pub const ORDERS_CSV: &str = "orders.csv";
 pub const ORDER_CONTENTS_TOML: &str = "order-contents.toml";
 
-/// The files `checksum.toml` names.
-pub const CHECKED_FILES: [&str; 3] = [PAGES_CSV, ORDER_CONTENTS_CSV, PROBLEMS_TOML];
-
-/// Every file a date's records are, of 4.0 and before: none is an input or an output.
-pub const RECORD_FILES: [&str; 8] = [
-    PAGES_CSV,
+/// Every file a date's records are, of this copy's format and before: none is an input or an output.
+pub const RECORD_FILES: [&str; 9] = [
+    LABEL_PAGES_CSV,
     ORDER_CONTENTS_CSV,
     PROBLEMS_TOML,
     SUMMARY_TOML,
     CHECKSUM_TOML,
+    PAGES_CSV,
     ORDERS_CSV,
     ORDER_CONTENTS_TOML,
     DAY_TOML,

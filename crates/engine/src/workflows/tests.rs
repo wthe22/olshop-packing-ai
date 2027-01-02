@@ -70,7 +70,8 @@ const PARSER_HEAD: &str = "schema = \"2.0\"
 code = \"jnt\"
 name = \"J&T Express\"
 ";
-const CONFIG_HEAD: &str = "schema = \"2.0\"
+const CONFIG_HEAD: &str = "schema = \"3.0\"
+sort_rule_syntax = 2
 ";
 
 fn with_rule(groups: &str) -> String {
@@ -89,8 +90,8 @@ fn loaded(parser: &str, config: &str) -> Workflows {
 #[test]
 fn a_rule_file_with_filters_reads_its_groups_in_order() {
     let text = with_rule(
-        "[[sort_rules.groups]]\ncode = \"A\"\nname = \"Sepatu\"\nfilter = 'name contains \"sepatu\"'\n\
-         [[sort_rules.groups]]\ncode = \"B\"\nname = \"J&T\"\nfilter = '''\ncourier equals \"jnt\"\n'''\n\
+        "[[sort_rules.groups]]\ncode = \"A\"\nname = \"Sepatu\"\nfilter = 'items.any(name.contains(\"sepatu\"))'\n\
+         [[sort_rules.groups]]\ncode = \"B\"\nname = \"J&T\"\nfilter = '''\ncourier == \"jnt\"\n'''\n\
          [[sort_rules.groups]]\ncode = \"Z\"\nname = \"Lainnya\"\n",
     );
     let workflows = loaded(PARSER_HEAD, &text);
@@ -99,7 +100,7 @@ fn a_rule_file_with_filters_reads_its_groups_in_order() {
     assert_eq!(codes, ["A", "B", "Z"]);
     assert_eq!(
         rule.groups[1].filter.as_ref().unwrap().text,
-        "courier equals \"jnt\"\n"
+        "courier == \"jnt\"\n"
     );
 }
 
@@ -143,7 +144,7 @@ fn a_newer_minor_reads_and_its_unknown_keys_and_tables_are_passed_over() {
         "icon = \"star\"\n[[sort_rules.groups]]\ncode = \"Z\"\nname = \"Lainnya\"\nicon = \"box\"\n\
          [[printers]]\nname = \"P\"\n[future]\nmode = 1\n",
     )
-    .replace("2.0", "2.4");
+    .replace("3.0", "3.4");
     let workflows = loaded(NEWER_PARSER, &config);
     assert_eq!(workflows.couriers[0].name, "J&T Express");
     let profile = workflows.profile(&CourierCode::new("jnt"), "J&T").unwrap();
@@ -235,7 +236,7 @@ fn every_check_names_its_line_and_column() {
         (
             "a config of a newer major",
             In::Config,
-            "schema = \"3.0\"\n".into(),
+            "schema = \"4.0\"\n".into(),
             (0, 0),
             "was saved by a newer version of the app. Update the app to open it.",
         ),
@@ -244,14 +245,14 @@ fn every_check_names_its_line_and_column() {
             In::Config,
             "schema = \"0.9\"\n".into(),
             (1, 10),
-            "format 0.9 is too old: this version of the app reads 2.x",
+            "format 0.9 is too old: this version of the app reads 3.x",
         ),
         (
             "no version",
             In::Config,
             "schema = \"1\"\n".into(),
             (1, 10),
-            "is not a version number (such as 2.0)",
+            "is not a version number (such as 3.0)",
         ),
         (
             "a bad courier code",
@@ -358,14 +359,14 @@ fn every_check_names_its_line_and_column() {
             "every sort rule off",
             In::Config,
             with_rule(&format!("enabled = false\n{rest}")),
-            (3, 8),
+            (4, 8),
             "Every sort rule is disabled",
         ),
         (
             "a group without a filter before the last",
             In::Config,
             with_rule(&format!("{}{rest}", group("A", "Sepatu", ""))),
-            (6, 8),
+            (7, 8),
             "Group A has no filter, but only the last group can have none.",
         ),
         (
@@ -373,24 +374,24 @@ fn every_check_names_its_line_and_column() {
             In::Config,
             with_rule(&format!(
                 "{}{}",
-                group("Z", "One", "filter = 'name contains \"a\"'\n"),
+                group("Z", "One", "filter = 'items.any(name.contains(\"a\"))'\n"),
                 group("z", "Two", "")
             )),
-            (10, 8),
+            (11, 8),
             "Two groups have the code z.",
         ),
         (
             "a group with no code",
             In::Config,
             with_rule(&group("", "Sepatu", "")),
-            (6, 8),
+            (7, 8),
             "Group Sepatu has no code. Type 1 to 3 letters or digits.",
         ),
         (
             "a group with no name",
             In::Config,
             with_rule(&format!("{}{rest}", group("A", " ", ""))),
-            (7, 8),
+            (8, 8),
             "Group A has no name.",
         ),
         (
@@ -398,10 +399,14 @@ fn every_check_names_its_line_and_column() {
             In::Config,
             with_rule(&format!(
                 "{}{}",
-                group("A", "Lainnya", "filter = 'name contains \"a\"'\n"),
+                group(
+                    "A",
+                    "Lainnya",
+                    "filter = 'items.any(name.contains(\"a\"))'\n"
+                ),
                 group("Z", "lainnya", "")
             )),
-            (11, 8),
+            (12, 8),
             "Two groups are named lainnya.",
         ),
         (
@@ -410,21 +415,21 @@ fn every_check_names_its_line_and_column() {
             with_rule(&format!(
                 "{rest}[[sort_rules]]\nname = \"r\"\norder_by = []\n{rest}"
             )),
-            (9, 8),
+            (10, 8),
             "Two sort rules are named r.",
         ),
         (
             "an empty filter",
             In::Config,
             with_rule(&format!("{}{rest}", group("A", "Sepatu", "filter = ''\n"))),
-            (8, 11),
+            (9, 11),
             "Group A has no condition.",
         ),
         (
             "a bad group code",
             In::Config,
             with_rule(&group("ABCD", "Long", "")),
-            (6, 8),
+            (7, 8),
             "The group code \"ABCD\" must be 1 to 3 letters or digits.",
         ),
         (
@@ -432,10 +437,10 @@ fn every_check_names_its_line_and_column() {
             In::Config,
             with_rule(&format!(
                 "{}{rest}",
-                group("A", "Sepatu", "filter = 'name has \"x\"'\n")
+                group("A", "Sepatu", "filter = 'courier has \"x\"'\n")
             )),
-            (8, 16),
-            "Group A: After name, type one of these: contains,",
+            (9, 19),
+            "Group A: After courier, type one of these: ==, !=, .contains(",
         ),
         (
             "a filter error, on its second line",
@@ -445,20 +450,20 @@ fn every_check_names_its_line_and_column() {
                 group(
                     "A",
                     "Sepatu",
-                    "filter = '''\nname contains \"a\"\nand ship_by < \"14:00\"\n'''\n"
+                    "filter = '''\nshop.contains(\"a\")\nand ship_by < \"14:00\"\n'''\n"
                 )
             )),
-            (10, 15),
-            "Group A: Type a date in quotes after ship_by <,",
+            (11, 15),
+            "Group A: Type a date in quotes, like ship_by < ",
         ),
         (
             "a CSV field in a filter",
             In::Config,
             with_rule(&format!(
                 "{}{rest}",
-                group("A", "Sepatu", "filter = 'sku_id equals \"1\"'\n")
+                group("A", "Sepatu", "filter = 'sku_id == \"1\"'\n")
             )),
-            (8, 11),
+            (9, 11),
             "Group A: There is no field \"sku_id\".",
         ),
         (
@@ -466,10 +471,58 @@ fn every_check_names_its_line_and_column() {
             In::Config,
             with_rule(&format!(
                 "{}{rest}",
-                group("A", "Sepatu", "filter = 'courier equals \"J&T Express\"'\n")
+                group("A", "Sepatu", "filter = 'courier != \"J&T Express\"'\n")
             )),
-            (8, 11),
+            (9, 11),
             "Group A: No courier has the ID \"J&T Express\".",
+        ),
+        (
+            "a filter in the words of syntax 1",
+            In::Config,
+            with_rule(&format!(
+                "{}{rest}",
+                group("A", "Sepatu", "filter = 'name contains \"a\"'\n")
+            )),
+            (9, 11),
+            "Group A: \"name\" is a field of an item. Type it inside items.all( … ) or items.any( … ).",
+        ),
+        (
+            "a courier's ID with a space",
+            In::Config,
+            with_rule(&format!(
+                "{}{rest}",
+                group("A", "Sepatu", "filter = 'not courier == \" jnt\"'\n")
+            )),
+            (9, 11),
+            "Group A: No courier has the ID \" jnt\".",
+        ),
+        (
+            "no sort_rule_syntax",
+            In::Config,
+            "schema = \"3.0\"\n".into(),
+            (1, 10),
+            "The line sort_rule_syntax = 2 is missing. Add it under schema.",
+        ),
+        (
+            "a sort_rule_syntax too low",
+            In::Config,
+            "schema = \"3.0\"\nsort_rule_syntax = 1\n".into(),
+            (2, 20),
+            "sort_rule_syntax must be 2.",
+        ),
+        (
+            "a sort_rule_syntax that is no number",
+            In::Config,
+            "schema = \"3.0\"\nsort_rule_syntax = \"2\"\n".into(),
+            (2, 20),
+            "sort_rule_syntax must be 2.",
+        ),
+        (
+            "a newer sort_rule_syntax",
+            In::Config,
+            "schema = \"3.0\"\nsort_rule_syntax = 3\n".into(),
+            (0, 0),
+            "was saved by a newer version of the app. Update the app to open it.",
         ),
     ];
     for (what, which, text, (line, col), fragment) in cases {
@@ -537,17 +590,17 @@ fn accounts_are_read_and_checked_like_the_screens_check_them() {
         (
             "an account twice",
             "[[accounts]]\nname = \"A\"\n[[accounts]]\nname = \"a\"\n",
-            (5, 8),
+            (6, 8),
         ),
         (
             "a shop of two accounts",
             "[[accounts]]\nname = \"A\"\nshops = [\"Toko\"]\n[[accounts]]\nname = \"B\"\nshops = [\"toko\"]\n",
-            (7, 10),
+            (8, 10),
         ),
         (
             "a bad account name",
             "[[accounts]]\nname = \"A/B\"\n",
-            (3, 8),
+            (4, 8),
         ),
     ];
     for (what, accounts, (line, col)) in refused {
@@ -568,34 +621,6 @@ fn the_spx_forms_read_both_layouts_and_nothing_else() {
     assert!(!fits("CM0000000001"));
     assert!(!fits("CM00000000001X"));
     assert!(!fits("SPXID00000000001"));
-}
-
-#[test]
-fn the_design_examples_are_filters() {
-    let examples = [
-        "name contains \"sepatu\"",
-        "total_quantity = 1",
-        "tracking_id starts_with \"JY\"",
-        "courier equals \"jnt\"",
-        "ship_by < \"2026-10-08\"",
-        "not name contains \"sepatu\" and (name contains \"spion\" or name contains \"knalpot\")",
-        "display_name equals \"Spion Beat — Standard, honda\" and line_quantity >= 2",
-        "distinct_items > 1 and order_id equals \"580000000000000001\" and seller_sku contains \"SEL\"",
-        "variation equals \"honda\"",
-        "courier is_empty or tracking_id is_empty",
-    ];
-    for example in examples {
-        assert!(crate::rules::parse_filter(example).is_ok(), "{example}");
-    }
-    for refused in [
-        "ship_by < \"14:00\"",
-        "paid_time < \"2026-10-08\"",
-        "category equals \"A\"",
-        "total_quantity is_empty",
-        "courier is_empty \"jnt\"",
-    ] {
-        assert!(crate::rules::parse_filter(refused).is_err(), "{refused}");
-    }
 }
 
 #[test]
@@ -620,10 +645,10 @@ fn a_key_no_reader_knows_is_named_unless_the_file_is_newer() {
         found,
         [
             "parser.toml line 5: couriers[0].colour",
-            "config.toml line 8: sort_rules[0].groups[0].icon",
+            "config.toml line 9: sort_rules[0].groups[0].icon",
         ]
     );
-    let newer = config.replace("2.0", "2.4");
+    let newer = config.replace("3.0", "3.4");
     assert_eq!(unknown_rules_keys(PARSER_HEAD, &newer), []);
     // `packing-app.toml`, beside the program, has its own schema.
     let app = "schema = \"1.0\"\n";

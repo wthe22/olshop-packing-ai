@@ -1,7 +1,7 @@
 //! A date whose files were changed outside the program or are missing: the Day screen names each
 //! file. A changed file, or `summary.toml` or `checksum.toml` missing, is read and written as it is,
 //! only warned about, and **Read only** is offered, which holds until the program closes.
-//! `pages.csv`, `order-contents.csv` or `problems.toml` missing stops every write until it is back.
+//! `label-pages.csv`, `order-contents.csv` or `problems.toml` missing stops every write until it is back.
 
 use serde::Serialize;
 use tauri::State;

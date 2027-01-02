@@ -271,7 +271,7 @@ fn the_facts_page_says_what_the_batch_is() {
             section(
                 "Sort rule · default",
                 vec![
-                    Row::new("Sepatu · name contains \"sepatu\"").key("A"),
+                    Row::new("Sepatu · items.any(name.contains(\"sepatu\"))").key("A"),
                     Row::new("Lainnya · every order left").key("Z"),
                 ]
             ),
@@ -504,7 +504,7 @@ fn the_sort_rule_says_its_label_order_and_each_groups_own() {
         RuleGroup {
             code: "A".to_string(),
             name: "Sepatu".to_string(),
-            filter: Some("name contains \"sepatu\"".to_string()),
+            filter: Some("items.any(name.contains(\"sepatu\"))".to_string()),
             label_order: Some(
                 "Total quantity High to low, then by Product name A to Z".to_string()
             ),
@@ -521,7 +521,7 @@ fn the_sort_rule_says_its_label_order_and_each_groups_own() {
         printed(&parts[parts.len() - 2]).rows,
         [
             Row::new(
-                "Sepatu · name contains \"sepatu\" · Labels: Total quantity High to low, then by Product name A to Z"
+                "Sepatu · items.any(name.contains(\"sepatu\")) · Labels: Total quantity High to low, then by Product name A to Z"
             )
             .key("A"),
             Row::new("Lainnya · every order left").key("Z"),

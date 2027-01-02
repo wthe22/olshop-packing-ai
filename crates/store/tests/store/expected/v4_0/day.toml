@@ -1,0 +1,38 @@
+schema = "4.0"
+date = "2026-10-07"
+
+[input_pdfs.1]
+file_name = "labels_1.pdf"
+sha256 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+page_count = 4
+
+[sort_rules.1]
+name = "default"
+order_by = ["content_orders desc", "order_content asc"]
+
+[[sort_rules.1.groups]]
+code = "A"
+name = "Sepatu"
+filter = 'name contains "sepatu"'
+
+[[sort_rules.1.groups]]
+code = "Z"
+name = "Lainnya"
+
+[print_batches.1]
+create_time = "2026-10-07T09:12:00+07:00"
+modify_time = "2026-10-07T09:12:00+07:00"
+input_pdfs = [1]
+sort_rule_id = 1
+
+[[print_batches.1.group_pdfs]]
+code = "A"
+file_name = "1-A Sepatu x2.pdf"
+press_print_time = "2026-10-07T09:14:00+07:00"
+is_printed = true
+
+[[print_batches.1.group_pdfs]]
+code = "Z"
+file_name = "1-Z Lainnya x1.pdf"
+is_printed = false
+# sha256: 0c6955b28c257dcb29a039c6c1645f2690c73afa6103770913c657cb04cea239

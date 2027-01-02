@@ -19,7 +19,7 @@ use crate::app_toml::change_app_toml;
 use crate::archive::is_archived;
 use crate::date::{DateFiles, DateFolder};
 use crate::dates::dates;
-use crate::day::{Day, PAGES_CSV};
+use crate::day::{Day, LABEL_PAGES_CSV, PAGES_CSV};
 use crate::found::{FoundOrder, find, printed};
 use crate::inputs::live_inputs;
 
@@ -83,18 +83,23 @@ pub fn look_for(data_dir: &Path, reminders: &[Reminder]) -> Result<Vec<Looked>, 
     Ok(looked)
 }
 
-/// Whether the date's `pages.csv` has any of `ids` in its text: most dates have none, and are not
-/// read further.
+/// Whether the pages of the date, in `label-pages.csv` or an older `pages.csv`, have any of `ids` in their
+/// text: most dates have none, and are not read further.
 fn names_any(folder: &DateFolder, ids: &[&OrderId]) -> Result<bool, StoreError> {
-    let path = folder.dir().join(PAGES_CSV);
-    let mut bytes = match fs::read(&path) {
-        Ok(bytes) => bytes,
-        Err(error) if error.kind() == ErrorKind::NotFound => return Ok(false),
-        Err(error) => return Err(StoreError::io(&path, error)),
-    };
-    bytes.make_ascii_lowercase();
-    let text = String::from_utf8_lossy(&bytes);
-    Ok((ids.iter()).any(|id| text.contains(&id.as_str().trim().to_ascii_lowercase())))
+    for name in [LABEL_PAGES_CSV, PAGES_CSV] {
+        let path = folder.dir().join(name);
+        let mut bytes = match fs::read(&path) {
+            Ok(bytes) => bytes,
+            Err(error) if error.kind() == ErrorKind::NotFound => continue,
+            Err(error) => return Err(StoreError::io(&path, error)),
+        };
+        bytes.make_ascii_lowercase();
+        let text = String::from_utf8_lossy(&bytes);
+        if (ids.iter()).any(|id| text.contains(&id.as_str().trim().to_ascii_lowercase())) {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 /// Write what a look gave into the reminders as they are now: one a change marked meanwhile, or

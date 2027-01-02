@@ -3,7 +3,7 @@
 //! schema than this copy writes are named, and the window asks: **Migrate**, or **Open
 //! read-only**. Nothing is written before the answer; an old rules file is kept beside the new one.
 //! The number of days *Delete output PDFs* waits, which a `config.toml` 1.x holds, goes into
-//! `app.toml` first. Each date's stored inputs are read to fill what its old files never held.
+//! `app.toml` first. The stored inputs of a date of 3.x are read to fill what its files never held.
 
 use std::fs::{self, OpenOptions};
 use std::io::{ErrorKind, Write};

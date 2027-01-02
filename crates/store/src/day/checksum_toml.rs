@@ -1,4 +1,4 @@
-//! `checksum.toml`: the SHA-256 of `pages.csv`, `order-contents.csv` and `problems.toml` as the
+//! `checksum.toml`: the SHA-256 of `label-pages.csv`, `order-contents.csv` and `problems.toml` as the
 //! app last wrote them, so one changed outside the app is named when the date opens.
 
 use std::collections::BTreeMap;

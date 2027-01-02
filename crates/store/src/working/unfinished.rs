@@ -16,8 +16,7 @@ use packing_engine::ids::BatchId;
 use crate::StoreError;
 use crate::dates::date_seal;
 use crate::day::{
-    CHECKED_FILES, CHECKSUM_TOML, DAY_TOML, Day, RECORD_FILES, checksum_named, read_day_head,
-    unseal,
+    CHECKSUM_TOML, DAY_TOML, Day, RECORD_FILES, checksum_named, read_day_head, unseal,
 };
 use crate::files::{files_in, folders_in, move_file, sha256_of, sha256_of_bytes, write_replacing};
 use crate::inputs::{copy_in, live_inputs};
@@ -26,7 +25,10 @@ use crate::reminders::mark_found;
 use super::operation::{self, Operation};
 use super::progress::{self, Code, Step};
 use super::switch::{put_back, remove_copies, return_set_aside};
-use super::{REPLACED, Work, parse_name, remove_done, remove_folder, remove_work, working_dir};
+use super::{
+    REPLACED, Work, parse_name, remove_done, remove_folder, remove_if_there, remove_work,
+    working_dir,
+};
 
 /// Why a change cannot be resumed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -158,8 +160,8 @@ pub fn reopen_unfinished(data_dir: &Path, name: &str) -> Result<(Work, Operation
         return Err(refused("it already switched"));
     }
     left.resume.map_err(|why| refused(&format!("{why:?}")))?;
-    let operation = left.operation.expect("resumable");
     let dir = working_dir(data_dir).join(name);
+    let operation = operation::in_this_format(&dir, left.operation.expect("resumable"))?;
     let date_dir = data_dir.join(left.date.to_string());
     return_set_aside(&dir, &date_dir)?;
     remove_folder(&dir.join(REPLACED))?;
@@ -227,7 +229,7 @@ fn switched_day(date_dir: &Path, date: Date) -> Result<Day, StoreError> {
 /// Whether the files the change wrote last are all there, in the working folder or moved in: each is
 /// as the change's own `checksum.toml` names it. They hold what the check found, which
 /// `operation.toml`, written before it, does not.
-fn written_whole(dir: &Path, date_dir: &Path) -> bool {
+fn written_whole(dir: &Path, date_dir: &Path, operation: &Operation) -> bool {
     let hash = |name: &str| hash_of(&dir.join(name)).or_else(|| hash_of(&date_dir.join(name)));
     let ours = dir.join(CHECKSUM_TOML).is_file()
         || hash(CHECKSUM_TOML) != hash_of(&dir.join(REPLACED).join(CHECKSUM_TOML));
@@ -235,8 +237,8 @@ fn written_whole(dir: &Path, date_dir: &Path) -> bool {
         .or_else(|_| fs::read_to_string(date_dir.join(CHECKSUM_TOML)));
     let named = checksum.ok().and_then(|text| checksum_named(&text));
     ours && named.is_some_and(|named| {
-        (CHECKED_FILES.iter())
-            .all(|name| hash(name).is_some() && hash(name) == named.get(*name).cloned())
+        (operation.records.files().iter().take(3))
+            .all(|(name, _)| hash(name).is_some() && hash(name) == named.get(*name).cloned())
     })
 }
 
@@ -244,7 +246,7 @@ fn written_whole(dir: &Path, date_dir: &Path) -> bool {
 /// as `operation.toml` holds it: left in the date folder when there, else taken from the working
 /// folder or written from `operation.toml`.
 fn complete_records(dir: &Path, date_dir: &Path, operation: &Operation) -> Result<(), StoreError> {
-    if written_whole(dir, date_dir) {
+    if written_whole(dir, date_dir, operation) {
         return Ok(());
     }
     for (name, text) in operation.records.files() {
@@ -354,14 +356,6 @@ fn take_back(
         false => move_file(&from, &to)?,
     }
     remove_work(dir)
-}
-
-fn remove_if_there(path: &Path) -> Result<(), StoreError> {
-    match fs::remove_file(path) {
-        Ok(()) => Ok(()),
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
-        Err(error) => Err(StoreError::io(path, error)),
-    }
 }
 
 /// The files the change brought into the date folder: the ones `operation.toml` copies and makes;

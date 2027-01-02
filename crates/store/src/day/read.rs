@@ -1,5 +1,5 @@
 //! A [`Day`] from its files' text, with the checks of save.md, *When a date opens*: a file that does
-//! not read, a `date` that is not the folder's, a gap in `pages.csv`, or a batch, group, content or
+//! not read, a `date` that is not the folder's, a gap in `label-pages.csv`, or a batch, group, content or
 //! copy one file names and another lacks is damage, named by file and line.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -8,16 +8,22 @@ use std::fmt;
 use jiff::civil::Date;
 use packing_engine::ids::{BatchId, OrderId, PdfId};
 use packing_engine::record::{BatchSaved, InputPdf, LabelSortRule, OrderContent, OutputFile};
+use packing_engine::rules::SORT_RULE_SYNTAX;
 use packing_engine::schema::{Schema, SchemaFit};
 
 use super::batch_read::{BatchRows, batch_saved};
 use super::day_toml::{DAY_TOML_SCHEMA, PrintBatch, Root};
-use super::pages_csv::PageRow;
+use super::label_pages_csv::PageRow;
 use super::problems_toml::{self, Problem};
 use super::seal::body_of;
+use super::sort_rules::filter_now;
 use super::{
-    DAY_TOML, Day, LiveBatch, ORDER_CONTENTS_CSV, PAGES_CSV, PROBLEMS_TOML, contents_csv, pages_csv,
+    CHECKSUM_TOML, DAY_TOML, Day, LABEL_PAGES_CSV, LiveBatch, ORDER_CONTENTS_CSV, PAGES_CSV,
+    PROBLEMS_TOML, SUMMARY_TOML, contents_csv, label_pages_csv,
 };
+
+/// The first format whose pages are in `label-pages.csv` and whose sort rules name their syntax.
+const LABEL_PAGES_SINCE: Schema = Schema::new(4, 1);
 
 /// What is wrong with a date's files: the file, the line when one is to blame, and why.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -50,10 +56,61 @@ pub struct DateText<'a> {
     pub problems: &'a str,
 }
 
+/// The files beside `day.toml` of a date whose `day.toml` is `day`: the pages of 4.0 are in
+/// `pages.csv`.
+pub(crate) fn data_files(day: &str) -> [&'static str; 5] {
+    let pages = match schema_of(day) {
+        Some(schema) if schema < LABEL_PAGES_SINCE => PAGES_CSV,
+        _ => LABEL_PAGES_CSV,
+    };
+    [
+        pages,
+        ORDER_CONTENTS_CSV,
+        PROBLEMS_TOML,
+        SUMMARY_TOML,
+        CHECKSUM_TOML,
+    ]
+}
+
+/// The version a file's text says it is of: a TOML file's `schema` key, or the last column of a CSV
+/// file's header.
+pub(crate) fn schema_of(text: &str) -> Option<Schema> {
+    let named = head_lines(text).find_map(|line| {
+        (line.strip_prefix("schema = ")).or_else(|| Some(line.rsplit_once(",schema:")?.1))
+    })?;
+    Schema::parse(named.trim().trim_matches('"'))
+}
+
+/// Whether `day.toml` is of a newer minor version, or its sort rules of a newer syntax, than this
+/// copy writes.
+pub(crate) fn is_newer(day: &str) -> bool {
+    let syntax = head_lines(day)
+        .find_map(|line| line.strip_prefix("sort_rule_syntax = "))
+        .and_then(|syntax| syntax.trim().parse::<i64>().ok());
+    schema_of(day).is_some_and(|schema| DAY_TOML_SCHEMA.is_ahead(schema))
+        || syntax.is_some_and(|syntax| syntax > SORT_RULE_SYNTAX)
+}
+
+/// The lines the versions of a file are named in.
+fn head_lines(text: &str) -> impl Iterator<Item = &str> {
+    text.lines().take(10)
+}
+
 pub fn read_day(date: Date, text: &DateText<'_>) -> Result<Day, Damage> {
+    let [pages, ..] = data_files(text.day);
+    read_files(date, text).map_err(|damage| match damage.file {
+        LABEL_PAGES_CSV => Damage {
+            file: pages,
+            ..damage
+        },
+        _ => damage,
+    })
+}
+
+fn read_files(date: Date, text: &DateText<'_>) -> Result<Day, Damage> {
     let root = read_day_toml(date, text.day)?;
-    let rows = pages_csv::rows_of(text.pages)
-        .map_err(|(line, reason)| Damage::of(PAGES_CSV, Some(line), reason))?;
+    let rows = label_pages_csv::rows_of(text.pages)
+        .map_err(|(line, reason)| Damage::of(LABEL_PAGES_CSV, Some(line), reason))?;
     let contents = contents_csv::contents_of(text.contents)
         .map_err(|(line, reason)| Damage::of(ORDER_CONTENTS_CSV, Some(line), reason))?;
     let problems = problems_toml::read(text.problems)
@@ -237,7 +294,7 @@ fn check_pages(head: &Head, rows: &[(usize, PageRow)]) -> Result<(), Damage> {
     let mut expected = (head.inputs.values())
         .flat_map(|input| (1..=input.page_count).map(move |page| (input.pdf, page)));
     for (line, row) in rows {
-        let damage = |reason: String| Damage::of(PAGES_CSV, Some(*line), reason);
+        let damage = |reason: String| Damage::of(LABEL_PAGES_CSV, Some(*line), reason);
         let Some(&batch) = head.input_batch.get(&row.pdf) else {
             return Err(damage(format!(
                 "input PDF {} is in no batch of day.toml",
@@ -266,7 +323,7 @@ fn check_pages(head: &Head, rows: &[(usize, PageRow)]) -> Result<(), Damage> {
     }
     match expected.next() {
         Some((pdf, page)) => Err(Damage::of(
-            PAGES_CSV,
+            LABEL_PAGES_CSV,
             None,
             format!("the row of input PDF {pdf}, page {page} is missing"),
         )),
@@ -288,10 +345,12 @@ fn printed_copies(rows: &[(usize, PageRow)]) -> BTreeMap<OrderId, BTreeSet<Batch
     printed
 }
 
-pub(super) fn read_day_toml(date: Date, text: &str) -> Result<Root, Damage> {
+/// `day.toml` with its sort rules in the words of today.
+fn read_day_toml(date: Date, text: &str) -> Result<Root, Damage> {
     let damage = |reason: String| Damage::of(DAY_TOML, None, reason);
     let body = body_of(text);
-    let root: Root = toml::from_str(body).map_err(|error| toml_damage(DAY_TOML, body, &error))?;
+    let mut root: Root =
+        toml::from_str(body).map_err(|error| toml_damage(DAY_TOML, body, &error))?;
     match Schema::parse(&root.schema).map(|found| DAY_TOML_SCHEMA.fit(found)) {
         Some(SchemaFit::Reads) => {}
         Some(SchemaFit::Newer) => {
@@ -313,7 +372,20 @@ pub(super) fn read_day_toml(date: Date, text: &str) -> Result<Root, Damage> {
             root.date.strftime("%a, %-d %b %Y")
         )));
     }
-    Ok(root)
+    if Schema::parse(&root.schema).is_some_and(|found| found < LABEL_PAGES_SINCE) {
+        let groups = (root.sort_rules.0.iter_mut()).flat_map(|(_, rule)| &mut rule.groups);
+        for filter in groups.filter_map(|group| group.filter.as_mut()) {
+            *filter = filter_now(filter);
+        }
+        return Ok(root);
+    }
+    match root.sort_rule_syntax {
+        None => Err(damage("sort_rule_syntax is missing".into())),
+        Some(syntax) if syntax < SORT_RULE_SYNTAX => Err(damage(format!(
+            "sort_rule_syntax must be {SORT_RULE_SYNTAX}"
+        ))),
+        Some(_) => Ok(root),
+    }
 }
 
 pub(super) fn toml_damage(file: &'static str, text: &str, error: &toml::de::Error) -> Damage {

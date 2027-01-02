@@ -1,5 +1,6 @@
-//! A `config.toml` of format 1.x converted to 2.0: the sort rules' keys renamed, a rule without an
-//! order given the legacy one, and the accounts, the comments and the order of lines kept.
+//! A `config.toml` of format 1.x and of 2.x converted to 3.0: the filters and the label orders in the
+//! words of today and the line that says so; of 1.x the sort rules' keys renamed and a rule without an
+//! order given the legacy one; the accounts, the comments and the order of lines kept.
 
 use packing_engine::workflows::{
     BUNDLED_CONFIG, BUNDLED_PARSER, convert_config, load_workflows, migrate_config, older_config,
@@ -37,11 +38,96 @@ code = "Z"
 name = "Lainnya"
 "#;
 
+/// A made-up 2.0 file: a comment after its schema, a filter over two lines, and the three item
+/// fields that have another name now.
+const FORMAT_2: &str = r#"# Mine.
+schema = "2.0" # the format
+
+item_name_separators = [" | "]
+
+# The rule for the usual days.
+[[sort_rules]]
+name = "harian"
+order_by = ["variation asc", "Seller_SKU desc", "name asc"] # colours together
+
+# Shoes first.
+[[sort_rules.groups]]
+code = "A"
+name = "Sepatu"
+filter = '''
+distinct_items = 1 and name contains "sepatu"
+and (variation is_empty or variation contains "hitam")
+''' # black, or no colour
+order_by = [
+    "line_quantity desc", # big ones
+]
+
+[[sort_rules.groups]]
+code = "B"
+name = "Kurir"
+filter = "not courier equals \"gojek\""
+
+[[sort_rules.groups]]
+code = "Z"
+name = "Lainnya"
+"#;
+
 #[test]
-fn a_1_0_file_is_written_with_the_2_0_names_and_everything_else_as_it_was() {
+fn a_2_0_file_changes_its_filters_and_orders_and_says_how_they_are_written() {
+    let converted = convert_config(FORMAT_2).unwrap();
+    let expected = FORMAT_2
+        .replace(
+            "schema = \"2.0\" # the format\n",
+            "schema = \"3.0\" # the format\nsort_rule_syntax = 2\n",
+        )
+        .replace(
+            "\"variation asc\", \"Seller_SKU desc\"",
+            "\"variant asc\", \"sku desc\"",
+        )
+        .replace("\"line_quantity desc\"", "\"quantity desc\"")
+        .replace(
+            "'''\ndistinct_items = 1 and name contains \"sepatu\"\n\
+             and (variation is_empty or variation contains \"hitam\")\n'''",
+            "'distinct_items == 1 and items.any(name.contains(\"sepatu\")) and \
+             items.any(variant == \"\" or variant.contains(\"hitam\"))'",
+        )
+        .replace(
+            "\"not courier equals \\\"gojek\\\"\"",
+            "'courier != \"gojek\"'",
+        );
+    assert_eq!(converted, expected);
+    let migrated = migrate_config(FORMAT_2, BUNDLED_PARSER).unwrap();
+    assert_eq!(migrated.text, converted);
+    assert_eq!(migrated.delete_output_pdfs_after_days, None);
+    let windows = convert_config(&FORMAT_2.replace('\n', "\r\n")).unwrap();
+    assert_eq!(windows.replace("\r\n", "\n"), converted);
+}
+
+#[test]
+fn a_filter_the_older_format_refused_is_named_at_its_place() {
+    let bad = FORMAT_2.replace("and (variation is_empty", "and (variation is");
+    assert_eq!(
+        convert_config(&bad).unwrap_err().to_string(),
+        "config.toml, line 17, column 16: Group A: After variation, type one of these: contains, \
+         equals, starts_with, is_empty."
+    );
+    let bad = OLDER.replace("name contains", "name has");
+    assert_eq!(
+        convert_config(&bad).unwrap_err().to_string(),
+        "config.toml, line 15, column 16: Group A: After name, type one of these: contains, \
+         equals, starts_with, is_empty."
+    );
+}
+
+#[test]
+fn a_1_0_file_is_written_with_the_names_of_today_and_everything_else_as_it_was() {
     let converted = convert_config(OLDER).unwrap();
     let expected = OLDER
-        .replace("schema = \"1.0\"", "schema = \"2.0\"")
+        .replace("schema = \"1.0\"", "schema = \"3.0\"\nsort_rule_syntax = 2")
+        .replace(
+            "name contains \"sepatu\"",
+            "items.any(name.contains(\"sepatu\"))",
+        )
         .replace("label_sort_rules", "sort_rules")
         .replace("label_groups", "groups")
         .replace("label_order", "order_by")
@@ -83,15 +169,16 @@ fn the_converted_file_loads_with_its_accounts_and_orders() {
 }
 
 #[test]
-fn only_a_1_x_file_is_older() {
+fn only_a_1_x_or_2_x_file_is_older() {
     assert_eq!(older_config(OLDER).as_deref(), Some("1.0"));
+    assert_eq!(older_config(FORMAT_2).as_deref(), Some("2.0"));
     assert_eq!(older_config(&convert_config(OLDER).unwrap()), None);
-    assert_eq!(older_config("schema = \"3.0\"\n"), None);
+    assert_eq!(older_config("schema = \"4.0\"\n"), None);
     assert_eq!(older_config("not a file ="), None);
 }
 
 #[test]
-fn a_2_0_file_is_not_converted() {
+fn a_3_0_file_is_not_converted() {
     let current = convert_config(OLDER).unwrap();
     let error = convert_config(&current).unwrap_err();
     assert!(error.to_string().contains("config.toml"), "{error}");
@@ -132,7 +219,7 @@ fn the_days_of_old_output_pdfs_leave_the_file_for_app_toml() {
 }
 
 #[test]
-fn a_2_0_file_that_still_holds_the_days_loads_and_names_the_key_as_unknown() {
+fn a_3_0_file_that_still_holds_the_days_loads_and_names_the_key_as_unknown() {
     let config = format!("{BUNDLED_CONFIG}\ndelete_output_pdfs_after_days = 31\n");
     load_workflows(BUNDLED_PARSER, &config).unwrap();
     assert_eq!(older_delete_days(&config).unwrap(), None);

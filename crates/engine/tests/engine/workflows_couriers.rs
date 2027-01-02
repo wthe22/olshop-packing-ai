@@ -178,7 +178,7 @@ order_by = []
 [[sort_rules.groups]]
 code = "A"
 name = "Instan"
-filter = 'not (courier equals "GOJEK" or courier contains "Grab")'
+filter = 'not (courier != "GOJEK" or courier.contains("Grab"))'
 
 [[sort_rules.groups]]
 code = "Z"

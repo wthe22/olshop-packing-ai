@@ -8,7 +8,8 @@ written, edited and checked. Its courier filters name the couriers of [`parser.t
 
 ```
 Root {
-  schema: String // "2.0"
+  schema: String // "3.0"
+  sort_rule_syntax: u32 // 2: how each filter and order_by is written (conditions.md, Versions of the language)
   item_name_separators: List<String> // none of only spaces; missing: [" | "]
   accounts: List<Account> // in the order they were made; missing: none
   sort_rules: List<SortRule> // missing: the built-in rule `default`
@@ -75,15 +76,15 @@ order_by = ["total_quantity desc", "distinct_items desc", "name asc"]
 [[sort_rules.groups]]
 code = "A"
 name = "Sepatu"
-filter = 'name contains "sepatu"'
+filter = 'items.all(name.contains("sepatu"))'
 order_by = ["ship_by asc", "name asc"]
 
 [[sort_rules.groups]]
 code = "B"
 name = "Spion & Knalpot"
 filter = '''
-not name contains "sepatu"
-and (name contains "spion" or name contains "knalpot")
+not items.any(name.contains("sepatu"))
+and items.any(name.contains("spion") or name.contains("knalpot"))
 '''
 
 [[sort_rules.groups]]
@@ -127,24 +128,39 @@ name = "Lainnya"
 
 ## Versions
 
-A file of 2.x is read whatever its minor: a key this copy does not know is passed over
-([D-APP-34](../decisions/versions.md)). A file of 1.x (v0.11.0-alpha.3 and older) names the sort rules'
-parts `label_sort_rules`, `label_groups` and `label_order`
-([D-APP-71](../decisions/date-files.md#d-app-71--a-date-is-six-files-fix-puts-values-right-and-never-what-was-printed)):
+The file begins with two lines:
 
-- It is read as its 2.0 form in memory, so every screen works. An edit of it is refused: *config.toml is of
-  format 1.0: Packing migrates it when it starts.*
+```toml
+schema = "3.0"
+sort_rule_syntax = 2
+```
+
+A file of 3.x is read whatever its minor: a key this copy does not know is passed over
+([D-APP-34](../decisions/versions.md)). `sort_rule_syntax` names how its filters and label orders are written
+([filter language](conditions.md#versions-of-the-language)), and a later change of that language raises it alone
+([D-RULES-12](../decisions/rules.md)). A file without the line has a mistake, *The line sort_rule_syntax = 2 is missing.
+Add it under schema.*; a number above 2 is refused as saved by a newer version of the app, as a schema of 4.0 is.
+
+| Format | Saved by | Differs in |
+|---|---|---|
+| 2.x | v0.11.0-alpha.4 to v0.13.0-alpha.13 | its filters and label orders are written in syntax 1 |
+| 1.x | v0.11.0-alpha.3 and older | the same, and the sort rules' parts are named `label_sort_rules`, `label_groups` and `label_order` ([D-APP-71](../decisions/date-files.md#d-app-71--a-date-is-six-files-fix-puts-values-right-and-never-what-was-printed)) |
+
+- A file of either is read as its 3.0 form in memory, so every screen works. An edit of it is refused: *config.toml is
+  of format 2.0: Packing migrates it when it starts.*
 - It is migrated at start, asked first with `parser.toml` and the dates of an older schema
   ([start](../ui/start.md#older-dates)), after `parser.toml`, whose couriers its filters name. The old file is
-  kept beside it as `config 1.0.toml` (`config 1.0 (2).toml`, … when that name is taken; never overwritten),
-  and the 2.0 file is written with the names above, its accounts, comments and lines as they were. A rule
+  kept beside it as `config 2.0.toml` (`config 2.0 (2).toml`, … when that name is taken; never overwritten),
+  and the 3.0 file is written with its accounts, comments and lines as they were: only the first two lines, each
+  filter and the three renamed fields of a label order change. A filter of several lines becomes one line.
+- From 1.x, the parts of the sort rules get their names of today too, and a rule
   with no label order gets the legacy order, `["content_orders desc", "order_content asc"]`
   ([D-RULES-10](../decisions/rules.md)). Its `delete_output_pdfs_after_days` moves to
   [`app.toml`](../data/README.md#apptoml), which is written first, so a stop between the two loses nothing;
   until then a 1.x file's number is the one used. An `app.toml` that cannot take it leaves `config.toml` as
   it is, with the reason.
-- One that cannot be converted, or whose 2.0 form fails a check, stays as it is; New batch shows it as a
-  rules fault, *config.toml 1.0 could not be migrated: …* and the reason.
-- A `delete_output_pdfs_after_days` in a 2.x file (v0.11.0-alpha.4 to alpha.9 wrote it there) is a key this
+- One that cannot be converted, or whose 3.0 form fails a check, stays as it is; New batch shows it as a
+  rules fault, *config.toml 2.0 could not be migrated: …* and the reason.
+- A `delete_output_pdfs_after_days` in a file of 2.x or 3.x (v0.11.0-alpha.4 to alpha.9 wrote it there) is a key this
   version does not know: kept, not used, and named in Settings
   ([Unknown settings](../ui/settings.md)). The setting is off until it is turned on again.

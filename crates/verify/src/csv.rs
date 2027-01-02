@@ -1,4 +1,4 @@
-//! `pages.csv` and `order-contents.csv` read into the verifier's rows: their cells (a cell is
+//! `label-pages.csv` and `order-contents.csv` read into the verifier's rows: their cells (a cell is
 //! quoted, with doubled quotes, only when it holds a comma, a quote or a line break), their columns
 //! found by their headers.
 
@@ -7,7 +7,7 @@ use std::str::FromStr;
 
 use crate::record::{Content, Item};
 
-/// A row of `pages.csv`: one page of an input.
+/// A row of `label-pages.csv`: one page of an input.
 #[derive(Clone, Debug)]
 pub(crate) struct PageRow {
     pub pdf: u8,
@@ -28,7 +28,7 @@ pub(crate) struct PageRow {
     pub content: Option<u16>,
 }
 
-/// The rows of `pages.csv`, in file order; an error names the line and what is wrong there.
+/// The rows of `label-pages.csv`, in file order; an error names the line and what is wrong there.
 pub(crate) fn read_pages(text: &str) -> Result<Vec<PageRow>, String> {
     let (header, rows) = table(text)?;
     let column = |name: &str| {

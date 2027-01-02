@@ -80,9 +80,9 @@ test("the accounts of a date are counted over its batches, most orders first", (
 
 test("Account equals picks a listed account, other operators keep the typed text", () => {
   const accounts = ["Toko Alfa", "Toko Beta"];
-  assert.equal(accountValue("beta", "equals", accounts), "Toko Beta");
-  assert.equal(accountValue("zzz", "equals", accounts), "Toko Alfa", "no match: the first account");
-  assert.equal(accountValue("Toko Beta", "equals", accounts), "Toko Beta");
+  assert.equal(accountValue("beta", "==", accounts), "Toko Beta");
+  assert.equal(accountValue("zzz", "==", accounts), "Toko Alfa", "no match: the first account");
+  assert.equal(accountValue("Toko Beta", "==", accounts), "Toko Beta");
   assert.equal(accountValue("Toko Beta", "contains", accounts), "Toko Beta");
-  assert.equal(accountValue("beta", "equals", []), "beta", "no list: typed text");
+  assert.equal(accountValue("beta", "==", []), "beta", "no list: typed text");
 });

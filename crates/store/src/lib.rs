@@ -1,5 +1,5 @@
 //! The data folder (data/README.md): the write lock, each date's six files — `day.toml`,
-//! `pages.csv`, `order-contents.csv`, `problems.toml`, `summary.toml` and `checksum.toml` — read and
+//! `label-pages.csv`, `order-contents.csv`, `problems.toml`, `summary.toml` and `checksum.toml` — read and
 //! checked when it opens and written by each change through its working folder, the inputs stored
 //! by content, and the outputs; and `app.toml`, the reminders in it marked by the change that prints
 //! their order. Every decision is taken from the files as they are on disk.
@@ -30,12 +30,12 @@ pub use archive::{
 pub use date::{ChangedFile, DATA_FILES, DateFiles, DateFolder, OpenedDate, open_date};
 pub use dates::{date_seal, dates, newest_batch_rule};
 pub use day::{
-    BatchSummary, CHECKED_FILES, CHECKSUM_TOML, CHECKSUM_TOML_SCHEMA, ContentSummary, CourierCount,
-    DAY_TOML, DAY_TOML_SCHEMA, Damage, Day, GroupSummary, InputSummary, LiveBatch, Numbered,
-    ORDER_CONTENTS_CSV, ORDER_CONTENTS_CSV_SCHEMA, ORDER_CONTENTS_TOML, ORDERS_CSV, PAGES_CSV,
-    PAGES_CSV_SCHEMA, PROBLEM_TYPES, PROBLEMS_TOML, PROBLEMS_TOML_SCHEMA, PageCount, RECORD_FILES,
-    SUMMARY_TOML, SUMMARY_TOML_SCHEMA, ShopSummary, SummaryToml, VERIFIER_TYPES,
-    read_date_contents, read_date_summary, read_day_head, read_summary, unseal,
+    BatchSummary, CHECKSUM_TOML, CHECKSUM_TOML_SCHEMA, ContentSummary, CourierCount, DAY_TOML,
+    DAY_TOML_SCHEMA, Damage, Day, GroupSummary, InputSummary, LABEL_PAGES_CSV,
+    LABEL_PAGES_CSV_SCHEMA, LiveBatch, Numbered, ORDER_CONTENTS_CSV, ORDER_CONTENTS_CSV_SCHEMA,
+    ORDER_CONTENTS_TOML, ORDERS_CSV, PAGES_CSV, PROBLEM_TYPES, PROBLEMS_TOML, PROBLEMS_TOML_SCHEMA,
+    PageCount, RECORD_FILES, SUMMARY_TOML, SUMMARY_TOML_SCHEMA, ShopSummary, SummaryToml,
+    VERIFIER_TYPES, read_date_contents, read_date_summary, read_day_head, read_summary, unseal,
 };
 pub use error::StoreError;
 pub use files::{folder_size, sha256_of, write_replacing};
@@ -46,7 +46,7 @@ pub use inputs::{
 };
 pub use lock::DataLock;
 pub use migrate::{
-    StaleDate, migrate_date, migrated_schemas, read_older, stale_dates, stale_schema,
+    StaleDate, lacks_values, migrate_date, migrated_schemas, read_older, stale_dates, stale_schema,
     write_migrated,
 };
 pub use older::{OlderData, OlderVersion, older_data};

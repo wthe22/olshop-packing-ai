@@ -23,11 +23,11 @@ pub enum SortField {
     OrderContent,
     TotalQuantity,
     DistinctItems,
-    LineQuantity,
+    Quantity,
     Name,
     DisplayName,
-    Variation,
-    SellerSku,
+    Variant,
+    Sku,
     Courier,
     ShipBy,
     Account,
@@ -43,11 +43,11 @@ impl SortField {
         SortField::OrderContent,
         SortField::TotalQuantity,
         SortField::DistinctItems,
-        SortField::LineQuantity,
+        SortField::Quantity,
         SortField::Name,
         SortField::DisplayName,
-        SortField::Variation,
-        SortField::SellerSku,
+        SortField::Variant,
+        SortField::Sku,
         SortField::Courier,
         SortField::ShipBy,
         SortField::Account,
@@ -64,11 +64,11 @@ impl SortField {
             SortField::OrderContent => "order_content",
             SortField::TotalQuantity => "total_quantity",
             SortField::DistinctItems => "distinct_items",
-            SortField::LineQuantity => "line_quantity",
+            SortField::Quantity => "quantity",
             SortField::Name => "name",
             SortField::DisplayName => "display_name",
-            SortField::Variation => "variation",
-            SortField::SellerSku => "seller_sku",
+            SortField::Variant => "variant",
+            SortField::Sku => "sku",
             SortField::Courier => "courier",
             SortField::ShipBy => "ship_by",
             SortField::Account => "account",
@@ -88,11 +88,11 @@ impl SortField {
             SortField::OrderContent => "Order content",
             SortField::TotalQuantity => "Total quantity",
             SortField::DistinctItems => "Different items",
-            SortField::LineQuantity => "Item quantity",
+            SortField::Quantity => "Item quantity",
             SortField::Name => "Product name",
             SortField::DisplayName => "Display name",
-            SortField::Variation => "Variant",
-            SortField::SellerSku => "Seller SKU",
+            SortField::Variant => "Variant",
+            SortField::Sku => "Seller SKU",
             SortField::Courier => "Courier",
             SortField::ShipBy => "Ship by",
             SortField::Account => "Account",
@@ -108,7 +108,7 @@ impl SortField {
             SortField::ContentOrders
             | SortField::TotalQuantity
             | SortField::DistinctItems
-            | SortField::LineQuantity => FieldKind::Number,
+            | SortField::Quantity => FieldKind::Number,
             SortField::ShipBy => FieldKind::Time,
             _ => FieldKind::Text,
         }
@@ -372,7 +372,7 @@ fn value(field: SortField, sortable: &Sortable<'_>, names: Names<'_>) -> Option<
             items.iter().map(|item| i64::from(item.quantity)).sum(),
         )),
         SortField::DistinctItems => Some(Value::Number(items.len() as i64)),
-        SortField::LineQuantity => Some(Value::Numbers(
+        SortField::Quantity => Some(Value::Numbers(
             items.iter().map(|item| i64::from(item.quantity)).collect(),
         )),
         SortField::Name => texts(items.iter().map(|item| item.name.clone())),
@@ -381,8 +381,8 @@ fn value(field: SortField, sortable: &Sortable<'_>, names: Names<'_>) -> Option<
                 .iter()
                 .map(|item| names.separators.display_name(&item.name, &item.variant)),
         ),
-        SortField::Variation => texts(items.iter().map(|item| item.variant.clone())),
-        SortField::SellerSku => texts(
+        SortField::Variant => texts(items.iter().map(|item| item.variant.clone())),
+        SortField::Sku => texts(
             items
                 .iter()
                 .map(|item| item.sku.clone().unwrap_or_default()),

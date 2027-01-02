@@ -59,7 +59,8 @@ fn fixture_copies() -> Vec<Copy> {
 fn from_one_text(text: &str) -> Workflows {
     let (parser, rules) = text.split_once("[[sort_rules]]").unwrap();
     let config = format!(
-        "schema = \"2.0\"
+        "schema = \"3.0\"
+sort_rule_syntax = 2
 [[sort_rules]]{rules}"
     );
     load_workflows(parser, &config).unwrap()
@@ -80,13 +81,13 @@ order_by = ["content_orders desc", "order_content asc"]
 [[sort_rules.groups]]
 code = "A"
 name = "Sepatu"
-filter = 'name contains "sepatu"'
+filter = 'items.any(name.contains("sepatu"))'
 [[sort_rules.groups]]
 code = "B"
 name = "Spion & Knalpot"
 filter = '''
-not name contains "sepatu"
-and (name contains "spion" or name contains "knalpot")
+not items.any(name.contains("sepatu"))
+and items.any(name.contains("spion") or name.contains("knalpot"))
 '''
 [[sort_rules.groups]]
 code = "C"
@@ -95,7 +96,7 @@ filter = 'total_quantity >= 3'
 [[sort_rules.groups]]
 code = "Z"
 name = "J&T"
-filter = 'courier equals "jnt"'
+filter = 'courier == "jnt"'
 "#;
 
 #[test]
@@ -167,8 +168,8 @@ fn a_group_that_takes_nothing_has_no_file_and_a_last_group_without_filter_leaves
             code: "A".into(),
             name: "Spion".into(),
             filter: Some(Filter {
-                text: "name contains \"spion\"".into(),
-                condition: parse_filter("name contains \"spion\"").unwrap(),
+                text: "items.any(name.contains(\"spion\"))".into(),
+                condition: parse_filter("items.any(name.contains(\"spion\"))").unwrap(),
             }),
             file_name: None,
             label_order: None,
@@ -317,37 +318,41 @@ fn each_filter_field_reads_its_value_of_the_order() {
         shop: None,
     });
     let cases = [
-        ("name contains \"KACA\"", true, false),
+        ("items.any(name.contains(\"KACA\"))", true, false),
+        ("items.all(name.contains(\"KACA\"))", false, false),
         (
-            "display_name equals \"Spion Beat — Standard, honda\"",
+            "items.any(display_name == \"Spion Beat — Standard, honda\")",
             true,
             false,
         ),
-        ("variation equals \"standard, honda\"", true, false),
-        ("seller_sku starts_with \"SPI\"", true, false),
-        ("line_quantity >= 2", true, false),
-        ("total_quantity = 3", true, false),
-        ("distinct_items = 2", true, false),
-        ("courier equals \"jnt\"", true, false),
-        ("courier equals \"\"", false, true),
-        ("courier is_empty", false, true),
-        ("tracking_id is_empty", false, true),
-        ("not tracking_id is_empty", true, false),
-        ("seller_sku is_empty", true, true),
-        ("name is_empty", false, false),
-        ("order_id equals \"580000000000000042\"", true, false),
-        ("tracking_id starts_with \"JY\"", true, false),
+        ("items.any(variant == \"standard, honda\")", true, false),
+        ("items.any(sku.starts_with(\"SPI\"))", true, false),
+        ("items.any(quantity >= 2)", true, false),
+        ("total_quantity == 3", true, false),
+        ("distinct_items == 2", true, false),
+        ("courier == \"jnt\"", true, false),
+        ("courier == \"\"", false, true),
+        ("tracking_id == \"\"", false, true),
+        ("tracking_id != \"\"", true, false),
+        ("items.any(sku == \"\")", true, true),
+        ("items.any(name == \"\")", false, false),
+        ("order_id == \"580000000000000042\"", true, false),
+        ("tracking_id.starts_with(\"JY\")", true, false),
         ("ship_by < \"2026-10-09\"", true, false),
-        ("ship_by != \"2026-10-09\"", true, false),
-        ("not name contains \"sepatu\"", true, true),
-        ("name contains \"jok\" or total_quantity > 0", true, true),
-        ("account equals \"toko alfa\"", true, false),
-        ("account starts_with \"Toko\"", true, true),
-        ("shop contains \"alfa\"", true, false),
-        ("shop is_empty", false, true),
-        ("address contains \"kota contoh\"", true, false),
-        ("address equals \"jawa barat, kota contoh\"", true, false),
-        ("address is_empty", false, true),
+        ("ship_by != \"2026-10-08\"", false, true),
+        ("not items.any(name.contains(\"sepatu\"))", true, true),
+        (
+            "items.any(name.contains(\"jok\")) or total_quantity > 0",
+            true,
+            true,
+        ),
+        ("account == \"toko alfa\"", true, false),
+        ("account.starts_with(\"Toko\")", true, true),
+        ("shop.contains(\"alfa\")", true, false),
+        ("shop == \"\"", false, true),
+        ("address.contains(\"kota contoh\")", true, false),
+        ("address == \"jawa barat, kota contoh\"", true, false),
+        ("address == \"\"", false, true),
     ];
     for (text, on_order, on_bare) in cases {
         let filter = parse_filter(text).expect(text);
@@ -375,15 +380,15 @@ order_by = ["content_orders desc", "order_content asc"]
 [[sort_rules.groups]]
 code = "S1"
 name = "Sepatu x1"
-filter = 'distinct_items = 1 and name contains "sepatu" and total_quantity = 1'
+filter = 'items.all(name.contains("sepatu")) and total_quantity == 1'
 [[sort_rules.groups]]
 code = "S2"
 name = "Sepatu x2"
-filter = 'distinct_items = 1 and name contains "sepatu" and total_quantity = 2'
+filter = 'items.all(name.contains("sepatu")) and total_quantity == 2'
 [[sort_rules.groups]]
 code = "SN"
 name = "Sepatu x3+"
-filter = 'distinct_items = 1 and name contains "sepatu"'
+filter = 'items.all(name.contains("sepatu"))'
 "#;
     let shopee = copy(
         "261102ABCD1234",
@@ -448,28 +453,28 @@ fn a_typed_courier_is_found_by_name_and_a_picked_one_by_code() {
     );
     let cases = [
         (
-            "courier contains \"J&T\"",
+            "courier.contains(\"J&T\")",
             [true, true, false, false, false],
         ),
         (
-            "courier contains \"cargo\"",
+            "courier.contains(\"cargo\")",
             [false, true, false, false, false],
         ),
         (
-            "courier starts_with \"si\"",
+            "courier.starts_with(\"si\")",
             [false, false, true, false, false],
         ),
         (
-            "courier contains \"jnt\"",
+            "courier.contains(\"jnt\")",
             [false, false, false, false, false],
         ),
-        ("courier equals \"jnt\"", [true, false, false, false, false]),
+        ("courier == \"jnt\"", [true, false, false, false, false]),
         (
-            "courier contains \"idx\"",
+            "courier.contains(\"idx\")",
             [false, false, false, true, false],
         ),
         (
-            "not courier contains \"J&T\"",
+            "not courier.contains(\"J&T\")",
             [false, false, true, true, true],
         ),
     ];

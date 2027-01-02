@@ -87,7 +87,7 @@ Packing\
    Only a choice of the data folder makes one, never the start.
    Another copy of the app using the folder is no stop.
 4. **The rules.** Read `parser.toml` and `config.toml` of the data folder; a missing one is written from the
-   bundled copy, and one of 1.x is read as its 2.0 form in memory. A file that does not parse stops the app
+   bundled copy, and one of an older format is read as its new form in memory. A file that does not parse stops the app
    with its name, line and column; a filter error opens the Sort rules screen on that rule.
 5. **A change that did not finish.** Each change left in `working\` is named, one at a time, with
    **View** ([Start](../ui/start.md#a-change-that-did-not-finish),

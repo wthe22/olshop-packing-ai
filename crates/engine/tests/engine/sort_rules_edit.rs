@@ -26,14 +26,14 @@ order_by = []
 [[sort_rules.groups]]
 code = "A"
 name = "Sepatu"
-filter = 'name contains "sepatu"'
+filter = 'items.any(name.contains("sepatu"))'
 
 [[sort_rules.groups]]
 code = "B"
 name = "Spion & Knalpot"
 filter = '''
-not name contains "sepatu"
-and (name contains "spion" or name contains "knalpot")
+not items.any(name.contains("sepatu"))
+and items.any(name.contains("spion") or name.contains("knalpot"))
 '''
 
 [[sort_rules.groups]]
@@ -90,10 +90,10 @@ fn a_rules_groups_are_written_in_order_with_comments_and_unchanged_filters_kept(
         group(
             "A",
             "Sepatu",
-            Some("name contains \"sepatu\" or name contains \"sandal\""),
+            Some("items.any(name.contains(\"sepatu\") or name.contains(\"sandal\"))"),
             Some(0),
         ),
-        group("C", "Jok", Some("name contains \"jok\""), None),
+        group("C", "Jok", Some("items.any(name.contains(\"jok\"))"), None),
         group("Z", "Lainnya", None, Some(2)),
     ];
     let (written, workflows) = write_groups(&text, "harian", &groups).unwrap();
@@ -111,11 +111,13 @@ fn a_rules_groups_are_written_in_order_with_comments_and_unchanged_filters_kept(
         "{written}"
     );
     assert!(
-        written.contains("filter = '''\nnot name contains \"sepatu\"\nand (name contains"),
+        written.contains("filter = '''\nnot items.any(name.contains(\"sepatu\"))\nand items.any("),
         "an unchanged filter keeps its lines"
     );
     assert!(
-        written.contains("filter = 'name contains \"sepatu\" or name contains \"sandal\"'"),
+        written.contains(
+            "filter = 'items.any(name.contains(\"sepatu\") or name.contains(\"sandal\"))'"
+        ),
         "a changed one is one literal line"
     );
     assert!(written.contains("name = \"Spion\""));
@@ -236,7 +238,12 @@ fn an_edit_that_fails_a_check_names_its_place_and_returns_nothing() {
     let text = file();
     let rest_not_last = [
         group("Z", "Lainnya", None, Some(2)),
-        group("A", "Sepatu", Some("name contains \"sepatu\""), Some(0)),
+        group(
+            "A",
+            "Sepatu",
+            Some("items.any(name.contains(\"sepatu\"))"),
+            Some(0),
+        ),
     ];
     match write_groups(&text, "harian", &rest_not_last).unwrap_err() {
         EditError::Check(error) => {

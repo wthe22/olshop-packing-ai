@@ -1,4 +1,4 @@
-//! A folder's `day.toml`, `pages.csv`, `order-contents.csv` and `problems.toml` read into the
+//! A folder's `day.toml`, `label-pages.csv`, `order-contents.csv` and `problems.toml` read into the
 //! verifier's own types, only the keys it needs; and each live batch as they say it.
 
 use std::collections::BTreeMap;
@@ -12,7 +12,10 @@ use crate::csv::{PageRow, read_contents, read_pages};
 use crate::record::{Batch, Content, Group, Input, LeftOut, LeftOutPages, Order, Reason};
 
 pub(crate) const DAY: &str = "day.toml";
-const PAGES: &str = "pages.csv";
+const PAGES: &str = "label-pages.csv";
+/// The pages of a date whose `day.toml` is of [`OLDER`].
+const OLDER_PAGES: &str = "pages.csv";
+const OLDER: &str = "4.0";
 const CONTENTS: &str = "order-contents.csv";
 const PROBLEMS: &str = "problems.toml";
 
@@ -27,6 +30,8 @@ pub(crate) struct DateFiles {
 
 #[derive(Deserialize)]
 struct DayToml {
+    #[serde(default)]
+    schema: String,
     #[serde(default)]
     input_pdfs: BTreeMap<String, InputToml>,
     #[serde(default)]
@@ -81,7 +86,11 @@ impl DateFiles {
         };
         let day: DayToml = toml::from_str(&day).map_err(|e| unread(dir, DAY, e))?;
         let needed = |name: &str| text(dir, name)?.ok_or_else(|| missing(dir, name));
-        let rows = read_pages(&needed(PAGES)?).map_err(|e| unread(dir, PAGES, e))?;
+        let pages = match day.schema.as_str() {
+            OLDER => OLDER_PAGES,
+            _ => PAGES,
+        };
+        let rows = read_pages(&needed(pages)?).map_err(|e| unread(dir, pages, e))?;
         let contents = read_contents(&needed(CONTENTS)?).map_err(|e| unread(dir, CONTENTS, e))?;
         let problems: ProblemsToml =
             toml::from_str(&needed(PROBLEMS)?).map_err(|e| unread(dir, PROBLEMS, e))?;

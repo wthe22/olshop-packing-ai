@@ -85,7 +85,7 @@ fn an_order_says_itself_in_the_windows_words_and_the_read_order_by_its_name() {
         "Orders of the same content High to low"
     );
     assert_eq!(
-        said(&["ship_by asc", "line_quantity asc", "courier desc"]),
+        said(&["ship_by asc", "quantity asc", "courier desc"]),
         "Ship by Earliest first, then by Item quantity Low to high, then by Courier Z to A"
     );
     assert_eq!(said(&["ship_by desc"]), "Ship by Latest first");
@@ -154,7 +154,7 @@ fn rule(rule_order: Option<&str>, group_order: Option<&str>) -> Workflows {
     let rule_order = rule_order.unwrap_or(r#"["content_orders desc", "order_content asc"]"#);
     let own = group_order.map_or(String::new(), |order| format!("order_by = {order}\n"));
     let config = format!(
-        "schema = \"2.0\"\n[[sort_rules]]\nname = \"harian\"\norder_by = {rule_order}\n\
+        "schema = \"3.0\"\nsort_rule_syntax = 2\n[[sort_rules]]\nname = \"harian\"\norder_by = {rule_order}\n\
          [[sort_rules.groups]]\ncode = \"Z\"\nname = \"Lainnya\"\n{own}",
     );
     load_workflows(BUNDLED_PARSER, &config).unwrap()
@@ -242,11 +242,11 @@ fn each_field_sorts_by_its_own_value() {
     let copies = three_orders();
     let fields = [
         SortField::TotalQuantity,
-        SortField::LineQuantity,
+        SortField::Quantity,
         SortField::Name,
         SortField::DisplayName,
-        SortField::Variation,
-        SortField::SellerSku,
+        SortField::Variant,
+        SortField::Sku,
         SortField::ShipBy,
         SortField::Account,
         SortField::Shop,
@@ -361,7 +361,8 @@ fn an_order_field_splits_a_content_and_an_order_with_no_value_goes_last() {
     );
 }
 
-const ORDERED: &str = r#"schema = "2.0"
+const ORDERED: &str = r#"schema = "3.0"
+sort_rule_syntax = 2
 
 # The rule for the usual days.
 [[sort_rules]]
@@ -371,7 +372,7 @@ order_by = ["total_quantity desc", "name"] # biggest first
 [[sort_rules.groups]]
 code = "A"
 name = "Sepatu"
-filter = 'name contains "sepatu"'
+filter = 'items.any(name.contains("sepatu"))'
 order_by = ["ship_by asc"]
 
 [[sort_rules.groups]]
@@ -402,11 +403,11 @@ fn the_file_holds_a_rules_order_and_a_groups_own() {
 
     let bad = ORDERED.replace("\"ship_by asc\"", "\"ship_by soon\"");
     let error = load_workflows(BUNDLED_PARSER, &bad).unwrap_err();
-    assert_eq!((error.line, error.col), (12, 13), "{error}");
+    assert_eq!((error.line, error.col), (13, 13), "{error}");
     assert!(error.message.starts_with("order_by: \"soon\""), "{error}");
     let twice = ORDERED.replace("\"ship_by asc\"", "\"name\", \"name desc\"");
     let error = load_workflows(BUNDLED_PARSER, &twice).unwrap_err();
-    assert_eq!((error.line, error.col), (12, 12), "{error}");
+    assert_eq!((error.line, error.col), (13, 12), "{error}");
 }
 
 fn edits(workflows: &Workflows) -> Vec<GroupEdit> {

@@ -10,7 +10,6 @@
   import { Search } from "./search.svelte";
   import type { RangePreset } from "./searchRange";
   import { searchSummary, texts } from "../texts";
-  import { conditionFields } from "../fields";
   import BoxesEditor from "./BoxesEditor.svelte";
   import Icon from "./Icon.svelte";
   import OrderCards from "./OrderCards.svelte";
@@ -73,7 +72,6 @@
     <div class="filter" bind:this={filters}>
       <BoxesEditor
         tree={search.tree}
-        fields={conditionFields}
         couriers={search.couriers}
         accounts={search.accounts}
         onEdit={search.edited}

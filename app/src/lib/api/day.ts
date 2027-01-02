@@ -107,7 +107,7 @@ export interface DayOverview {
 }
 
 // The date's files changed outside the program, read as they are and only warned about, or
-// missing; none once a change writes them again. `writable` false: `pages.csv`,
+// missing; none once a change writes them again. `writable` false: `label-pages.csv`,
 // `order-contents.csv` or `problems.toml` is missing, and every change is refused until it is back.
 export interface FilesNote {
   files: { file: string; missing: boolean }[];

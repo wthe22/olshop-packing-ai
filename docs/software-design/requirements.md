@@ -14,7 +14,7 @@ The owner of the app prepares the labels of one or more shop owners, each an **a
 | Term | Meaning |
 |---|---|
 | **Account** | One shop owner's shops: a name and the shop names its labels are sent by, in `config.toml`; every order names its account and shop |
-| **Date files** | `day.toml`, `pages.csv`, `order-contents.csv`, `problems.toml`, `summary.toml` and `checksum.toml`: the truth of a date, for every account ([files](data/files.md)) |
+| **Date files** | `day.toml`, `label-pages.csv`, `order-contents.csv`, `problems.toml`, `summary.toml` and `checksum.toml`: the truth of a date, for every account ([files](data/files.md)) |
 | **Input PDF** | A label download, stored by its content: `{batch} Input {pdf} {short hash}.pdf` in its date folder |
 | **Sort rule** | A named list of label group rules in `config.toml`; a batch is sorted by one ([rules file](rules-file/README.md)) |
 | **Label group** | One entry of a sort rule: code, name and **filter**. Its filter takes orders from what is left; its orders are written as one **group PDF** |
@@ -22,7 +22,7 @@ The owner of the app prepares the labels of one or more shop owners, each an **a
 | **Summary PDF** | A batch's summary saved on request: the units to take from stock and a page of facts ([summary PDF](labels/summary-pdf.md)) |
 | **Order content** | An order's lines as (product name, variant, quantity), sorted. Orders with the same order content are packed the same way and are consecutive in their group PDF |
 | **Copy** | One appearance of an order's label in the inputs: its label page and the continuation pages right after it. An order with two or more copies is a **repeat** ([repeated orders](app/duplicates.md)) |
-| **Filter** | A condition in the filter language (free AND / OR / NOT), e.g. `name contains "sepatu" and total_quantity = 1` |
+| **Filter** | A condition in the filter language (free AND / OR / NOT), e.g. `items.all(name.contains("sepatu")) and total_quantity == 1` |
 | **Order** | Key: the number its label prints (`Order ID`) — 18 digits on the TikTok and Tokopedia labels, 14 characters on the Shopee-style one. One tracking ID and one or more item lines |
 | **Item line** | Product, variant, Seller SKU and quantity, from the label's packing slip. An item is its name and variant |
 | **Display name** | Product name up to the first `\|`, trimmed; then ` — ` and the variant, left out when empty. Examples: `Spion Beat — Standard, honda`; `Sepatu Standar Samping Motor` |

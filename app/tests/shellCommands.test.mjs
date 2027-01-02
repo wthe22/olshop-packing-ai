@@ -174,7 +174,7 @@ test("the file and printed commands reach the back end", async () => {
 
   // What failed after a change was saved is shown, the change kept.
   fail = "";
-  late = ["pages.csv is open in another program"];
+  late = ["label-pages.csv is open in another program"];
   show();
   await shell.outputs.setPrinted(row, pdfs[0], true);
   assert.deepEqual([ticks()[0], shell.error], [true, late[0]]);

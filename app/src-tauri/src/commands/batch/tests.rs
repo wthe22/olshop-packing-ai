@@ -616,7 +616,7 @@ fn a_saved_sort_rule_keeps_the_files_comments_and_the_open_plan_follows_it() {
             .unwrap()
     };
     let spion = groups(serde_json::json!([
-        { "code": "A", "name": "Spion", "filter": "name contains \"spion\"", "origin": null },
+        { "code": "A", "name": "Spion", "filter": "items.any(name.contains(\"spion\"))", "origin": null },
         { "code": "Z", "name": "Lainnya", "filter": null, "origin": 0 }
     ]));
     let checked = serde_json::to_value(check(&state, "default", &spion)).unwrap();
@@ -627,7 +627,7 @@ fn a_saved_sort_rule_keeps_the_files_comments_and_the_open_plan_follows_it() {
         "the two spion orders, then the rest"
     );
     let broken = groups(serde_json::json!([
-        { "code": "A", "name": "Spion", "filter": "name has \"spion\"", "origin": null },
+        { "code": "A", "name": "Spion", "filter": "shop has \"spion\"", "origin": null },
         { "code": "Z", "name": "Lainnya", "filter": null, "origin": 0 }
     ]));
     let refused = serde_json::to_value(check(&state, "default", &broken)).unwrap();
@@ -637,7 +637,7 @@ fn a_saved_sort_rule_keeps_the_files_comments_and_the_open_plan_follows_it() {
     );
     assert_eq!(
         refused["general"],
-        "Group A: After name, type one of these: contains, equals, starts_with, is_empty.",
+        "Group A: After shop, type one of these: ==, !=, .contains(\"…\"), .starts_with(\"…\").",
         "without a place in the file"
     );
 
@@ -645,7 +645,7 @@ fn a_saved_sort_rule_keeps_the_files_comments_and_the_open_plan_follows_it() {
     let file = fs::read_to_string(program.path().join("data").join(CONFIG_FILE)).unwrap();
     assert!(file.contains("# Sort rules: a batch is sorted by the rule chosen for it."));
     assert!(
-        file.contains("filter = 'name contains \"spion\"'"),
+        file.contains("filter = 'items.any(name.contains(\"spion\"))'"),
         "{file}"
     );
     let plan = |state: &AppState| {
@@ -707,12 +707,16 @@ fn a_deleted_pages_csv_stops_every_change_and_fix_writes_what_the_labels_give() 
     let (program, state, _guard) = started("app-fix");
     read(&state);
     save(&state);
-    let csv = program.path().join("data").join(DAY).join("pages.csv");
+    let csv = program
+        .path()
+        .join("data")
+        .join(DAY)
+        .join("label-pages.csv");
     let written = fs::read_to_string(&csv).unwrap();
     fs::remove_file(&csv).unwrap();
     assert_eq!(
         day(&state)["files"],
-        json!({ "files": [{ "file": "pages.csv", "missing": true }], "read_only": false, "writable": false })
+        json!({ "files": [{ "file": "label-pages.csv", "missing": true }], "read_only": false, "writable": false })
     );
     let (steps, _) = std::sync::mpsc::channel();
     let checked = |state: &AppState| {
@@ -720,7 +724,7 @@ fn a_deleted_pages_csv_stops_every_change_and_fix_writes_what_the_labels_give() 
     };
     assert_eq!(
         checked(&state),
-        json!({ "kind": "changed", "files": ["pages.csv"], "problems": [], "old_format": null }),
+        json!({ "kind": "changed", "files": ["label-pages.csv"], "problems": [], "old_format": null }),
         "it is named"
     );
     assert!(fix(&state, DAY, steps.clone()).is_err(), "refused");

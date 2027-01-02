@@ -7,10 +7,9 @@ Searching changes nothing ([search](../app/search.md)).
 ```
 ┌ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────── [×] ┐
 │ ┌──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐ │
-│ │ [All of these ▾]  [ ] not                                                         │ Dates [Last 7 days          ▾]   │ │
-│ │ [Order ID ▾]    [contains ▾] [                            ] [ ] not [×]           │ [21/10/2026] to [27/10/2026]     │ │
-│ │ [Tracking ID ▾] [contains ▾] [00000012                    ] [ ] not [×]           │ [Reset] [       Search       ]   │ │
-│ │ [+ condition] [+ group]                                                           │                                  │ │
+│ │ [All of these ▾]  + Condition  + Condition group                                  │ Dates [Last 7 days          ▾]   │ │
+│ │ [Order ID ▾]    [contains ▾] [                            ] ×                     │ [21/10/2026] to [27/10/2026]     │ │
+│ │ [Tracking ID ▾] [contains ▾] [00000012                    ] ×                     │ [Reset] [       Search       ]   │ │
 │ └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘ │
 │ 3 labels in 2 batches                                                                                         [Export]   │
 │       Order                         Tracking                        Saved ↑            Label                             │
@@ -47,7 +46,7 @@ Searching changes nothing ([search](../app/search.md)).
 Where the results are 72 rem wide or more, the label column also holds the group's name and the page,
 `Batch 2 (2-B) Sepatu page 14`, and the details have no *GROUP* line.
 
-- **The filter** is made with the boxes of [Sort rules](sort-rules.md), in one box with the dates: the
+- **The filter** is made with the boxes of [Sort rules](sort-rules.md), without its *Item conditions*, in one box with the dates: the
   boxes at the left, the dates and **Search** at the right; when Search is narrower than 60 rem, the dates
   and **Search** stand in one line under the boxes, so the box stays low. The fields are those of the
   filter language ([fields](../rules-file/conditions.md#fields)). The first boxes are *Order ID contains*
@@ -55,7 +54,7 @@ Where the results are 72 rem wide or more, the label column also holds the group
   ([D-UI-16](../decisions/ui.md), [D-UI-36](../decisions/ui-screens.md)). *Account* and *Shop* narrow it to one
   account or one shop: *Account equals* picks an account from the list, whose
   last entry is *No account*, the orders whose shop no account lists ([D-RULES-6](../decisions/rules.md)). Matching ignores case; an item field
-  matches when one line matches. The Courier row works as there: *equals* picks a courier from the list,
+  matches when at least one item matches. The Courier row works as there: *equals* picks a courier from the list,
   *contains* and *starts with* take typed text matched against the couriers' names
   ([D-RULES-4](../decisions/rules.md)). Search opens again with the boxes as the owner left them, for as
   long as the program runs; the dates start as *Last 7 days* each time. **Reset**, left of
@@ -63,7 +62,7 @@ Where the results are 72 rem wide or more, the label column also holds the group
   export runs, as **Export** is, its tooltip *Not available while searching* or *Not available while
   exporting*.
 - **Boxes and dates that cannot be searched** are said in a line under the box, and nothing is searched: *Add a
-  condition.* with every row removed, *A group has no conditions. Add one or remove the group.*, *Ship by
+  condition.* with every row removed, *Ship by
   needs a date typed as yyyy-mm-dd, for example 2026-12-31.*, *Fill in both dates.*, *The first date is after the
   last date.*
 - **Dates**: *Viewed day* (the date the Day screen shows; left out while that date is today), *Today*,

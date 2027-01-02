@@ -1,5 +1,5 @@
 //! The independent verifier (verification.md): checks a change's outputs against the date's files
-//! about to be committed (`day.toml`, `pages.csv`, `order-contents.csv`, `problems.toml` in the
+//! about to be committed (`day.toml`, `label-pages.csv`, `order-contents.csv`, `problems.toml` in the
 //! change's working folder). It reads them, and the date's current files, into types of its own,
 //! takes its expected side from the inputs and those files, never from the files it checks, and
 //! uses no other crate of the workspace and no PDFium.

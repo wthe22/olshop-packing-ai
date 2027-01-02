@@ -29,8 +29,8 @@ mod tests {
             day.contains("cannot be read (day.toml: it was changed outside the app)."),
             "{day}"
         );
-        let csv = date_problem(Some(&damage("pages.csv", Some(3)))).unwrap();
-        assert!(csv.contains("pages.csv, line 3: "), "{csv}");
+        let csv = date_problem(Some(&damage("label-pages.csv", Some(3)))).unwrap();
+        assert!(csv.contains("label-pages.csv, line 3: "), "{csv}");
         assert_eq!(date_problem(None), None);
     }
 }

@@ -91,7 +91,7 @@ it"). What the owner need not read to decide is left out, never moved to a secon
 | **Order content** | The item lines of one order as (name, variant, quantity). Orders with the same order content are packed the same way and are printed next to each other in their group PDF |
 | **Account** | One shop owner's shops: a name and the shop names its labels are sent by. Every order names its account, found from the shop on its label (an **account** on screen too) |
 | **Sort rule** | A named list of label groups in `config.toml`; a batch is sorted by the rule chosen for it ([rules file](software-design/rules-file/README.md)) |
-| **Label group** | One entry of a sort rule: a code, a name and a filter (`name contains "sepatu"`); the orders it takes are written as one **group PDF**, `2-A Sepatu x88.pdf` |
+| **Label group** | One entry of a sort rule: a code, a name and a filter (`items.all(name.contains("sepatu"))`); the orders it takes are written as one **group PDF**, `2-A Sepatu x88.pdf` |
 | **Summary PDF** | The one A4 sheet set of a batch: the units to take from stock and the batch's facts |
 | **Batch** | One round of arrange shipment → download → prepare, numbered 1, 2, 3, … within a date, across accounts: one label download prepared and saved together |
 | **Date files** | `day.toml` and the files beside it: the truth of a date, for every account ([data](software-design/data/files.md)) |

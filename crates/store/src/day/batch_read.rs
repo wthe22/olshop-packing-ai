@@ -1,4 +1,4 @@
-//! A batch's record from its rows of `pages.csv` and its problems: its printed copies in printing
+//! A batch's record from its rows of `label-pages.csv` and its problems: its printed copies in printing
 //! order, its copies left out with their reason, its pages in no copy, and its warnings and errors
 //! with their words made again from their parts.
 
@@ -10,8 +10,8 @@ use packing_engine::record::{
     OrderContent, OtherOrderIds, PageReason, SavedFinding, SavedOrder, finding_text,
 };
 
-use super::PAGES_CSV;
-use super::pages_csv::{PageRow, RowValues};
+use super::LABEL_PAGES_CSV;
+use super::label_pages_csv::{PageRow, RowValues};
 use super::problems_toml::{Problem, VERIFIER_TYPES};
 use super::read::{Damage, no_items};
 
@@ -100,7 +100,7 @@ fn copies_of<'a>(facts: &BatchRows<'a>) -> Result<(Vec<Copy<'a>>, Vec<LeftOutPag
     let mut copies: Vec<Copy<'a>> = Vec::new();
     let mut runs: Vec<LeftOutPages> = Vec::new();
     for (line, row) in facts.rows.iter().map(|entry| (&entry.0, &entry.1)) {
-        let damage = |reason: String| Damage::of(PAGES_CSV, Some(*line), reason);
+        let damage = |reason: String| Damage::of(LABEL_PAGES_CSV, Some(*line), reason);
         match &row.copy {
             None if row.printed.is_some() => {
                 return Err(damage(
@@ -190,7 +190,7 @@ fn check_groups(facts: &BatchRows<'_>) -> Result<(), Damage> {
         let known = (facts.head.outputs.iter()).any(|output| output.group.as_deref() == Some(code));
         if !known {
             let reason = format!("batch {} has no group PDF {code}", facts.batch);
-            return Err(Damage::of(PAGES_CSV, Some(*line), reason));
+            return Err(Damage::of(LABEL_PAGES_CSV, Some(*line), reason));
         }
         pages.entry(code).or_default().push(*page);
     }
@@ -207,7 +207,7 @@ fn check_groups(facts: &BatchRows<'_>) -> Result<(), Damage> {
                 "the output_page numbers of {} do not run from 1 without a gap",
                 output.file
             );
-            return Err(Damage::of(PAGES_CSV, None, reason));
+            return Err(Damage::of(LABEL_PAGES_CSV, None, reason));
         }
     }
     Ok(())
@@ -218,7 +218,7 @@ fn content_of(facts: &BatchRows<'_>, copy: &Copy<'_>) -> Result<OrderContent, Da
         None => Ok(no_items()),
         Some(id) => facts.contents.get(&id).cloned().ok_or_else(|| {
             let reason = format!("content_id {id} is not in order-contents.csv");
-            Damage::of(PAGES_CSV, Some(copy.line), reason)
+            Damage::of(LABEL_PAGES_CSV, Some(copy.line), reason)
         }),
     }
 }
@@ -228,7 +228,7 @@ fn left_out(
     printed: &[&Copy<'_>],
     copy: &Copy<'_>,
 ) -> Result<LeftOutCopy, Damage> {
-    let damage = |reason: String| Damage::of(PAGES_CSV, Some(copy.line), reason);
+    let damage = |reason: String| Damage::of(LABEL_PAGES_CSV, Some(copy.line), reason);
     let id = &copy.order_id;
     let reason = match reason_of(facts, copy.pdf, copy.page_start, &COPY_REASONS) {
         Some("repeat") => {

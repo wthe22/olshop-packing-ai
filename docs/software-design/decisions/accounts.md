@@ -66,7 +66,7 @@ print no name. A shop typed freely and kept on its orders by hand is not done.
 **Why.** The owner's words (2026-12-22), on a label with no shop name read as *"an Kilat"*: *"we need a way to
 manually enter this"* and *"or maybe shop detection from phone number might be possible, since shop's phone
 number is fully exposed"*. Of the two answers asked, A (a box that takes what the labels print, and the
-phone) and B (any typed name, a shop given by hand kept per order: a change of `pages.csv`, not in a beta),
+phone) and B (any typed name, a shop given by hand kept per order: a change of `label-pages.csv`, not in a beta),
 the owner saw A drawn and said *"sure"*. A phone found on labels that print a name would send one shop's
 labels to another account where two shops print one phone.
 

@@ -121,15 +121,15 @@ The start screen: what has been saved on the open date, for every account, and t
 - Checking saved orders against their labels has a page of its own, [Check data](check-data.md).
 - **The files card**: a file of the date changed outside the program or missing (`day.toml` whose seal does
   not hold, a file whose SHA-256 is not the one `checksum.toml` holds, or one of the five beside `day.toml`
-  not there) is a yellow card above the batches, a line a file: *pages.csv was changed outside the app:
-  it is used as it is*, or *pages.csv is missing* ([files](../data/files.md)).
+  not there) is a yellow card above the batches, a line a file: *label-pages.csv was changed outside the app:
+  it is used as it is*, or *label-pages.csv is missing* ([files](../data/files.md)).
   - A changed file, or `summary.toml` or `checksum.toml` missing, is only a warning
     ([D-APP-68](../decisions/date-files.md)): it is read as it is, every write goes ahead, and the next
     change writes it again, so the card goes. **Read only** shows what is there, hides every write of the
     date and refuses it until the app starts again; its tooltip says so. Once Read only, the card's foot
     is the line *Read only until the app starts again: no changes to this date can be saved.* Read-only mode
     does not offer it.
-  - `pages.csv`, `order-contents.csv` or `problems.toml` missing: the card's foot is *Nothing of this date
+  - `label-pages.csv`, `order-contents.csv` or `problems.toml` missing: the card's foot is *Nothing of this date
     can be saved until the missing file is back.*, with no button, and every change of the date is refused
     ([D-APP-71](../decisions/date-files.md#d-app-71--a-date-is-six-files-fix-puts-values-right-and-never-what-was-printed)).
     The batches show without their pages.

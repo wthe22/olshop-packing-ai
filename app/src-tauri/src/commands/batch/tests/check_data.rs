@@ -48,7 +48,7 @@ fn search_finds_the_orders_whose_shop_no_account_lists() {
     read(&state);
     save(&state);
     let orders = |filter: &str| search::find(&state, filter, None).unwrap()["orders"].clone();
-    let none = "account equals \"No account\"";
+    let none = "account == \"No account\"";
     let before = orders(none);
     settings::change_accounts(program.path(), |accounts| {
         *accounts = vec![account("Toko Baru", &["Toko Baru"])];

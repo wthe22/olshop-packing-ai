@@ -11,7 +11,7 @@ export const dayFilesTexts = {
   readOnly: "Read only",
   readOnlyTitle: "Show the files as they are and save nothing to this date until the app starts again",
   filesReadOnly: "Read only until the app starts again: no changes to this date can be saved.",
-  // `pages.csv`, `order-contents.csv` or `problems.toml` missing: every change is refused.
+  // `label-pages.csv`, `order-contents.csv` or `problems.toml` missing: every change is refused.
   filesRefused: "Nothing of this date can be saved until the missing file is back.",
   // A batch's input PDFs missing from the date's input folder or changed since they were saved, a
   // fold of its card's foot; it opens the file names under what each kind means.

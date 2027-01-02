@@ -28,22 +28,44 @@ How to write an entry (the tests check the form):
 
 The X of each saved file's schema and the version that raised it last (0.8.0 for an X older than this
 changelog); for `day.toml`, which **Migrate** writes, also each Y raised since and the version that
-raised it, and each Y of the older X it migrates. Settings › Version support shows them. A build that raises an X or a Y changes its line here,
+raised it, and each Y of the older X it migrates; for `config.toml`, the older X that replaced another. Settings › Version support shows them. A build that raises an X or a Y changes its line here,
 an X also marked `Migration`; a release names itself in place of its builds. The tests compare these lines
 with the code:
 
 - `day.toml` 4 since 0.11.0
 - `day.toml` 3.1 since 0.9.0
 - `day.toml` 3.2 since 0.10.0
-- `pages.csv` 1 since 0.11.0
+- `day.toml` 4.1 since 0.13.0-alpha.14
+- `label-pages.csv` 1 since 0.13.0-alpha.14
 - `order-contents.csv` 1 since 0.11.0
 - `problems.toml` 1 since 0.11.0
 - `summary.toml` 1 since 0.11.0
 - `checksum.toml` 1 since 0.11.0
 - `parser.toml` 2 since 0.10.0
-- `config.toml` 2 since 0.11.0
+- `config.toml` 3 since 0.13.0-alpha.14
+- `config.toml` 2.0 since 0.11.0
 - `app.toml` 1 since 0.11.0
 - `packing-app.toml` 1 since 0.8.0
+
+## 0.13.0-alpha.14 — 2027-01-02
+
+Migration
+
+### Start
+- [Changed, To do] Press Migrate when the app says some files are in an older format
+
+### Search
+- [Improved] The conditions take less room
+- [Changed] "not" is now in the lists, as "does not contain" and "None of these"
+
+### Sort rules
+- [New] Item conditions: what every item, or at least one item, must match
+- [Improved] The conditions take less room
+- [Changed] "not" is now in the lists, as "does not contain" and "None of these"
+- [Changed] Filters are written like `items.any(name.contains("sepatu"))`
+
+### Data files
+- [Changed] `pages.csv` of each date is now `label-pages.csv`
 
 ## 0.13.0-alpha.13 — 2027-01-02
 

@@ -113,7 +113,7 @@ The slip is read by text position, not by reading order: each text run of the pa
 
 ## The sender
 
-Read for an order's account ([accounts](../app/accounts.md#the-account-of-an-order)); `pages.csv` keeps the
+Read for an order's account ([accounts](../app/accounts.md#the-account-of-an-order)); `label-pages.csv` keeps the
 shop found, not the text.
 Every style prints it with the caption `Pengirim` (`Pengirim :`, `Pengirim:`, or alone over the name), a word of
 its own: never inside another word, such as a receiver's `Pengiriman Kilat`. The name is in one of four places:

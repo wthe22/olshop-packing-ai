@@ -5,7 +5,7 @@ use jiff::civil::date;
 use packing_engine::workflows::{
     APP_TOML, BUNDLED_CONFIG, CONFIG_FILE, PARSER_FILE, load_workflows,
 };
-use packing_store::{DateFolder, ORDERS_CSV, PAGES_CSV};
+use packing_store::{DateFolder, LABEL_PAGES_CSV, ORDERS_CSV};
 use testkit::TempDir;
 
 use super::*;
@@ -36,7 +36,7 @@ fn start_names_the_files_and_writes_nothing_before_the_answer() {
     assert_eq!(
         info.migration,
         Some(Migration {
-            to: "4.0".into(),
+            to: "4.1".into(),
             parser: None,
             config: None,
             files: vec![MigrationFile {
@@ -73,9 +73,9 @@ fn migrate_writes_each_date_again_and_tells_its_progress() {
     assert_eq!(left.files, []);
     assert_eq!(*told.borrow(), [(0, 1)]);
     let text = day_toml(&folder);
-    assert!(text.starts_with("schema = \"4.0\"\n"), "{text}");
+    assert!(text.starts_with("schema = \"4.1\"\n"), "{text}");
     assert!(!folder.dir().join(ORDERS_CSV).exists());
-    let pages = fs::read_to_string(folder.dir().join(PAGES_CSV)).unwrap();
+    let pages = fs::read_to_string(folder.dir().join(LABEL_PAGES_CSV)).unwrap();
     assert!(pages.contains("Toko Alfa"), "{pages}");
     assert_eq!(pending(&state).unwrap(), None);
 }
@@ -95,7 +95,7 @@ fn a_date_that_cannot_be_migrated_stays_and_says_why_while_the_others_go_on() {
     assert_eq!(left.files.len(), 1);
     assert_eq!(left.files[0].date, "2026-10-08");
     assert!(left.files[0].reason.is_some());
-    assert!(day_toml(&folder).starts_with("schema = \"4.0\"\n"));
+    assert!(day_toml(&folder).starts_with("schema = \"4.1\"\n"));
     assert!(
         fs::read_to_string(other.dir().join("day.toml"))
             .unwrap()
@@ -112,8 +112,8 @@ fn a_date_whose_orders_were_changed_outside_the_program_is_migrated_as_it_is() {
     start_information(&state).unwrap();
     let left = migrate(&state, &|_, _| ()).unwrap();
     assert!(left.files.is_empty());
-    assert!(day_toml(&folder).starts_with("schema = \"4.0\"\n"));
-    let pages = fs::read_to_string(folder.dir().join(PAGES_CSV)).unwrap();
+    assert!(day_toml(&folder).starts_with("schema = \"4.1\"\n"));
+    let pages = fs::read_to_string(folder.dir().join(LABEL_PAGES_CSV)).unwrap();
     assert!(pages.contains("Toko Beta") && !pages.contains("Toko Alfa"));
 }
 
@@ -167,7 +167,7 @@ fn a_parser_of_format_1_0_is_named_at_start_and_read_in_memory() {
     assert_eq!(
         info.migration,
         Some(Migration {
-            to: "4.0".into(),
+            to: "4.1".into(),
             parser: Some(parser_migration("parser 1.0.toml")),
             config: None,
             files: vec![],
@@ -253,7 +253,7 @@ fn a_parser_that_cannot_be_converted_is_left_as_it_is_and_the_dates_go_on() {
     assert_eq!(left.files, []);
     assert_eq!(fs::read_to_string(dir.join(PARSER_FILE)).unwrap(), bad);
     assert!(!dir.join("parser 1.0.toml").exists());
-    assert!(day_toml(&folder).starts_with("schema = \"4.0\"\n"));
+    assert!(day_toml(&folder).starts_with("schema = \"4.1\"\n"));
 }
 
 #[test]
@@ -293,7 +293,7 @@ fn a_config_of_format_1_0_is_read_in_memory_named_at_start_and_migrated_beside_i
         info.migration.unwrap().config,
         Some(RulesMigration {
             schema: "1.0".into(),
-            to: "2.0".into(),
+            to: "3.0".into(),
             backup: "config 1.0.toml".into(),
             reason: None,
         })
@@ -316,7 +316,10 @@ fn a_config_of_format_1_0_is_read_in_memory_named_at_start_and_migrated_beside_i
         CONFIG_1_0
     );
     let now = fs::read_to_string(dir.join(CONFIG_FILE)).unwrap();
-    assert!(now.starts_with("schema = \"2.0\""), "{now}");
+    assert!(
+        now.starts_with("schema = \"3.0\"\nsort_rule_syntax = 2\n"),
+        "{now}"
+    );
     assert!(now.contains("# Sepatu first.\n[[sort_rules]]"), "{now}");
     assert!(!now.contains("label_"), "{now}");
     let (_, after) = settings::workflows(program.path()).unwrap();
@@ -331,6 +334,61 @@ fn a_config_of_format_1_0_is_read_in_memory_named_at_start_and_migrated_beside_i
         "the same orders, the legacy one written in"
     );
     assert_eq!(pending(&state).unwrap(), None);
+}
+
+/// A 2.0 `config.toml` and a date of 4.0, as v0.12 left them: the orders of a filter and the label order
+/// stay, in the words of today.
+#[test]
+fn a_config_of_2_0_and_a_date_of_4_0_are_migrated_with_their_rules() {
+    let (program, state, folder) = old_folder("app-migrate-words");
+    let dir = folder.dir().parent().unwrap().to_path_buf();
+    start_information(&state).unwrap();
+    migrate(&state, &|_, _| ()).unwrap();
+    let now = day_toml(&folder);
+    let rule = "filter = 'items.any(name.contains(\"sepatu\"))'";
+    assert!(now.contains(rule), "{now}");
+    let older = now
+        .replace(
+            "schema = \"4.1\"\nsort_rule_syntax = 2\n",
+            "schema = \"4.0\"\n",
+        )
+        .replace(rule, "filter = 'name contains \"sepatu\"'");
+    fs::write(folder.dir().join("day.toml"), older).unwrap();
+    fs::rename(
+        folder.dir().join(LABEL_PAGES_CSV),
+        folder.dir().join("pages.csv"),
+    )
+    .unwrap();
+    let config = "schema = \"2.0\"\n\n[[sort_rules]]\nname = \"harian\"\norder_by = [\"variation asc\"]\n\n\
+        [[sort_rules.groups]]\ncode = \"A\"\nname = \"Sepatu\"\nfilter = 'not variation is_empty and courier is_empty'\n\n\
+        [[sort_rules.groups]]\ncode = \"Z\"\nname = \"Lainnya\"\n";
+    fs::write(dir.join(CONFIG_FILE), config).unwrap();
+
+    let asked = pending(&state).unwrap().unwrap();
+    assert_eq!(asked.files[0].schema, "4.0");
+    let rules = asked.config.unwrap();
+    assert_eq!(
+        (
+            rules.schema.as_str(),
+            rules.to.as_str(),
+            rules.backup.as_str()
+        ),
+        ("2.0", "3.0", "config 2.0.toml")
+    );
+    let left = migrate(&state, &|_, _| ()).unwrap();
+    assert_eq!((left.config, left.files), (None, vec![]));
+    assert!(day_toml(&folder).contains(rule));
+    assert!(!folder.dir().join("pages.csv").exists());
+    let kept = fs::read_to_string(dir.join("config 2.0.toml")).unwrap();
+    assert_eq!(kept, config);
+    let (_, workflows) = settings::workflows(program.path()).unwrap();
+    let harian = workflows.sort_rule("harian").unwrap();
+    assert_eq!(harian.label_order.texts(), ["variant asc"]);
+    let text = fs::read_to_string(dir.join(CONFIG_FILE)).unwrap();
+    assert!(
+        text.contains("filter = 'not items.any(variant == \"\") and courier == \"\"'"),
+        "{text}"
+    );
 }
 
 /// `CONFIG_1_0` with *Delete output PDFs* on, in a data folder started.
@@ -415,7 +473,7 @@ fn a_config_that_cannot_be_converted_is_left_as_it_is_with_why() {
     assert_eq!(fs::read_to_string(dir.join(CONFIG_FILE)).unwrap(), bad);
     assert!(!dir.join("config 1.0.toml").exists());
     assert!(
-        day_toml(&folder).starts_with("schema = \"4.0\"\n"),
+        day_toml(&folder).starts_with("schema = \"4.1\"\n"),
         "the dates go on"
     );
 }

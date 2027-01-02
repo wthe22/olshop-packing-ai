@@ -12,12 +12,14 @@ use crate::accounts::{Account, check_account_name, check_shop_name};
 use crate::ids::CourierCode;
 use crate::label_order::{LabelOrder, SortKey};
 use crate::names::NameSeparators;
-use crate::rules::{Condition, TextOp, parse_filter};
+use crate::rules::{Condition, Field, FilterError, SORT_RULE_SYNTAX, TextOp, parse_filter};
 use crate::unknown::{UnknownKey, unknown_toml_keys};
 
 #[derive(Deserialize)]
 struct RawConfig {
     schema: Spanned<String>,
+    /// Checked by hand: a number too low, or a value of another kind, is told in one way.
+    sort_rule_syntax: Option<Spanned<toml::Value>>,
     item_name_separators: Option<Vec<Spanned<String>>>,
     #[serde(default)]
     accounts: Vec<RawAccount>,
@@ -71,6 +73,7 @@ pub(super) fn unknown_keys(text: &str) -> Vec<UnknownKey> {
 pub(super) fn read(file: &File, codes: &[&CourierCode]) -> Result<Config, WorkflowsError> {
     let raw: RawConfig = file.parse()?;
     file.check_schema(&raw.schema, CONFIG_SCHEMA, None)?;
+    file.check_syntax(&raw)?;
     Ok(Config {
         item_name_separators: file.separators(raw.item_name_separators.as_deref())?,
         accounts: file.accounts(&raw.accounts)?,
@@ -79,6 +82,26 @@ pub(super) fn read(file: &File, codes: &[&CourierCode]) -> Result<Config, Workfl
 }
 
 impl File<'_> {
+    /// The filters and the label orders are written as this copy reads them.
+    fn check_syntax(&self, raw: &RawConfig) -> Result<(), WorkflowsError> {
+        let Some(syntax) = &raw.sort_rule_syntax else {
+            return Err(self.error(
+                &raw.schema.span(),
+                format!(
+                    "The line sort_rule_syntax = {SORT_RULE_SYNTAX} is missing. Add it under schema."
+                ),
+            ));
+        };
+        match syntax.get_ref().as_integer() {
+            Some(SORT_RULE_SYNTAX) => Ok(()),
+            Some(newer) if newer > SORT_RULE_SYNTAX => Err(self.newer()),
+            _ => Err(self.error(
+                &syntax.span(),
+                format!("sort_rule_syntax must be {SORT_RULE_SYNTAX}."),
+            )),
+        }
+    }
+
     /// The separators as written, the default for none written.
     fn separators(
         &self,
@@ -269,25 +292,12 @@ impl File<'_> {
         if text.trim().is_empty() {
             return Err(self.error_at(start, format!("Group {group} has no condition.")));
         }
-        let condition = parse_filter(text).map_err(|error| {
-            let (line, col) = error.at.unwrap_or((1, 1));
-            let (base_line, base_col) = position(self.text, start);
-            let (line, col) = if line == 1 {
-                (base_line, base_col + col - 1)
-            } else {
-                (base_line + line - 1, col)
-            };
-            WorkflowsError {
-                file: self.name,
-                line,
-                col,
-                message: format!("Group {group}: {}", error.message),
-            }
-        })?;
-        let unknown = courier_equals(&condition).into_iter().find(|value| {
+        let condition =
+            parse_filter(text).map_err(|error| self.filter_error(group, raw.span(), error))?;
+        let unknown = couriers_compared(&condition).into_iter().find(|value| {
             !codes
                 .iter()
-                .any(|code| code.as_str().eq_ignore_ascii_case(value.trim()))
+                .any(|code| code.as_str().eq_ignore_ascii_case(value))
         });
         if let Some(value) = unknown {
             return Err(self.error_at(
@@ -300,18 +310,44 @@ impl File<'_> {
             condition,
         })
     }
+
+    /// The mistake of a filter, written at `filter` of the group with code `group`, at its place in
+    /// the file.
+    pub(super) fn filter_error(
+        &self,
+        group: &str,
+        filter: Range<usize>,
+        error: FilterError,
+    ) -> WorkflowsError {
+        let (line, col) = error.at.unwrap_or((1, 1));
+        let (base_line, base_col) = position(self.text, content_start(self.text, filter));
+        let (line, col) = if line == 1 {
+            (base_line, base_col + col - 1)
+        } else {
+            (base_line + line - 1, col)
+        };
+        WorkflowsError {
+            file: self.name,
+            line,
+            col,
+            message: format!("Group {group}: {}", error.message),
+        }
+    }
 }
 
-/// The values of the condition's `courier equals` tests, each a courier's code.
-pub(super) fn courier_equals(condition: &Condition) -> Vec<&str> {
+/// The values of the condition's `courier ==` and `courier !=`, each a courier's code; `""`, no
+/// courier, is not one of them.
+pub(super) fn couriers_compared(condition: &Condition) -> Vec<&str> {
     match condition {
         Condition::Text {
-            field,
-            op: TextOp::Equals,
+            field: Field::Courier,
+            op: TextOp::Equal | TextOp::NotEqual,
             value,
-        } if field == "courier" => vec![value.as_str()],
-        Condition::Not(inner) => courier_equals(inner),
-        Condition::And(all) | Condition::Or(all) => all.iter().flat_map(courier_equals).collect(),
+        } if !value.is_empty() => vec![value.as_str()],
+        Condition::Not(inner) => couriers_compared(inner),
+        Condition::And(all) | Condition::Or(all) => {
+            all.iter().flat_map(couriers_compared).collect()
+        }
         _ => Vec::new(),
     }
 }

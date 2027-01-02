@@ -1,5 +1,5 @@
 //! V2, the inputs as `day.toml` names them, and V5, each group PDF page by page: its page *k* must
-//! have the digest of the source page `pages.csv` puts at *k*.
+//! have the digest of the source page `label-pages.csv` puts at *k*.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -129,7 +129,7 @@ fn counted_pages(count: usize) -> String {
     format!("{count} {word}")
 }
 
-/// A source page `pages.csv` puts in a group PDF.
+/// A source page `label-pages.csv` puts in a group PDF.
 struct Due {
     output: usize,
     position: usize,
@@ -296,14 +296,14 @@ pub(crate) fn check_group_pdfs(
     }
 }
 
-/// Whether `pages.csv` puts `order` on the pages of its group PDF from `place` on, where the orders
+/// Whether `label-pages.csv` puts `order` on the pages of its group PDF from `place` on, where the orders
 /// before it leave it: a reprint of one order takes them from there.
 fn check_place(order: &Order, place: usize, findings: &mut Findings) {
     let wrong =
         (order.output_pages.iter().zip(place..)).find(|(said, at)| usize::from(**said) != *at);
     if let Some((said, at)) = wrong {
         let text = format!(
-            "order {} is on page {at} of its group PDF, but pages.csv says page {said}",
+            "order {} is on page {at} of its group PDF, but label-pages.csv says page {said}",
             order.order_id
         );
         findings.warning(OTHER_ORDER_OF_PAGES, About::Group(&order.group), text);

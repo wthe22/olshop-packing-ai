@@ -76,8 +76,8 @@ Settings. Nothing about it shows on the daily screens.
     **Fix** migrates it as **Migrate** at the start does, its stored inputs read for what 3.x never held
     ([start](start.md#older-dates)).
   - *No batch*, *All PDFs deleted*: nothing to read.
-  - *Changed outside the app: pages.csv. Open this date on the Day screen to see what is wrong.*: the date is
-    damaged, or `pages.csv`, `order-contents.csv` or `problems.toml` is missing; its Day screen names the file ([Day](day.md)).
+  - *Changed outside the app: label-pages.csv. Open this date on the Day screen to see what is wrong.*: the date is
+    damaged, or `label-pages.csv`, `order-contents.csv` or `problems.toml` is missing; its Day screen names the file ([Day](day.md)).
   - *Input PDF missing: `<file>`*, or another reason the labels could not be read, in red: *labels_1.pdf
     has 18 pages, but had 20 when it was saved, so its labels cannot be read.*, or *D:\…\1 Input 01
     2365f9d158e9.pdf is damaged and cannot be read as a PDF.*

@@ -1,37 +1,46 @@
-//! The condition types: the tree a condition text parses into, the two operator sets and the
-//! fields a filter may name.
+//! The condition types: the tree a filter's text parses into, its operators, and the fields a filter
+//! may name.
 
-/// A text comparison operator (`contains` | `equals` | `starts_with`).
+use jiff::civil::Date;
+use serde::{Deserialize, Serialize};
+
+/// A comparison of a text field: `==`, `!=`, and the methods `.contains("…")` and `.starts_with("…")`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TextOp {
+    Equal,
+    NotEqual,
     Contains,
-    Equals,
     StartsWith,
 }
 
 impl TextOp {
+    const ALL: [TextOp; 4] = [
+        TextOp::Equal,
+        TextOp::NotEqual,
+        TextOp::Contains,
+        TextOp::StartsWith,
+    ];
+
     pub(super) fn as_str(self) -> &'static str {
         match self {
+            TextOp::Equal => "==",
+            TextOp::NotEqual => "!=",
             TextOp::Contains => "contains",
-            TextOp::Equals => "equals",
             TextOp::StartsWith => "starts_with",
         }
     }
 
     pub(super) fn parse(text: &str) -> Option<Self> {
-        match text {
-            "contains" => Some(TextOp::Contains),
-            "equals" => Some(TextOp::Equals),
-            "starts_with" => Some(TextOp::StartsWith),
-            _ => None,
-        }
+        Self::ALL.into_iter().find(|op| op.as_str() == text)
+    }
+
+    /// Whether it is written after a dot, its value in brackets.
+    pub(super) fn is_method(self) -> bool {
+        matches!(self, TextOp::Contains | TextOp::StartsWith)
     }
 }
 
-/// The operator of a text field with no value: `courier is_empty`.
-pub const IS_EMPTY: &str = "is_empty";
-
-/// A number or date comparison operator (`=` | `!=` | `<` | `<=` | `>` | `>=`).
+/// A comparison of a number or date field.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum NumberOp {
     Eq,
@@ -43,9 +52,18 @@ pub enum NumberOp {
 }
 
 impl NumberOp {
+    const ALL: [NumberOp; 6] = [
+        NumberOp::Eq,
+        NumberOp::Ne,
+        NumberOp::Lt,
+        NumberOp::Le,
+        NumberOp::Gt,
+        NumberOp::Ge,
+    ];
+
     pub(super) fn as_str(self) -> &'static str {
         match self {
-            NumberOp::Eq => "=",
+            NumberOp::Eq => "==",
             NumberOp::Ne => "!=",
             NumberOp::Lt => "<",
             NumberOp::Le => "<=",
@@ -55,41 +73,56 @@ impl NumberOp {
     }
 
     pub(super) fn parse(text: &str) -> Option<Self> {
-        match text {
-            "=" => Some(NumberOp::Eq),
-            "!=" => Some(NumberOp::Ne),
-            "<" => Some(NumberOp::Lt),
-            "<=" => Some(NumberOp::Le),
-            ">" => Some(NumberOp::Gt),
-            ">=" => Some(NumberOp::Ge),
-            _ => None,
-        }
+        Self::ALL.into_iter().find(|op| op.as_str() == text)
     }
 }
 
-/// Parsed condition (AST root). `field` names are stored lowercased; a text value
-/// keeps its original characters (only string escapes are resolved).
+/// How many of an order's items pass: `items.all( … )` or `items.any( … )`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Quantifier {
+    All,
+    Any,
+}
+
+impl Quantifier {
+    pub(super) fn as_str(self) -> &'static str {
+        match self {
+            Quantifier::All => "all",
+            Quantifier::Any => "any",
+        }
+    }
+
+    pub(super) fn parse(text: &str) -> Option<Self> {
+        [Quantifier::All, Quantifier::Any]
+            .into_iter()
+            .find(|one| one.as_str() == text)
+    }
+}
+
+/// A filter as parsed. A text value keeps its characters as typed (only string escapes are
+/// resolved).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Condition {
     Text {
-        field: String,
+        field: Field,
         op: TextOp,
         value: String,
     },
     Number {
-        field: String,
+        field: Field,
         op: NumberOp,
         value: i64,
     },
-    /// `field is_empty`: a text field with no value (spaces count as none).
-    Empty {
-        field: String,
-    },
-    /// `value` is a date, `YYYY-MM-DD`.
-    Time {
-        field: String,
+    Date {
+        field: Field,
         op: NumberOp,
-        value: String,
+        value: Date,
+    },
+    /// What the items of the order pass; `inner` names item fields only, each about the same item.
+    Items {
+        quantifier: Quantifier,
+        inner: Box<Condition>,
     },
     Not(Box<Condition>),
     /// Flattened: no direct `And` child.
@@ -107,35 +140,148 @@ impl Condition {
             _ => 4,
         }
     }
+
+    /// `operands` joined by `and`, those of an operand that is an `and` taken out of it; a single
+    /// one is itself.
+    pub(super) fn all_of(operands: Vec<Condition>) -> Condition {
+        let mut flat = Vec::new();
+        for operand in operands {
+            match operand {
+                Condition::And(inner) => flat.extend(inner),
+                other => flat.push(other),
+            }
+        }
+        match flat.len() {
+            1 => flat.remove(0),
+            _ => Condition::And(flat),
+        }
+    }
+
+    /// The same, joined by `or`.
+    pub(super) fn any_of(operands: Vec<Condition>) -> Condition {
+        let mut flat = Vec::new();
+        for operand in operands {
+            match operand {
+                Condition::Or(inner) => flat.extend(inner),
+                other => flat.push(other),
+            }
+        }
+        match flat.len() {
+            1 => flat.remove(0),
+            _ => Condition::Or(flat),
+        }
+    }
+}
+
+/// A field a filter may name (conditions.md, *Fields*).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Field {
+    Courier,
+    OrderId,
+    TrackingId,
+    Account,
+    Shop,
+    Address,
+    ShipBy,
+    TotalQuantity,
+    DistinctItems,
+    Name,
+    DisplayName,
+    Variant,
+    Sku,
+    Quantity,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-pub(super) enum FieldType {
+pub(super) enum FieldKind {
     Text,
     Number,
     Date,
 }
 
-/// The fields a filter may name (conditions.md, *Fields*).
-const FIELDS: [(&str, FieldType); 14] = [
-    ("name", FieldType::Text),
-    ("display_name", FieldType::Text),
-    ("variation", FieldType::Text),
-    ("seller_sku", FieldType::Text),
-    ("line_quantity", FieldType::Number),
-    ("total_quantity", FieldType::Number),
-    ("distinct_items", FieldType::Number),
-    ("courier", FieldType::Text),
-    ("order_id", FieldType::Text),
-    ("tracking_id", FieldType::Text),
-    ("account", FieldType::Text),
-    ("shop", FieldType::Text),
-    ("address", FieldType::Text),
-    ("ship_by", FieldType::Date),
+/// What a field is read from: the order, or one of its items.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Scope {
+    Order,
+    Item,
+}
+
+struct FieldEntry {
+    field: Field,
+    name: &'static str,
+    kind: FieldKind,
+    scope: Scope,
+}
+
+const fn entry(field: Field, name: &'static str, kind: FieldKind, scope: Scope) -> FieldEntry {
+    FieldEntry {
+        field,
+        name,
+        kind,
+        scope,
+    }
+}
+
+const FIELDS: [FieldEntry; 14] = [
+    entry(Field::Courier, "courier", FieldKind::Text, Scope::Order),
+    entry(Field::OrderId, "order_id", FieldKind::Text, Scope::Order),
+    entry(
+        Field::TrackingId,
+        "tracking_id",
+        FieldKind::Text,
+        Scope::Order,
+    ),
+    entry(Field::Account, "account", FieldKind::Text, Scope::Order),
+    entry(Field::Shop, "shop", FieldKind::Text, Scope::Order),
+    entry(Field::Address, "address", FieldKind::Text, Scope::Order),
+    entry(Field::ShipBy, "ship_by", FieldKind::Date, Scope::Order),
+    entry(
+        Field::TotalQuantity,
+        "total_quantity",
+        FieldKind::Number,
+        Scope::Order,
+    ),
+    entry(
+        Field::DistinctItems,
+        "distinct_items",
+        FieldKind::Number,
+        Scope::Order,
+    ),
+    entry(Field::Name, "name", FieldKind::Text, Scope::Item),
+    entry(
+        Field::DisplayName,
+        "display_name",
+        FieldKind::Text,
+        Scope::Item,
+    ),
+    entry(Field::Variant, "variant", FieldKind::Text, Scope::Item),
+    entry(Field::Sku, "sku", FieldKind::Text, Scope::Item),
+    entry(Field::Quantity, "quantity", FieldKind::Number, Scope::Item),
 ];
 
-pub(super) fn field_type(field: &str) -> Option<FieldType> {
-    (FIELDS.iter())
-        .find(|(name, _)| *name == field)
-        .map(|(_, kind)| *kind)
+impl Field {
+    /// The field named `name`, in lower case.
+    pub(super) fn named(name: &str) -> Option<Field> {
+        (FIELDS.iter())
+            .find(|entry| entry.name == name)
+            .map(|entry| entry.field)
+    }
+
+    fn entry(self) -> &'static FieldEntry {
+        (FIELDS.iter())
+            .find(|entry| entry.field == self)
+            .expect("every field has its entry")
+    }
+
+    pub(super) fn as_str(self) -> &'static str {
+        self.entry().name
+    }
+
+    pub(super) fn kind(self) -> FieldKind {
+        self.entry().kind
+    }
+
+    pub(super) fn scope(self) -> Scope {
+        self.entry().scope
+    }
 }

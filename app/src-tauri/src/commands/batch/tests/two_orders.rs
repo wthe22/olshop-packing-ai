@@ -48,14 +48,18 @@ const OTHER: &str = "580000000000000602";
 #[test]
 fn a_label_for_two_orders_is_one_label_found_by_either_id() {
     let (program, state, _guard) = saved("app-two-orders");
-    let csv_of_date = program.path().join("data").join(DAY).join("pages.csv");
+    let csv_of_date = program
+        .path()
+        .join("data")
+        .join(DAY)
+        .join("label-pages.csv");
     let pages = fs::read_to_string(&csv_of_date).unwrap();
     let rows: Vec<&str> = pages.lines().skip(1).collect();
     assert!(rows[0].contains(&format!(",{MAIN},1,")) && rows[0].ends_with(&format!(",{OTHER},")));
     assert!(rows[1].contains(&format!(",{OTHER},2,")), "{}", rows[1]);
 
     for id in [MAIN, OTHER] {
-        let found = find(&state, &format!("order_id equals \"{id}\""), None).unwrap();
+        let found = find(&state, &format!("order_id == \"{id}\""), None).unwrap();
         assert_eq!(found["orders"], 1, "{id}");
         let row = &found["rows"][0];
         assert_eq!(
@@ -100,7 +104,7 @@ fn a_label_for_two_orders_is_one_label_found_by_either_id() {
         .replace(&format!(",{OTHER},\n"), ",\n")
         .replace(&format!(",{OTHER},2,"), &format!(",{MAIN},2,"));
     fs::write(&csv_of_date, before).unwrap();
-    assert!(find(&state, &format!("order_id equals \"{OTHER}\""), None).unwrap()["orders"] == 0);
+    assert!(find(&state, &format!("order_id == \"{OTHER}\""), None).unwrap()["orders"] == 0);
     let found = checked();
     assert_eq!(
         (&found[0]["field"], &found[0]["saved"], &found[0]["label"]),

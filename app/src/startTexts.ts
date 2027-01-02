@@ -88,9 +88,10 @@ export const startTexts = {
       "Each courier's logos, tracking ID and keywords become a label profile named Default",
       `The old parser.toml is kept as ${backup}`,
     ],
-    configChanges: (backup: string) => [
-      "The sort rules are written in the new format: what they do stays the same",
-      "The Delete output PDFs setting moves to app.toml",
+    // `from` is the older file's schema: only 1.0 held the setting.
+    configChanges: (backup: string, from: string) => [
+      "The sort rules are written in a new format. Orders still go to the same groups.",
+      ...(from === "1.0" ? ["The Delete output PDFs setting moves to app.toml"] : []),
       `The old config.toml is kept as ${backup}`,
     ],
     details: "Details",
@@ -106,6 +107,9 @@ export const startTexts = {
       "4.0": [
         "Each date is saved as six files; all values are kept",
         "The input PDFs are read again to add details older versions did not save",
+      ],
+      "4.1": [
+        "In each date, the sort rules are written in the new format too, and pages.csv is renamed to label-pages.csv",
       ],
     } as Record<string, readonly string[]>,
     migrate: "Migrate",

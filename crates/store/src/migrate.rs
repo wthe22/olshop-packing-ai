@@ -13,7 +13,7 @@ use crate::StoreError;
 use crate::date::{DateFiles, DateFolder, read_text};
 use crate::dates::dates;
 use crate::day::v3::{V3_DAY_TOML_SCHEMA, read_v3};
-use crate::day::{DAY_TOML, DAY_TOML_SCHEMA, Day, ORDER_CONTENTS_TOML, ORDERS_CSV};
+use crate::day::{DAY_TOML, DAY_TOML_SCHEMA, Day, ORDER_CONTENTS_TOML, ORDERS_CSV, schema_of};
 use crate::lock::DataLock;
 use crate::working::{Operation, OperationKind};
 
@@ -48,7 +48,7 @@ pub fn stale_dates(data_dir: &Path) -> Result<Vec<StaleDate>, StoreError> {
     let mut stale = Vec::new();
     for date in dates(data_dir)? {
         let path = DateFolder::new(data_dir, date).dir().join(DAY_TOML);
-        let Some(schema) = schema_of(&path)? else {
+        let Some(schema) = first_line_schema(&path)? else {
             continue;
         };
         if is_stale(&schema) {
@@ -61,12 +61,12 @@ pub fn stale_dates(data_dir: &Path) -> Result<Vec<StaleDate>, StoreError> {
 /// The older schema a date's `day.toml` names, when it is behind this copy's (Check data); none
 /// when it is this copy's, or names none.
 pub fn stale_schema(folder: &DateFolder) -> Result<Option<String>, StoreError> {
-    let schema = schema_of(&folder.dir().join(DAY_TOML))?;
+    let schema = first_line_schema(&folder.dir().join(DAY_TOML))?;
     Ok(schema.filter(|schema| is_stale(schema)))
 }
 
 /// The `schema` a `day.toml` names on its first line; none when the file is not there or says none.
-fn schema_of(path: &Path) -> Result<Option<String>, StoreError> {
+fn first_line_schema(path: &Path) -> Result<Option<String>, StoreError> {
     let mut file = match fs::File::open(path) {
         Ok(file) => file,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
@@ -94,26 +94,38 @@ pub fn migrate_date(data_dir: &Path, date: Date) -> Result<Vec<StoreError>, Stor
     write_migrated(data_dir, day)
 }
 
-/// A date of 3.x as this copy holds it: every value its files saved, what they never held empty.
-/// One of its three files missing, or damaged, is not migrated.
+/// Whether a date of this schema (`3.2`) lacks values its stored inputs can give: 4.0 and later hold
+/// every one.
+pub fn lacks_values(schema: &str) -> bool {
+    Schema::parse(schema).is_some_and(|found| found <= V3_DAY_TOML_SCHEMA)
+}
+
+/// A date of an older schema as this copy holds it: every value its files saved, what they never
+/// held empty. One of its files missing, or damaged, is not migrated.
 pub fn read_older(folder: &DateFolder) -> Result<Day, StoreError> {
     let dir = folder.dir();
-    let text = |name: &str| -> Result<String, StoreError> {
-        read_text(&dir.join(name))?.ok_or_else(|| {
-            StoreError::Rejected(format!("{name} is missing. Put it back, then try again"))
-        })
+    let missing = |name: &str| {
+        StoreError::Rejected(format!("{name} is missing. Put it back, then try again"))
     };
-    let (day, orders, contents) = (
-        text(DAY_TOML)?,
-        text(ORDERS_CSV)?,
-        text(ORDER_CONTENTS_TOML)?,
-    );
+    let text = |name: &str| read_text(&dir.join(name))?.ok_or_else(|| missing(name));
+    let day = text(DAY_TOML)?;
+    if schema_of(&day).is_some_and(|schema| DAY_TOML_SCHEMA.is_behind(schema)) {
+        let files = DateFiles::read(folder)?;
+        if !files.writable()
+            && let Some(gone) = files.changed().iter().find(|changed| changed.missing)
+        {
+            return Err(missing(gone.file));
+        }
+        files.check_writable()?;
+        return Ok(files.day);
+    }
+    let (orders, contents) = (text(ORDERS_CSV)?, text(ORDER_CONTENTS_TOML)?);
     read_v3(folder.date(), &day, &orders, &contents).map_err(StoreError::Damaged)
 }
 
 /// Write `day`, read by [`read_older`], as this copy writes it, under the data folder's lock: a
-/// change writes the six files whole and takes `orders.csv` and `order-contents.toml` away. What
-/// failed after the switch is returned: the date is migrated.
+/// change writes the six files whole and takes the older ones away. What failed after the switch is
+/// returned: the date is migrated.
 pub fn write_migrated(data_dir: &Path, day: Day) -> Result<Vec<StoreError>, StoreError> {
     let _lock = DataLock::acquire(data_dir)?;
     let folder = DateFolder::new(data_dir, day.date);

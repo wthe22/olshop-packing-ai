@@ -45,9 +45,9 @@ takes a copy out.
 ## D-APP-71 — A date is six files; Fix puts values right and never what was printed
 
 **Decision.** (v0.11, the date files' migration to `day.toml` 4.0.)
-1. A date is `day.toml` (what the owner did), `pages.csv` (a row for each page of each input),
+1. A date is `day.toml` (what the owner did), `label-pages.csv` (a row for each page of each input),
    `order-contents.csv`, `problems.toml` (what to take note of, by type and page), `summary.toml` (every count,
-   kept for speed and rebuilt by every change) and `checksum.toml` (the SHA-256 of `pages.csv`,
+   kept for speed and rebuilt by every change) and `checksum.toml` (the SHA-256 of `label-pages.csv`,
    `order-contents.csv` and `problems.toml`) ([files](../data/files.md)).
 2. A change writes the files that differ from the date's, a missing one included, and always `day.toml`,
    last: its rename is the switch, as today. A mark writes `day.toml` alone.
@@ -55,10 +55,10 @@ takes a copy out.
    into each row of a copy that reads as the same copy and part the values found; a value not found keeps the
    saved one, a typed one too; a row that reads otherwise, or whose new Order ID another order of the date
    holds, stays as saved. Batch, group, output page, part and every PDF stay. Only a missing input, an input
-   of another page count, or a missing `pages.csv`, `order-contents.csv` or `problems.toml` stops it.
+   of another page count, or a missing `label-pages.csv`, `order-contents.csv` or `problems.toml` stops it.
 4. A typed value is the row's value; the owner's answers are kept in `problems.toml` for reference only. A
    page holds one label at most.
-5. `pages.csv`, `order-contents.csv` or `problems.toml` missing: named, and every change of the date is
+5. `label-pages.csv`, `order-contents.csv` or `problems.toml` missing: named, and every change of the date is
    refused until it is back. **Read labels again** on the Day screen is gone.
 6. `config.toml` 2.0 takes the snapshot's names: `label_sort_rules` → `sort_rules`, `label_groups` →
    `groups`, `label_order` → `order_by`, and every sort rule has its `order_by`. A `config.toml` of 1.0 is

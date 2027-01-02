@@ -152,7 +152,7 @@ stored inputs by the migration the owner starts (D-APP-33), straight into `order
 **Why.** The owner's request: the area is on every label, and as printed it is the label's own truth;
 normalising would be a guess the owner did not ask for.
 
-**Applies to.** [reading](../labels/reading.md#the-receivers-area), [files](../data/files.md#pagescsv).
+**Applies to.** [reading](../labels/reading.md#the-receivers-area), [files](../data/files.md#label-pagescsv).
 
 ## D-LABEL-27 — The weight is read as printed, in grams
 
@@ -163,7 +163,7 @@ rest is unreliable or of no use to the owner.
 
 **Why.** The owner's request: the weight is worth keeping; it is on every label but the instant ones.
 
-**Applies to.** [reading](../labels/reading.md#the-weight), [files](../data/files.md#pagescsv), [Search](../ui/search.md).
+**Applies to.** [reading](../labels/reading.md#the-weight), [files](../data/files.md#label-pagescsv), [Search](../ui/search.md).
 
 ## D-LABEL-28 — A packing list stops the batch
 
@@ -240,13 +240,13 @@ product itself. Read again with these rules, the sample input PDFs read exactly 
 
 ## D-LABEL-37 — A label of two orders keeps both Order IDs; its items are the label's
 
-**Decision.** A label that prints more than one Order ID is one label. `order_id` of `pages.csv` is its main order, the one
+**Decision.** A label that prints more than one Order ID is one label. `order_id` of `label-pages.csv` is its main order, the one
 at the bottom of the page; the others stand in a column of their own, `other_order_ids`, with a `+` between them when there
 are more than one. A page after the first keeps the Order ID printed on it. Search, Reprint, the reminders, the filters and the 7
 dates before find the label by any of its IDs, and the checker names an order that is also on another printed label. Its items
 are the label's: they are never split between its orders. The column makes the file's schema 1.1: dates saved before it open
-as they are, and **Fix** on Check data adds an ID that is missing. The file's new name, `label-pages.csv`, comes with v0.14,
-when every date is migrated anyway.
+as they are, and **Fix** on Check data adds an ID that is missing. The file is named `label-pages.csv`; it was `pages.csv` in the dates of
+`day.toml` 4.0.
 
 **Why.** The owner (2027-01-01): "main order id, which is always at the bottom of the page, fills order_id. then other listed
 order ids go to a new column, named other_order_ids, which is a list of order ids, separated by +"; "its continuation pages
@@ -255,6 +255,6 @@ platform sends two orders of one buyer in one package now and then: 4 labels of 
 with three orders, and on each the ID printed most often is the one at the bottom. Before, the second ID was dropped without a word.
 A file with a row for each order would say no more, and give every date a seventh file.
 
-**Applies to.** [reading](../labels/reading.md#a-label-of-two-orders), [pages.csv](../data/files.md#pagescsv),
+**Applies to.** [reading](../labels/reading.md#a-label-of-two-orders), [label-pages.csv](../data/files.md#label-pagescsv),
 [duplicates](../app/duplicates.md#1-copies), [verification](../app/verification.md), [Search](../ui/search.md),
 [Reprint](../ui/reprint.md), [Reminders](../ui/reminders.md), [Check data](../ui/check-data.md).

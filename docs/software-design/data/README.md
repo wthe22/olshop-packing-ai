@@ -4,7 +4,7 @@ Where the app keeps what it knows. The rules that fill the files are in [../work
 
 | File | Content |
 |---|---|
-| [files.md](files.md) | `day.toml`, `pages.csv`, `order-contents.csv`, `problems.toml`, `summary.toml`, `checksum.toml`: the truth of a date and their fields |
+| [files.md](files.md) | `day.toml`, `label-pages.csv`, `order-contents.csv`, `problems.toml`, `summary.toml`, `checksum.toml`: the truth of a date and their fields |
 | [save.md](save.md) | How a change is carried out and committed, a change that did not finish, and what is checked when a date opens |
 
 ## The files
@@ -19,11 +19,11 @@ packing-data\             the data folder (its name is the owner's choice)
   app.toml                deleting old output PDFs on its own, the reminders
   2026-10-07\ …           one folder per date, every file of the date directly in it:
     day.toml              what the owner did: inputs, sort rules, batches, group PDFs, marks
-    pages.csv             a row for every page of every input
+    label-pages.csv       a row for every page of every input
     order-contents.csv    the items of each order content
     problems.toml         what to take note of, by page
     summary.toml          every count, kept for speed
-    checksum.toml         the SHA-256 of pages.csv, order-contents.csv and problems.toml
+    checksum.toml         the SHA-256 of label-pages.csv, order-contents.csv and problems.toml
     2 Input 03 61459e8a8203.pdf   an input of batch 2
     2-A Sepatu x12.pdf    a group PDF of batch 2
   working\               a change being carried out, until it is done
@@ -107,9 +107,9 @@ Reminder {
 
 | File | Kind | Written | Read for |
 |---|---|---|---|
-| `day.toml`, `pages.csv`, `order-contents.csv`, `problems.toml` | **Truth** | Each that differs, at every commit ([save](save.md)) | Every decision, the screens, the owner and other programs |
+| `day.toml`, `label-pages.csv`, `order-contents.csv`, `problems.toml` | **Truth** | Each that differs, at every commit ([save](save.md)) | Every decision, the screens, the owner and other programs |
 | `summary.toml` | Counts kept for speed | Every commit that changes them | The panel's count of a date's labels, Stats |
-| `checksum.toml` | Hashes | Every commit that changes `pages.csv`, `order-contents.csv` or `problems.toml` | Naming a file changed outside the program |
+| `checksum.toml` | Hashes | Every commit that changes `label-pages.csv`, `order-contents.csv` or `problems.toml` | Naming a file changed outside the program |
 | `{batch} Input {pdf} {short hash}.pdf` | Inputs | Copied into the working folder at save, moved in after the switch; taken out by an undo | Reading, amend, Check data's **Check** and **Fix**, the migration, a missing output, the verifier |
 | The group PDFs | Outputs | Made in the working folder, verified, moved in after the switch | Printing |
 | `parser.toml` | The owner's parser rules | The owner, the logo prompt | Reading labels; a saved batch keeps what it used |
@@ -147,9 +147,9 @@ lock is opened for viewing only — a working folder is that copy's — and open
   `OrderContentID: u16` and `RuleID: u8`. `CourierCode` is `Courier.code` of `parser.toml`. `Sha256` is 64
   hex digits in lower case; `Path` a file name in the date folder.
 - Every TOML file and CSV file (its last column's header, `schema:1.1`) carry `schema` as an `X.Y`
-  version, starting at `1.0`. The schema version is not the app version: `day.toml` `4.0`; `pages.csv` and
+  version, starting at `1.0`. The schema version is not the app version: `day.toml` `4.1`; `label-pages.csv` and
   `summary.toml` `1.1`; `order-contents.csv`, `problems.toml`, `checksum.toml`, `app.toml` and `packing-app.toml`
-  `1.0`;  `parser.toml` and `config.toml` `2.0` ([D-APP-3](../decisions/app.md), [D-APP-62](../decisions/app.md)).
+  `1.0`; `parser.toml` `2.0` and `config.toml` `3.0` ([D-APP-3](../decisions/app.md), [D-APP-62](../decisions/app.md)).
 - **A copy reads every version of its own X** and passes over what it does not know: a key, a field, a
   column. A change an older copy of the same X can pass over keeps X; one that needs another way of reading
   or changes what data means raises X. A file of a higher X is not read: the copy says it was saved

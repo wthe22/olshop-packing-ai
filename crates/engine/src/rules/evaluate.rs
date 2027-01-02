@@ -1,46 +1,12 @@
-//! The evaluator: whether an order's item or order-level fields match a condition; a date that is
-//! not there matches none.
+//! The evaluator: whether an order passes a condition.
 
 use jiff::civil::Date;
 
-use super::condition::{Condition, NumberOp, TextOp};
+use super::condition::{Condition, Field, NumberOp, Quantifier, TextOp};
 use crate::ids::OrderId;
 use crate::names::Names;
 use crate::text::spaceless;
 use crate::workflows::courier_name;
-
-fn text_match(field_value: &str, op: TextOp, literal: &str) -> bool {
-    let value = field_value.trim().to_lowercase();
-    let want = literal.to_lowercase();
-    match op {
-        TextOp::Contains => value.contains(&want),
-        TextOp::Equals => value == want,
-        TextOp::StartsWith => value.starts_with(&want),
-    }
-}
-
-/// The product name and the Seller SKU: the Shopee-style instant label breaks them at any character,
-/// dropping a space the break fell on, so a filter compares them with every space taken out of both
-/// sides.
-const SPACELESS_FIELDS: [&str; 2] = ["name", "seller_sku"];
-
-fn field_text_match(field: &str, field_value: &str, op: TextOp, literal: &str) -> bool {
-    if !SPACELESS_FIELDS.contains(&field) {
-        return text_match(field_value, op, literal);
-    }
-    text_match(&spaceless(field_value), op, &spaceless(literal))
-}
-
-fn compares<T: Ord>(left: &T, op: NumberOp, right: &T) -> bool {
-    match op {
-        NumberOp::Eq => left == right,
-        NumberOp::Ne => left != right,
-        NumberOp::Lt => left < right,
-        NumberOp::Le => left <= right,
-        NumberOp::Gt => left > right,
-        NumberOp::Ge => left >= right,
-    }
-}
 
 /// What a filter reads from an order (conditions.md, *Fields*).
 pub trait FilterFields {
@@ -48,7 +14,7 @@ pub trait FilterFields {
     /// The courier's code; empty when no courier is named.
     fn courier(&self) -> &str;
     fn order_id(&self) -> &str;
-    /// The label's other Order IDs: a comparison with `order_id` is true when one of them all passes.
+    /// The label's other Order IDs: `order_id` is every one of them.
     fn other_order_ids(&self) -> &[OrderId] {
         &[]
     }
@@ -71,81 +37,126 @@ pub struct FilterLine<'a> {
     pub quantity: i64,
 }
 
-/// Whether a text field passes `test`: an order-level field, or an item field on one line. The
-/// courier is its code; [`evaluate_filter`] gives `contains` and `starts_with` its name.
-fn filter_text(
-    order: &dyn FilterFields,
-    field: &str,
-    names: Names<'_>,
-    test: impl Fn(&str) -> bool,
-) -> bool {
-    if field == "address" {
-        return test(&order.address());
+/// Evaluate a filter of a sort rule or of a search. `names` gives `courier.contains` and
+/// `.starts_with` the courier's name, so "J&T" finds J&T Express and J&T Cargo; `courier ==`
+/// compares its code.
+pub fn evaluate_filter(condition: &Condition, order: &dyn FilterFields, names: Names<'_>) -> bool {
+    Reader {
+        order,
+        item: None,
+        names,
     }
-    if field == "order_id" {
-        let others = order.other_order_ids().iter().map(OrderId::as_str);
-        return std::iter::once(order.order_id()).chain(others).any(test);
-    }
-    let single = match field {
-        "courier" => Some(order.courier()),
-        "tracking_id" => Some(order.tracking_id()),
-        "account" => Some(order.account()),
-        "shop" => Some(order.shop()),
-        _ => None,
-    };
-    if let Some(text) = single {
-        return test(text);
-    }
-    order.lines().iter().any(|line| {
-        let text = match field {
-            "name" => line.name.to_string(),
-            "display_name" => names.separators.display_name(line.name, line.variation),
-            "variation" => line.variation.to_string(),
-            "seller_sku" => line.seller_sku.to_string(),
-            _ => return false,
-        };
-        test(&text)
-    })
+    .passes(condition)
 }
 
-/// Evaluate a filter of a sort rule or of a search: an item field is
-/// true when one line matches; a field with no value matches no comparison. `courier equals`
-/// compares the code; `contains` and `starts_with` compare the courier's name in `names`, so
-/// "J&T" finds J&T Express and J&T Cargo.
-pub fn evaluate_filter(cond: &Condition, order: &dyn FilterFields, names: Names<'_>) -> bool {
-    match cond {
-        Condition::Not(operand) => !evaluate_filter(operand, order, names),
-        Condition::And(operands) => operands.iter().all(|o| evaluate_filter(o, order, names)),
-        Condition::Or(operands) => operands.iter().any(|o| evaluate_filter(o, order, names)),
-        Condition::Text { field, op, value } if field == "courier" && *op != TextOp::Equals => {
-            let code = order.courier();
-            !code.is_empty() && text_match(courier_name(names.couriers, code), *op, value)
+/// What a comparison reads: the order, and, inside `items.all( )` and `items.any( )`, the one item
+/// it is about.
+struct Reader<'a> {
+    order: &'a dyn FilterFields,
+    item: Option<&'a FilterLine<'a>>,
+    names: Names<'a>,
+}
+
+impl Reader<'_> {
+    fn passes(&self, condition: &Condition) -> bool {
+        match condition {
+            Condition::Not(operand) => !self.passes(operand),
+            Condition::And(operands) => operands.iter().all(|one| self.passes(one)),
+            Condition::Or(operands) => operands.iter().any(|one| self.passes(one)),
+            Condition::Items { quantifier, inner } => {
+                let lines = self.order.lines();
+                let passes = |line: &FilterLine<'_>| {
+                    Reader {
+                        order: self.order,
+                        item: Some(line),
+                        names: self.names,
+                    }
+                    .passes(inner)
+                };
+                match quantifier {
+                    Quantifier::All => !lines.is_empty() && lines.iter().all(passes),
+                    Quantifier::Any => lines.iter().any(passes),
+                }
+            }
+            Condition::Text { field, op, value } => self.text_passes(*field, *op, value),
+            Condition::Number { field, op, value } => compares(self.number(*field), *op, *value),
+            Condition::Date { op, value, .. } => compares(self.order.ship_by(), *op, *value),
         }
-        Condition::Text { field, op, value } => filter_text(order, field, names, |text| {
-            field_text_match(field, text, *op, value)
-        }),
-        Condition::Empty { field } => {
-            filter_text(order, field, names, |text| text.trim().is_empty())
+    }
+
+    fn text_passes(&self, field: Field, op: TextOp, value: &str) -> bool {
+        let want = fold(field, value);
+        match op {
+            TextOp::Equal => self.any_text(field, op, |text| text == want),
+            TextOp::NotEqual => !self.any_text(field, op, |text| text == want),
+            TextOp::Contains => self.any_text(field, op, |text| text.contains(&want)),
+            TextOp::StartsWith => self.any_text(field, op, |text| text.starts_with(&want)),
         }
-        Condition::Number { field, op, value } => match field.as_str() {
-            "line_quantity" => order
-                .lines()
-                .iter()
-                .any(|line| compares(&line.quantity, *op, value)),
+    }
+
+    /// Whether the field's value, as it is compared, passes `test`; a label of several Order IDs
+    /// passes with one of them.
+    fn any_text(&self, field: Field, op: TextOp, test: impl Fn(&str) -> bool) -> bool {
+        let test = |text: &str| test(&fold(field, text.trim()));
+        let of_item = |read: &dyn Fn(&FilterLine<'_>) -> String| {
+            self.item.is_some_and(|line| test(&read(line)))
+        };
+        match field {
+            Field::Courier => test(match (self.order.courier(), op.is_method()) {
+                ("", _) => "",
+                (code, true) => courier_name(self.names.couriers, code),
+                (code, false) => code,
+            }),
+            Field::OrderId => {
+                let others = self.order.other_order_ids().iter().map(OrderId::as_str);
+                std::iter::once(self.order.order_id())
+                    .chain(others)
+                    .any(test)
+            }
+            Field::TrackingId => test(self.order.tracking_id()),
+            Field::Account => test(self.order.account()),
+            Field::Shop => test(self.order.shop()),
+            Field::Address => test(&self.order.address()),
+            Field::Name => of_item(&|line| line.name.to_string()),
+            Field::DisplayName => {
+                of_item(&|line| (self.names.separators).display_name(line.name, line.variation))
+            }
+            Field::Variant => of_item(&|line| line.variation.to_string()),
+            Field::Sku => of_item(&|line| line.seller_sku.to_string()),
+            Field::ShipBy | Field::TotalQuantity | Field::DistinctItems | Field::Quantity => false,
+        }
+    }
+
+    fn number(&self, field: Field) -> Option<i64> {
+        match field {
             // The units of the lines, not the printed `Qty Total`, which the Shopee-style slip
             // does not print.
-            "total_quantity" => {
-                let total = order.lines().iter().map(|line| line.quantity).sum();
-                compares(&total, *op, value)
-            }
-            "distinct_items" => compares(&(order.lines().len() as i64), *op, value),
-            _ => false,
-        },
-        Condition::Time { field, op, value } => match (field.as_str(), order.ship_by()) {
-            ("ship_by", Some(date)) => value
-                .parse::<Date>()
-                .is_ok_and(|literal| compares(&date, *op, &literal)),
-            _ => false,
-        },
+            Field::TotalQuantity => Some(self.order.lines().iter().map(|l| l.quantity).sum()),
+            Field::DistinctItems => Some(self.order.lines().len() as i64),
+            Field::Quantity => self.item.map(|line| line.quantity),
+            _ => None,
+        }
+    }
+}
+
+/// A text as it is compared, upper and lower case the same. The Shopee-style instant label breaks a
+/// product name and a Seller SKU at any character, dropping a space the break fell on, so those two
+/// are compared with every space taken out.
+fn fold(field: Field, text: &str) -> String {
+    match field {
+        Field::Name | Field::Sku => spaceless(text).to_lowercase(),
+        _ => text.to_lowercase(),
+    }
+}
+
+/// An order with no value passes `!=` alone, the opposite of `==`.
+fn compares<T: PartialOrd>(value: Option<T>, op: NumberOp, literal: T) -> bool {
+    match op {
+        NumberOp::Eq => value == Some(literal),
+        NumberOp::Ne => value != Some(literal),
+        NumberOp::Lt => value.is_some_and(|value| value < literal),
+        NumberOp::Le => value.is_some_and(|value| value <= literal),
+        NumberOp::Gt => value.is_some_and(|value| value > literal),
+        NumberOp::Ge => value.is_some_and(|value| value >= literal),
     }
 }

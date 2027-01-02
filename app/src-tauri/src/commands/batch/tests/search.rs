@@ -15,7 +15,7 @@ use crate::commands::search::{
 };
 
 /// A filter every order matches.
-pub(super) const ALL: &str = "name contains \"\"";
+pub(super) const ALL: &str = "items.any(name.contains(\"\"))";
 
 /// What a row's details show of the order of `Jok Kulit Vario | Custom` in the saved fixtures.
 fn assert_details(row: &Value) {

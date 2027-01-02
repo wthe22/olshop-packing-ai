@@ -110,7 +110,7 @@ never in read-only mode. What is asked is asked on the operation's own screen, w
 When the data folder opens, and a date's `day.toml` was saved by an older version
 ([D-APP-51](../decisions/versions.md)): the first line of each `day.toml` names 3.x, or a lower Y of 4 than
 this copy writes; or when its `parser.toml` is of schema 1.x, from before v0.10.0-alpha.16
-([D-APP-64](../decisions/app.md)), or its `config.toml` of schema 1.x, from before v0.11.0-alpha.4
+([D-APP-64](../decisions/app.md)), or its `config.toml` of schema 1.x or 2.x, from before v0.13.0-alpha.14
 ([config](../rules-file/config.md#versions)). The same card appears when Settings › **Change** chooses such
 a folder. No date opens before the answer, and nothing is written. Its title and line name what is asked
 about: *Some dates are in an older format* (*1 date is in an older format*), *The parse rules are in an older
@@ -131,14 +131,16 @@ saved …*).
 │  Details opened:                                                                       │
 │  ┌────────────────────────────────────────────────────────────────────────────────┐    │
 │  │ WHAT CHANGES                                                                   │    │
-│  │ The sort rules are written in the new format: what they do stays the same      │    │
-│  │ The Delete output PDFs setting moves to app.toml                               │    │
-│  │ The old config.toml is kept as config 1.0.toml                                 │    │
+│  │ The sort rules are written in a new format. Orders still go to the same        │    │
+│  │ groups.                                                                        │    │
+│  │ The old config.toml is kept as config 2.0.toml                                 │    │
+│  │ In each date, the sort rules are written in the new format too, and pages.csv  │    │
+│  │ is renamed to label-pages.csv                                                  │    │
 │  │ RULES FILES                                                                    │    │
-│  │ config.toml                                                          1.0 → 2.0 │    │
+│  │ config.toml                                                          2.0 → 3.0 │    │
 │  │ DATES                                                                          │    │
-│  │ Wed, 7 Oct 2026                                                      3.2 → 4.0 │    │
-│  │ Thu, 8 Oct 2026                                                      3.2 → 4.0 │    │
+│  │ Wed, 7 Oct 2026                                                      4.0 → 4.1 │    │
+│  │ Thu, 8 Oct 2026                                                      4.0 → 4.1 │    │
 │  └────────────────────────────────────────────────────────────────────────────────┘    │
 │                                                    [ Open in Read-only ]  [ Migrate ]  │
 └────────────────────────────────────────────────────────────────────────────────────────┘
@@ -148,20 +150,24 @@ saved …*).
   **Details**, as under a stopped read, closed each time the card opens. The owner reads the question
   without versions or file names ([D-APP-51](../decisions/versions.md)).
 - **Details**: *What changes*, a plain line per change that each `day.toml` schema above the oldest date's
-  brought, named by what it gives (`3.1`: *The shop names of each input PDF are added*); for the parse rules
+  brought, named by what it gives (`3.1`: *The shop names of each input PDF are added*; `4.1`: *In each date, the sort
+  rules are written in the new format too, and pages.csv is renamed to label-pages.csv*); for the parse rules
   *Each courier's logos, tracking ID and keywords become a label profile named Default* and *The old
-  parser.toml is kept as parser 1.0.toml*; for the sort rules *The sort rules are written in the new format:
-  what they do stays the same*, *The Delete output PDFs setting moves to app.toml* and *The old config.toml is
-  kept as config 1.0.toml*. Then *Rules files*, a row each,
-  `parser.toml` or `config.toml` with *1.0 → 2.0*; then *Dates*, each date as the Day screen names it with
-  its schema now and the one it becomes (*3.2 → 4.0*). The box scrolls when long.
+  parser.toml is kept as parser 1.0.toml*; for the sort rules *The sort rules are written in a new format.
+  Orders still go to the same groups.* and *The old config.toml is kept as config 2.0.toml*, from 1.0 also *The Delete
+  output PDFs setting moves to app.toml*. Then *Rules files*, a row each,
+  `parser.toml` with *1.0 → 2.0* or `config.toml` with *2.0 → 3.0*; then *Dates*, each date as the Day screen names it with
+  its schema now and the one it becomes (*4.0 → 4.1*). The box scrolls when long.
 - **Migrate** first keeps the old `parser.toml` beside it as `parser 1.0.toml` and writes the 2.0 file;
-  then the same for `config.toml`, kept as `config 1.0.toml`, its Delete output PDFs number written into
-  `app.toml` before it ([config](../rules-file/config.md#versions));
+  then the same for `config.toml`, kept as `config 2.0.toml` and written as 3.0; the Delete output PDFs number of one of
+  1.x is written into `app.toml` before it ([config](../rules-file/config.md#versions));
   a backup takes another free name when that one is taken and never overwrites. Then it writes the dates
   again one after the other, each as an ordinary commit under the data folder's lock, on its own thread,
   the card showing *Migrating dates: 12 of 300*. Both buttons wait. When everything is done, the Day screen
   opens as at any start.
+- **A date of 4.0** needs no input PDF: its sort rules are written in the new words, its label order's renamed fields with
+  them, and `label-pages.csv` takes the place of `pages.csv`, in one commit. Nothing else of it changes
+  ([files](../data/files.md#daytoml)).
 - **A date of 3.x** is written as six files
   ([D-APP-71](../decisions/date-files.md#d-app-71--a-date-is-six-files-fix-puts-values-right-and-never-what-was-printed)):
   every value saved or typed is kept, and its stored inputs are read only for what 3.x never held (a value
@@ -174,14 +180,14 @@ saved …*).
 - **A date that cannot be migrated** (damaged, `orders.csv` or `order-contents.toml` missing, an input of another page
   count, another copy writing) stays as it was. The card then says *2 dates could not be migrated and stay
   as they are* and opens **Details**, each date with its reason in red; **Migrate** tries again, **Open
-  read-only** opens every date as it is. A rules file whose 2.0 form fails a check stays as it is, with
+  read-only** opens every date as it is. A rules file whose new form fails a check stays as it is, with
   *The parse rules could not be migrated and stay as they are.* (or *The sort rules …*) and the reason on
   its row.
 - **Open in Read-only** opens the data folder read-only ([below](#read-only)): a date of a lower Y of 4 is
   looked at in its format; a date of 3.x is not read and shows as damage naming its format; the rules files
-  are read as their 2.0 form in memory; nothing is written.
-- The question is asked at every start until no date is of an older schema and `parser.toml` and
-  `config.toml` are 2.x.
+  are read as their new form in memory; nothing is written.
+- The question is asked at every start until no date is of an older schema, `parser.toml` is 2.x and
+  `config.toml` 3.x.
 
 ## Read-only
 

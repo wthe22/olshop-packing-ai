@@ -13,12 +13,13 @@ use serde::{Deserialize, Serialize};
 
 use crate::StoreError;
 use crate::day::{
-    CHECKSUM_TOML, DAY_TOML, DateText, Day, ORDER_CONTENTS_CSV, PAGES_CSV, PROBLEMS_TOML,
-    SUMMARY_TOML, read_day, sealed, texts, unseal,
+    DAY_TOML, DateText, Day, LABEL_PAGES_CSV, PAGES_CSV, data_files, read_day, sealed, texts,
+    unseal,
 };
 use crate::files::{sha256_of_bytes, write_replacing};
 
-use super::OPERATION_TOML;
+use super::progress::{self, Code};
+use super::{OPERATION_TOML, remove_if_there};
 
 /// 1.0: the change, its records, copies, PDFs to make and check.
 pub const OPERATION_SCHEMA: &str = "1.0";
@@ -93,14 +94,16 @@ impl Records {
         }
     }
 
-    /// Each file by name, in the order a change writes them: `day.toml` last.
+    /// Each file by the name its format gives it, in the order a change writes them: `day.toml`
+    /// last.
     pub fn files(&self) -> [(&'static str, &String); 6] {
+        let [pages, contents, problems, summary, checksum] = data_files(&self.day_toml);
         [
-            (PAGES_CSV, &self.pages_csv),
-            (ORDER_CONTENTS_CSV, &self.order_contents_csv),
-            (PROBLEMS_TOML, &self.problems_toml),
-            (SUMMARY_TOML, &self.summary_toml),
-            (CHECKSUM_TOML, &self.checksum_toml),
+            (pages, &self.pages_csv),
+            (contents, &self.order_contents_csv),
+            (problems, &self.problems_toml),
+            (summary, &self.summary_toml),
+            (checksum, &self.checksum_toml),
             (DAY_TOML, &self.day_toml),
         ]
     }
@@ -231,12 +234,36 @@ impl Operation {
 
 /// Write `operation.toml` whole, sealed, through a temporary file; its SHA-256.
 pub(crate) fn write(dir: &Path, operation: &Operation) -> Result<String, StoreError> {
+    let (text, seal) = text_of(operation)?;
+    write_replacing(&dir.join(OPERATION_TOML), text.as_bytes())?;
+    Ok(seal)
+}
+
+/// `operation.toml`, sealed, and its SHA-256.
+fn text_of(operation: &Operation) -> Result<(String, String), StoreError> {
     let text = toml::to_string(operation).map_err(|error| {
         StoreError::Rejected(format!("the change cannot be written down: {error}"))
     })?;
     let seal = sha256_of_bytes(text.as_bytes());
-    write_replacing(&dir.join(OPERATION_TOML), sealed(text, &seal).as_bytes())?;
-    Ok(seal.as_str().to_string())
+    Ok((sealed(text, &seal), seal.as_str().to_string()))
+}
+
+/// A change not switched yet, begun when a date's pages were in `pages.csv`, as this copy writes a
+/// date; any other is itself. `progress.txt` names the new `operation.toml` before it replaces the
+/// older one, so a stop between the two leaves a change that can still be resumed.
+pub(crate) fn in_this_format(
+    dir: &Path,
+    mut operation: Operation,
+) -> Result<Operation, StoreError> {
+    if operation.records.files()[0].0 == LABEL_PAGES_CSV {
+        return Ok(operation);
+    }
+    operation.records = Records::of(&operation.next_day()?);
+    let (text, seal) = text_of(&operation)?;
+    progress::append(dir, Code::OperationWritten, &[&seal])?;
+    write_replacing(&dir.join(OPERATION_TOML), text.as_bytes())?;
+    remove_if_there(&dir.join(PAGES_CSV))?;
+    Ok(operation)
 }
 
 /// `operation.toml` of `dir` and its SHA-256, when it is there, whole and reads; none otherwise.

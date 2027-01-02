@@ -14,6 +14,7 @@ mod parser_older;
 mod record_accounts;
 mod repeats;
 mod rules_conditions;
+mod rules_older;
 mod slip;
 mod sort_rules_edit;
 mod sorting;

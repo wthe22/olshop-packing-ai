@@ -19,6 +19,7 @@
     entry,
     draftBatch,
     couriers,
+    accounts,
     ruleOrder,
     upOff,
     downOff,
@@ -32,6 +33,7 @@
     draftBatch: number | null;
     // The Courier box's list.
     couriers: Courier[];
+    accounts: string[];
     // The rule's label order: said while the group has none of its own, and where its own starts.
     ruleOrder: SortKey[];
     // Why it cannot move that way, if it cannot.
@@ -146,9 +148,7 @@
     </span>
     <span class="grow"></span>
     <span class="count">
-      {#if entry.error}
-        <span class="mark">✗</span>
-      {:else if draftBatch !== null && entry.count !== null}
+      {#if !entry.error && draftBatch !== null && entry.count !== null}
         {entry.count}
       {/if}
     </span>
@@ -156,7 +156,7 @@
 
   <div class="body">
     {#if entry.filter !== null && entry.mode === "boxes"}
-      <BoxesEditor tree={entry.tree} {couriers} onEdit={onBoxes} />
+      <BoxesEditor tree={entry.tree} {couriers} {accounts} itemBoxes onEdit={onBoxes} />
     {:else if entry.filter !== null}
       <textarea class="filter-text" rows="3" bind:value={entry.text} oninput={onText}></textarea>
       <FoldButton label={texts.sortRules.helpExamples} open={showHelp} onToggle={() => (showHelp = !showHelp)} />
@@ -217,9 +217,9 @@
     gap: 0.5rem;
   }
 
-  /* The code as the group chips of the Plan and Day screens draw it. */
+  /* The code as the group chips of the Plan and Day screens draw it, wide enough for three capitals. */
   .code {
-    width: 3rem;
+    width: 3.75rem;
     flex: none;
     border-color: transparent;
     background: var(--chip);
@@ -291,10 +291,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .mark {
-    color: var(--danger);
-  }
-
   /* Right after Boxes or Text, as the label order's rows have theirs: by what they move. */
   .tools {
     display: inline-flex;
@@ -308,19 +304,26 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 0.4rem;
-    margin: 0.5rem 0 0 3.5rem;
+    margin: 0.5rem 0 0 4.25rem;
   }
 
-  /* As wide as the row up to a line's reading length, so a value box does not run the width of a
-     full window. */
+  /* No wider than a line can be read in one glance; a mistake no wider than the boxes it is in. */
   .body > :global(.boxes),
   .filter-text,
-  .error {
+  .filter-text ~ .error {
     align-self: stretch;
     max-width: 58rem;
   }
 
+  .error {
+    align-self: stretch;
+    max-width: 46rem;
+  }
+
+  /* As tall as its text: a long filter shows whole. */
   .filter-text {
+    field-sizing: content;
+    min-height: 4.5rem;
     font-family: var(--font-mono);
   }
 

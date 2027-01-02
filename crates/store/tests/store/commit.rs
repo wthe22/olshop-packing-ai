@@ -10,7 +10,7 @@ use packing_engine::ids::{BatchId, PdfId};
 use packing_engine::record::{LeftOutReason, SavedFinding};
 use packing_store::{
     CHECKSUM_TOML, CannotDiscard, CannotResume, ChangedFile, Code, CopyIn, DAY_TOML, DateFiles,
-    DateFolder, Day, OPERATION_TOML, ORDER_CONTENTS_CSV, Operation, OperationKind, PAGES_CSV,
+    DateFolder, Day, LABEL_PAGES_CSV, OPERATION_TOML, ORDER_CONTENTS_CSV, Operation, OperationKind,
     PROBLEMS_TOML, PROGRESS_TXT, REPLACED, SUMMARY_TOML, StoreError, Unfinished, Work, copy_in,
     discard_unfinished, finish_unfinished, input_name, open_date, reopen_unfinished, sha256_of,
     unfinished, working_dir,
@@ -59,9 +59,13 @@ pub fn amended() -> packing_engine::record::BatchSaved {
 
 /// Each output made into the working folder with bytes naming "two", and checked.
 pub fn make_outputs(work: &Work) {
-    let amended = amended();
-    write_outputs(work.dir(), &amended, "two");
-    for output in &amended.outputs {
+    make_outputs_of(work, &amended());
+}
+
+/// [`make_outputs`] of `saved`.
+pub fn make_outputs_of(work: &Work, saved: &packing_engine::record::BatchSaved) {
+    write_outputs(work.dir(), saved, "two");
+    for output in &saved.outputs {
         let sha256 = sha256_of(&work.dir().join(&output.file)).unwrap();
         work.progress(Code::PdfChecked, &[sha256.as_str(), &output.file])
             .unwrap();
@@ -98,7 +102,7 @@ fn amend_work(folder: &DateFolder, stop: Stop, findings: Vec<SavedFinding>) -> (
     if stop >= Stop::RecordsKept {
         fs::create_dir_all(&kept).unwrap();
         for name in [
-            PAGES_CSV,
+            LABEL_PAGES_CSV,
             ORDER_CONTENTS_CSV,
             PROBLEMS_TOML,
             SUMMARY_TOML,
@@ -117,7 +121,7 @@ fn amend_work(folder: &DateFolder, stop: Stop, findings: Vec<SavedFinding>) -> (
         fs::rename(work.dir().join(DAY_TOML), dir.join(DAY_TOML)).unwrap();
     }
     if stop >= Stop::PartlyMoved {
-        for file in [PAGES_CSV, "1-A Sepatu x2.pdf"] {
+        for file in [LABEL_PAGES_CSV, "1-A Sepatu x2.pdf"] {
             fs::rename(work.dir().join(file), dir.join(file)).unwrap();
         }
     }
@@ -337,7 +341,7 @@ fn a_discard_after_the_switch_stopped_halfway_is_run_again() {
     progress.push_str("2026-10-07T09:40:00+07:00\ttaken_out\n");
     fs::write(work.join(PROGRESS_TXT), progress).unwrap();
     let kept = work.join(REPLACED);
-    for file in ["1-A Sepatu x2.pdf", PAGES_CSV] {
+    for file in ["1-A Sepatu x2.pdf", LABEL_PAGES_CSV] {
         fs::rename(kept.join(file), folder.dir().join(file)).unwrap();
     }
     let change = left(&folder);
@@ -402,7 +406,7 @@ fn after_the_switch_a_first_save_is_discarded_to_an_empty_date_with_or_without_i
         let (data, folder) = date_folder(&format!("first-discarded-{whole}"));
         let (name, file) = first_save_switched(&folder, &data.path().join("labels_1.pdf"));
         let work = working_dir(folder.data_dir()).join(&name);
-        for moved in [PAGES_CSV, "1-A Sepatu x2.pdf"] {
+        for moved in [LABEL_PAGES_CSV, "1-A Sepatu x2.pdf"] {
             fs::rename(work.join(moved), folder.dir().join(moved)).unwrap();
         }
         if !whole {
@@ -427,7 +431,7 @@ fn after_the_switch_records_found_nowhere_else_are_written_from_the_operation() 
     let next = amend_until(&folder, Stop::Switched);
     let name = left(&folder).name;
     let work = working_dir(folder.data_dir()).join(&name);
-    for file in [PAGES_CSV, ORDER_CONTENTS_CSV] {
+    for file in [LABEL_PAGES_CSV, ORDER_CONTENTS_CSV] {
         fs::remove_file(work.join(file)).unwrap();
     }
     assert!(left(&folder).resume.is_ok());
@@ -438,7 +442,7 @@ fn after_the_switch_records_found_nowhere_else_are_written_from_the_operation() 
     amend_until(&folder, Stop::Switched);
     let name = left(&folder).name;
     let work = working_dir(folder.data_dir()).join(&name);
-    fs::remove_file(work.join(PAGES_CSV)).unwrap();
+    fs::remove_file(work.join(LABEL_PAGES_CSV)).unwrap();
     fs::write(work.join(OPERATION_TOML), "damaged").unwrap();
     assert_eq!(left(&folder).resume, Err(CannotResume::NoOperation));
 }
@@ -488,9 +492,9 @@ fn as_excel_saves(text: String) -> String {
 #[test]
 fn an_orders_csv_edited_by_hand_is_named_read_as_it_is_and_written_again() {
     let (_data, folder) = saved_date("csv-edited");
-    rewrite(&folder, PAGES_CSV, as_excel_saves);
+    rewrite(&folder, LABEL_PAGES_CSV, as_excel_saves);
     let changed = ChangedFile {
-        file: PAGES_CSV,
+        file: LABEL_PAGES_CSV,
         missing: false,
     };
     let mut accepted = DateFiles::read(&folder).unwrap();
@@ -503,7 +507,7 @@ fn an_orders_csv_edited_by_hand_is_named_read_as_it_is_and_written_again() {
     let again = read(&folder);
     assert!(again.changed().is_empty() && again.writable());
     assert_eq!(again.day(), &day);
-    let text = fs::read_to_string(folder.dir().join(PAGES_CSV)).unwrap();
+    let text = fs::read_to_string(folder.dir().join(LABEL_PAGES_CSV)).unwrap();
     assert!(
         !text.starts_with('\u{feff}') && !text.contains('\r'),
         "written as the program writes"
@@ -562,8 +566,9 @@ fn a_kept_for_speed_file_deleted_is_named_and_written_again_by_the_next_change()
 #[test]
 fn a_date_of_a_newer_minor_version_is_read_and_never_written() {
     let versions = [
-        (DAY_TOML, "schema = \"4.0\"", "schema = \"4.1\""),
-        (PAGES_CSV, ",schema:1.1", ",colour,schema:1.2"),
+        (DAY_TOML, "schema = \"4.1\"", "schema = \"4.2\""),
+        (DAY_TOML, "sort_rule_syntax = 2", "sort_rule_syntax = 3"),
+        (LABEL_PAGES_CSV, ",schema:1.1", ",colour,schema:1.2"),
         (ORDER_CONTENTS_CSV, ",schema:1.0", ",schema:1.2"),
         (PROBLEMS_TOML, "schema = \"1.0\"", "schema = \"1.1\""),
     ];
@@ -584,6 +589,22 @@ fn a_date_of_a_newer_minor_version_is_read_and_never_written() {
 }
 
 #[test]
+fn a_date_that_does_not_say_its_rules_syntax_is_damage() {
+    let cases = [
+        ("", "sort_rule_syntax is missing"),
+        ("sort_rule_syntax = 1\n", "sort_rule_syntax must be 2"),
+    ];
+    for (line, reason) in cases {
+        let (_data, folder) = saved_date("syntax-missing");
+        rewrite(&folder, DAY_TOML, |text| {
+            text.replace("sort_rule_syntax = 2\n", line)
+        });
+        let damage = read(&folder).damage().cloned().unwrap();
+        assert_eq!((damage.file, damage.reason.as_str()), (DAY_TOML, reason));
+    }
+}
+
+#[test]
 fn a_problem_of_a_type_this_copy_does_not_know_is_damage() {
     let (_data, folder) = saved_date("type-unknown");
     rewrite(&folder, PROBLEMS_TOML, |text| {
@@ -597,10 +618,10 @@ fn a_problem_of_a_type_this_copy_does_not_know_is_damage() {
 #[test]
 fn a_pages_csv_deleted_is_named_and_never_written() {
     let (_data, folder) = saved_date("csv-deleted");
-    fs::remove_file(folder.dir().join(PAGES_CSV)).unwrap();
+    fs::remove_file(folder.dir().join(LABEL_PAGES_CSV)).unwrap();
     let files = DateFiles::read(&folder).unwrap();
     let missing = ChangedFile {
-        file: PAGES_CSV,
+        file: LABEL_PAGES_CSV,
         missing: true,
     };
     assert_eq!(files.changed(), [missing]);
@@ -616,13 +637,13 @@ fn a_pages_csv_deleted_is_named_and_never_written() {
 #[test]
 fn a_pages_csv_saved_in_another_code_page_is_damage() {
     let (_data, folder) = saved_date("csv-ansi");
-    let path = folder.dir().join(PAGES_CSV);
+    let path = folder.dir().join(LABEL_PAGES_CSV);
     let mut bytes = fs::read(&path).unwrap();
     bytes.extend([0xe9, b'\n']);
     fs::write(&path, bytes).unwrap();
     assert_eq!(read(&folder).changed().len(), 1);
     let damage = DateFiles::read(&folder).unwrap().damage().cloned().unwrap();
-    assert_eq!(damage.file, PAGES_CSV);
+    assert_eq!(damage.file, LABEL_PAGES_CSV);
     assert!(damage.reason.contains("UTF-8"), "{damage}");
 }
 
@@ -631,7 +652,7 @@ fn a_day_toml_of_another_date_is_damage_and_one_edited_by_hand_is_read_with_a_wa
     let (data, folder) = saved_date("day-damaged");
     let other = DateFolder::new(data.path(), date(2026, 10, 8));
     fs::create_dir_all(other.dir()).unwrap();
-    for name in [DAY_TOML, PAGES_CSV, ORDER_CONTENTS_CSV] {
+    for name in [DAY_TOML, LABEL_PAGES_CSV, ORDER_CONTENTS_CSV] {
         fs::copy(folder.dir().join(name), other.dir().join(name)).unwrap();
     }
     let damage = read(&other).damage().cloned().unwrap();
@@ -654,26 +675,26 @@ fn a_day_toml_of_another_date_is_damage_and_one_edited_by_hand_is_read_with_a_wa
 #[test]
 fn a_pages_csv_row_of_another_batch_or_a_page_missing_is_damage() {
     let (_data, folder) = saved_date("csv-batch");
-    rewrite(&folder, PAGES_CSV, |text| {
+    rewrite(&folder, LABEL_PAGES_CSV, |text| {
         let mut lines: Vec<String> = text.lines().map(str::to_string).collect();
         lines[2] = lines[2].replacen("1,2,1,", "1,2,9,", 1);
         format!("{}\n", lines.join("\n"))
     });
     assert_eq!(read(&folder).changed().len(), 1);
     let damage = DateFiles::read(&folder).unwrap().damage().cloned().unwrap();
-    assert_eq!((damage.file, damage.line), (PAGES_CSV, Some(3)));
+    assert_eq!((damage.file, damage.line), (LABEL_PAGES_CSV, Some(3)));
     assert!(
         damage.reason.contains("belongs to batch 1, not to batch 9"),
         "{damage}"
     );
 
-    rewrite(&folder, PAGES_CSV, |text| {
+    rewrite(&folder, LABEL_PAGES_CSV, |text| {
         let mut lines: Vec<&str> = text.lines().collect();
         lines.remove(2);
         format!("{}\n", lines.join("\n"))
     });
     let damage = DateFiles::read(&folder).unwrap().damage().cloned().unwrap();
-    assert_eq!((damage.file, damage.line), (PAGES_CSV, Some(3)));
+    assert_eq!((damage.file, damage.line), (LABEL_PAGES_CSV, Some(3)));
     assert!(damage.reason.contains("page 2 is missing"), "{damage}");
 }
 
@@ -718,7 +739,7 @@ fn a_date_as_files_md_shows_it_opens_as_its_files_show_it() {
     let (_data, folder) = date_folder("converted");
     fs::create_dir_all(folder.dir()).unwrap();
     for name in [
-        PAGES_CSV,
+        LABEL_PAGES_CSV,
         ORDER_CONTENTS_CSV,
         PROBLEMS_TOML,
         SUMMARY_TOML,

@@ -2,11 +2,9 @@
 
 Where a record names a former question (`Q-…`), the owner accepted its default.
 
-## D-RULES-12 — From v0.14 a filter is written with `==`, `.contains()` and `items.all( … )`, under `sort_rule_syntax`
+## D-RULES-12 — A filter is written with `==`, `.contains()` and `items.all( … )`, under `sort_rule_syntax`
 
-**Decision.** For v0.14, not built: until it is, the [filter language](../rules-file/conditions.md) of today and
-D-RULES-3 hold. The whole of it, with the files and the cases, is the draft
-[sort-rule-filter-draft.md](../../reviews/sort-rule-filter-draft.md).
+**Decision.** The whole of it is the [filter language](../rules-file/conditions.md).
 
 - A comparison is `field == "…"`, `field != "…"`, `field.contains("…")` or `field.starts_with("…")`, joined by
   `and`, `or` and `not`. A text with no value is `""`; `equals` and `is_empty` go.
@@ -22,7 +20,6 @@ D-RULES-3 hold. The whole of it, with the files and the cases, is the draft
   must name it. A later change of the syntax raises it and leaves the files' `schema` alone.
 - A filter does not add up the quantity of the items that pass: "two or more sepatu in all, of several variants,
   in an order that holds something else too" cannot be said.
-- The Sort rules screen is reworked with it; how its boxes say *every item* and *the same item* is drawn then.
 
 **Why.** The owner's words (2026-12-31, 2027-01-01): "it isnt robust enough to filter some items. e.g. "orders
 that contains only XXX, as long as all items is XXX", then also per item case"; "i want to use .contains(), x and
@@ -36,22 +33,22 @@ have"; "yes rename them, original one is totally ugly"; "the main focus is on bu
 solid foundation for the future, extensibility", "not that i need those weird programming-like features now, so
 I'll leave it for the future to decide. now just improve it the best that we can, while not gambling on future
 needs", "speculating i mean"; "this will be for next version, v0.14. ui would also
-probably need to be reworked". In the owner's 53 dates, 322 of 31,639 orders have two or more items; 173 of them
+probably need to be reworked", then, 2027-01-02, "okay i think just implement this in current version". In the owner's 53 dates, 322 of 31,639 orders have two or more items; 173 of them
 hold only sepatu and were all printed in the group with no filter, as 231 of the 348 saved filters use
 `distinct_items = 1` in place of *only*.
 
-The agent's, shown in chat and in the draft, of which the owner said "okay i think this is decent for now": the
+The agent's, shown in chat and in a draft, of which the owner said "okay i think this is decent for now": the
 words `items.all` and `items.any`, an item's fields without a prefix, the rewrite of every saved filter by the
 start's **Migrate**, `config.toml` 3.0 and `day.toml` 4.1. Adding up one kind of item's quantity
 was asked about and left out, at most 47 of the 31,639 orders; the owner: "i have thought of some weird cases too
 but i think it's out of scope for now. it needs a proper programming language for that".
 
-**Changes.** D-RULES-3, when it is built: `courier == ""` says what `courier is_empty` says. [D-APP-34](versions.md)
+**Changes.** D-RULES-3: `courier == ""` says what `courier is_empty` said. [D-APP-34](versions.md)
 does not fit the syntax: its second number is for a change an older version passes over, and a word of a filter
 cannot be passed over.
 
-**Applies to.** The draft, until v0.14 writes it into [config](../rules-file/config.md), the
-[filter language](../rules-file/conditions.md), [files](../data/files.md), [start](../ui/start.md) and
+**Applies to.** [config](../rules-file/config.md), the
+[filter language](../rules-file/conditions.md), [files](../data/files.md), [start](../ui/start.md),
 [Sort rules](../ui/sort-rules.md).
 
 ## D-RULES-11 — An item's name is shown up to the first of the separators in `config.toml`
@@ -105,6 +102,9 @@ ever missing, and a renamed rule amends with the groups the batch had.
 
 ## D-RULES-3 — `is_empty` takes the orders with no courier or no tracking ID
 
+**Changed by [D-RULES-12](#d-rules-12--a-filter-is-written-with--contains-and-itemsall---under-sort_rule_syntax):** the text
+of a filter says it as `courier == ""`; on screen it is as below, with *is known* and *is not empty* beside it.
+
 **Decision.** The filter language has `<text field> is_empty` (R-RULES-3). On screen it is *is unknown* for
 Courier and Tracking ID, *is empty* for the other text fields, and takes no value. `courier equals` still takes a
 courier's code only.
@@ -116,9 +116,9 @@ word of its own reads plainly in the file and on screen.
 
 ## D-RULES-4 — A typed courier is compared with the couriers' names, a picked one by code
 
-**Decision.** `courier contains` and `courier starts_with` compare the courier's **name** in
-`parser.toml` (the code when the rules no longer name it), so `courier contains "J&T"` takes J&T
-Express and J&T Cargo; `courier equals` compares the **code** (R-RULES-4). On screen *equals* picks one courier
+**Decision.** `courier.contains` and `courier.starts_with` compare the courier's **name** in
+`parser.toml` (the code when the rules no longer name it), so `courier.contains("J&T")` takes J&T
+Express and J&T Cargo; `courier ==` compares the **code** (R-RULES-4). On screen *equals* picks one courier
 from the list by name and the other operators take typed text, in Sort rules, Search and the Sort screen's
 one-off group alike.
 
@@ -145,7 +145,7 @@ can be switched on again as it was, and an old batch saved with it can still be 
 
 **Decision.** `account` and `shop` are text fields of the filter language (Q-RULES-3), so Search narrows to one
 account or shop and a sort rule may take one account's orders. *Account equals* picks an account on the
-screens; `shop is_empty` takes the orders whose label printed no sender.
+screens; `shop == ""` takes the orders whose label printed no sender.
 
 **Why.** One language for Search and the sort rules, as for every other field; a second way to filter Search
 would be more code for less.

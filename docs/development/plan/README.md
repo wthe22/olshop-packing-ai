@@ -8,6 +8,15 @@ The status block holds the handoffs since the last release, newest first. A rele
 
 ## Status (2027-01-02)
 
+- **Handoff of 2027-01-02 — v0.13.0-alpha.14: the sort rule rework, built and not in an exe yet.** The owner's words: *"okay i
+  think just implement this in current version"*. A filter can say *every item* and several conditions on the same item
+  ([D-RULES-12](../../software-design/decisions/rules.md)); **Migrate** rewrites `config.toml` to 3.0 and every date to
+  `day.toml` 4.1, and renames `pages.csv` to `label-pages.csv`. Checked on a copy of the owner's data, 53 dates: every
+  label's group by the new words is its group by the old ones. What to look at: the pictures of Sort rules in chat, and the
+  question whether a row on an item's field stays on its own ([UI log](../ui-log.md#sort-rules), look 9, with what else the
+  reviewers left). Where to answer: in chat. Then: an answer changes the boxes and is logged; at the owner's yes to them, the
+  boxes get their D- number; the exe is built when the owner says so, and the user guide's pictures are taken from it. But for
+  this rework v0.13 stays optimization and the preparation of the stable release.
 - **Handoff of 2027-01-02 — v0.13.0-alpha.13: a label of two orders, the faults of the bug review, and the owner's answers on
   alpha.12's texts.** Built at the owner's *"yes"* to *"Should I build alpha.13 now"*. What to try: a PDF with a label of two orders read and
   saved, then either Order ID typed in **Search** and **Reprint**; **Summary** and **Day summary** of that date, with their
@@ -26,10 +35,6 @@ The status block holds the handoffs since the last release, newest first. A rele
   that no picture had shown, and the keys ← and → for the pages of the whole PDF ([UI log](../ui-log.md#reprint), look
   19; what to answer is in chat). Done since for every
   screen ([UI log](../ui-log.md#every-screens-texts)).
-- **Before the stable v0.13** (the owner, 2026-12-31): *"this round is more on optimization, preparation for stable release. there is
-  only 1 feature id like to change tho before the stable release, which is the sort rule. it has limitations and i want to rework
-  it, but on another session"*. Then, the same day, in that session: *"yea anyway this will be for next version, v0.14. ui would
-  also probably need to be reworked"*. So: no new feature in v0.13, and nothing of the sort rule rework is built in it.
 - **Handoff of 2027-01-01 — one label for two orders: built, and a question on the summaries.** Built at the owner's *"everything is
   okay except for stats/summary"*: both Order IDs kept, either one finds the label, *labels* on Day, Sort, Cleanup and Search
   ([D-LABEL-37](../../software-design/decisions/label.md), [UI log](../ui-log.md#labels-in-place-of-orders)). Summary, Day summary and
@@ -40,19 +45,6 @@ The status block holds the handoffs since the last release, newest first. A rele
   Passed on with it, unanswered: Day counts a group's different contents and Sort the rows it opens, so the two differ where the label
   order splits one content (48 of 1,707 group PDFs of the owner's data); *All orders go into one PDF* stands on Sort and Sort rules
   alike, so it was left for the rework.
-- **For v0.14, the owner's word: the sort rule rework.** Its questions are answered
-  ([D-RULES-12](../../software-design/decisions/rules.md)); the owner's words on what limits it, the counts and the
-  owner's looks at the proposal are in the [UI log](../ui-log.md#sort-rules). The draft,
-  [sort-rule-filter-draft.md](../../reviews/sort-rule-filter-draft.md): a filter written with `.contains()` and `and`, an
-  item's fields inside `items.all( … )` or `items.any( … )`, the owner's `sort_rule_syntax = 2` in `config.toml` (3.0) and
-  in each `day.toml` (4.1), migrated by the start's card. Nothing of it is in v0.13, and the design pages keep describing v0.13 until it is released. When v0.14's
-  work begins: the owner's yes to the draft as a whole is asked first (of what chat showed the owner said *"okay i think this
-  is decent for now"*; the draft itself may not be read yet); then it is written into `software-design/` and deleted; the
-  Sort rules screen is reworked on drawings for the owner's look, with Q3 (how the boxes say *every item* and *the same item*)
-  and the open words of alpha.12's list (**+ group**, **Boxes**, *Display name* beside *Product name*,
-  [UI log](../ui-log.md#every-screens-texts)); then all of it is built in one v0.14 alpha with its migration, which also gives `pages.csv` its new name, `label-pages.csv`
-  ([D-LABEL-37](../../software-design/decisions/label.md)). The builder's
-  notes are in `tmp/sort-rule-filter-notes.md`.
 - **Handoff of 2026-12-31 — v0.13.0-alpha.12: Reprint gone through page by page, and clearer texts.** Built at the owner's
   *"then build exe and send it here"*. What to try: in **Reprint**, **‹**, **›** and **×** over the chips, the arrows with a
   bar to the first and the last page, the keys ← and → after a click outside the boxes, **Add** at its new place beside the

@@ -51,7 +51,7 @@
   ]);
   const changes = $derived([
     ...(parser === null ? [] : words.parserChanges(parser.backup)),
-    ...(config === null ? [] : words.configChanges(config.backup)),
+    ...(config === null ? [] : words.configChanges(config.backup, config.schema)),
     ...migrationChanges(migration),
   ]);
 </script>

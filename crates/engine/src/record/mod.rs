@@ -155,7 +155,7 @@ impl OtherOrderIds {
     }
 }
 
-/// An order as `pages.csv` holds it: one label printed.
+/// An order as `label-pages.csv` holds it: one label printed.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SavedOrder {
     /// The main one of a label for two orders.

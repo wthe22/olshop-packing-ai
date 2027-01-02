@@ -20,7 +20,7 @@ pub enum StoreError {
     Damaged(Damage),
     /// A change the date does not allow; nothing was written.
     Rejected(String),
-    /// `pages.csv`, `order-contents.csv` or `problems.toml` is missing: nothing is written to the
+    /// `label-pages.csv`, `order-contents.csv` or `problems.toml` is missing: nothing is written to the
     /// date until it is back.
     FilesChanged,
     /// A file of the date is of a newer minor version: it reads, and a write would drop what this

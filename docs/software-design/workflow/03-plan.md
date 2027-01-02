@@ -75,8 +75,8 @@ rest takes: no order is in two groups and none is in none.
   Orders still tied keep their reading position. Orders with the same content are consecutive in the legacy
   order; another order may put them apart, in runs. A run of one content carries no number.
 - **Printing order** of the batch: group by group in plan order, order content by order content, order by
-  order; an order's pages in their own order. It is the `output_page` of each row of `pages.csv` within its
-  group ([files](../data/files.md#pagescsv)).
+  order; an order's pages in their own order. It is the `output_page` of each row of `label-pages.csv` within its
+  group ([files](../data/files.md#label-pagescsv)).
 - **File names**: `{batch}-{code} {name} x{count}.pdf` by the default file-name rule; two outputs of a
   batch cannot share a name.
 

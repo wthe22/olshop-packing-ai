@@ -6,7 +6,7 @@ use std::fs;
 use packing_engine::ids::{BatchId, PdfId};
 use packing_engine::record::{Area, Weight};
 use packing_store::{
-    CHECKSUM_TOML, DAY_TOML, DateFolder, ORDER_CONTENTS_CSV, OperationKind, PAGES_CSV,
+    CHECKSUM_TOML, DAY_TOML, DateFolder, LABEL_PAGES_CSV, ORDER_CONTENTS_CSV, OperationKind,
     PROBLEMS_TOML, SUMMARY_TOML, read_date_summary, read_summary,
 };
 
@@ -43,7 +43,7 @@ fn expected(name: &str) -> String {
 fn the_files_of_a_small_batch_are_the_designs() {
     let (_data, folder) = marked_batch("files-text");
     for name in [
-        PAGES_CSV,
+        LABEL_PAGES_CSV,
         ORDER_CONTENTS_CSV,
         PROBLEMS_TOML,
         SUMMARY_TOML,
@@ -154,7 +154,7 @@ fn an_amend_replaces_the_batch_and_a_revert_takes_it_away() {
         1,
         "batch 1 uses the input too: it stays numbered"
     );
-    assert!(!text(&folder, PAGES_CSV).contains(",2,A,"));
+    assert!(!text(&folder, LABEL_PAGES_CSV).contains(",2,A,"));
 }
 
 #[test]

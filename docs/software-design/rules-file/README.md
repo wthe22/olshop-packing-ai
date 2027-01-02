@@ -15,7 +15,7 @@ owner's. The app edits them keeping comments and order. The filter language is i
 
 ## Why two files
 
-- A sort rule's `courier equals "jnt"` names a courier of `parser.toml`; the other direction never
+- A sort rule's `courier == "jnt-express"` names a courier of `parser.toml`; the other direction never
   exists. `parser.toml` changes when a new logo is named; `config.toml` when the owner changes how the
   day is sorted, or a shop is listed. A broken edit of one never touches the other.
 - Both are in the **data folder**, so a data folder moved to another PC, or shared by several PCs, carries
@@ -27,13 +27,14 @@ owner's. The app edits them keeping comments and order. The filter language is i
 Both files are read together, so the checks across them hold. Each check names its **file**, line and
 column; a file that does not parse stops the start.
 
-A missing required field, a sort rule's `order_by` among them; a schema of another major than `2.x` (a key or
+A missing required field, a sort rule's `order_by` among them; a schema of another major than `parser.toml`'s `2.x` or `config.toml`'s `3.x` (a key or
 table this copy does not know is kept, not used, and named in Settings unless the file is of a newer
-version, [D-APP-34](../decisions/versions.md), [D-APP-62](../decisions/app.md); a file of `1.x` is read as its
-2.0 form until the start's **Migrate** writes it, [parser](parser.md), [config](config.md#versions)); a duplicate courier code,
+version, [D-APP-34](../decisions/versions.md), [D-APP-62](../decisions/app.md); a file of an older major is read as its
+new form until the start's **Migrate** writes it, [parser](parser.md), [config](config.md#versions)); no `sort_rule_syntax` in
+`config.toml`; a duplicate courier code,
 label profile name, account, rule name, or group code or name within a rule; a courier code that is not
 lower-case letters, digits and `-`; a group code that is not 1–3 letters or digits; a label profile, a
-`courier equals` value or a logo answer naming no courier; a hash that is not 16 lower-case hex
+`courier ==` value or a logo answer naming no courier; a hash that is not 16 lower-case hex
 characters; a tracking-ID regex that does not compile; an account or shop name that
 [the Shops page would refuse](../app/accounts.md#names); a rule with no group;
 every rule off; a group with no `filter` that is not last; a filter error. A check that fails in

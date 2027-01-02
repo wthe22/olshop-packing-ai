@@ -133,8 +133,19 @@ test("sort rules of an older format are named with the parse rules, each file in
   await fireEvent.click(details());
   assert.ok(screen.getByText("parser.toml"));
   assert.ok(screen.getByText("config.toml"));
-  assert.ok(screen.getByText("The sort rules are written in the new format: what they do stays the same"));
+  assert.ok(screen.getByText("The sort rules are written in a new format. Orders still go to the same groups."));
   assert.ok(screen.getByText("The old config.toml is kept as config 1.0.toml"));
+  const movedSetting = "The Delete output PDFs setting moves to app.toml";
+  assert.ok(screen.getByText(movedSetting));
+  cleanup();
+
+  // A 2.0 file has no such setting; with dates of 4.0, what changes in them is said too.
+  const later = { schema: "2.0", to: "3.0", backup: "config 2.0.toml", reason: null };
+  const saved = [{ date: "2026-10-07", schema: "4.0", reason: null }];
+  draw({ migration: { to: "4.1", files: saved, parser: null, config: later } });
+  await fireEvent.click(details());
+  assert.equal(screen.queryByText(movedSetting), null);
+  for (const line of words.changes["4.1"]) assert.ok(screen.getByText(line), line);
   cleanup();
 
   draw({ attempted: true, migration: { to: "4.0", files: [], config: { ...CONFIG, reason: "config.toml line 9: bad" } } });

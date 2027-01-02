@@ -6,7 +6,8 @@
 use packing_batch::{CheckRequest, Checked, Difference, Field, FixOutcome, check_date, commit_fix};
 use packing_engine::ids::CourierCode;
 use packing_store::{
-    CHECKSUM_TOML, DAY_TOML, ORDER_CONTENTS_CSV, PAGES_CSV, PROBLEMS_TOML, SUMMARY_TOML, StoreError,
+    CHECKSUM_TOML, DAY_TOML, LABEL_PAGES_CSV, ORDER_CONTENTS_CSV, PROBLEMS_TOML, SUMMARY_TOML,
+    StoreError,
 };
 
 use super::*;
@@ -28,7 +29,7 @@ impl Day {
 
     fn texts(&self) -> [Vec<u8>; 6] {
         [
-            PAGES_CSV,
+            LABEL_PAGES_CSV,
             ORDER_CONTENTS_CSV,
             PROBLEMS_TOML,
             SUMMARY_TOML,
@@ -52,7 +53,7 @@ fn a_pages_csv_saved_by_excel_is_checked_as_it_is_and_fixed_back_the_same() {
     let draft = day.read_inputs().unwrap();
     saved(day.save(&draft, false));
     let before = day.texts();
-    let csv = day.folder.dir().join(PAGES_CSV);
+    let csv = day.folder.dir().join(LABEL_PAGES_CSV);
     let text = String::from_utf8(before[0].clone()).unwrap();
     fs::write(&csv, format!("\u{feff}{}", text.replace('\n', "\r\n"))).unwrap();
     let changed = DateFiles::read(&day.folder).unwrap();
@@ -126,7 +127,7 @@ fn check_names_what_differs_from_the_labels_and_fix_puts_it_right() {
     let mut day = day("batch-fix-shop");
     let draft = day.read_inputs().unwrap();
     saved(day.save(&draft, false));
-    let csv = day.folder.dir().join(PAGES_CSV);
+    let csv = day.folder.dir().join(LABEL_PAGES_CSV);
     let text = fs::read_to_string(&csv).unwrap();
     let emptied = text.replacen(",Toko Contoh,", ",,", 1);
     assert_ne!(emptied, text, "the fixture names Toko Contoh");
@@ -232,7 +233,7 @@ fn an_order_id_read_wrong_before_is_paired_by_its_page_and_put_right() {
     let mut day = day("batch-fix-order-id");
     let draft = day.read_inputs().unwrap();
     saved(day.save(&draft, false));
-    let csv = day.folder.dir().join(PAGES_CSV);
+    let csv = day.folder.dir().join(LABEL_PAGES_CSV);
     let text = fs::read_to_string(&csv).unwrap();
     let saved_day = day.files.day().live.values().next().unwrap().saved.clone();
     let order = (saved_day.orders.iter())
@@ -247,7 +248,7 @@ fn an_order_id_read_wrong_before_is_paired_by_its_page_and_put_right() {
     let wrong = format!("{}9", &right[..right.len() - 1]);
     assert_ne!(wrong, right);
     let misread = text.replace(&right, &wrong);
-    assert_ne!(misread, text, "pages.csv names the order");
+    assert_ne!(misread, text, "label-pages.csv names the order");
     fs::write(&csv, misread).unwrap();
 
     let checked = day.check().unwrap();

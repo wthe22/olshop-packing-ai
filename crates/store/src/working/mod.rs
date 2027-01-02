@@ -16,7 +16,7 @@ use jiff::civil::Date;
 use packing_engine::ids::BatchId;
 
 use crate::StoreError;
-use crate::day::{Day, texts};
+use crate::day::{Day, PAGES_CSV, texts};
 use crate::files::{files_in, folders_in, write_replacing};
 
 use self::unfinished::has_switched;
@@ -136,11 +136,14 @@ impl Work {
         &self.remove
     }
 
+    /// Whatever the change is, it takes the date's `pages.csv` away: it writes `label-pages.csv`.
     fn of(dir: PathBuf, date_dir: &Path, operation: &Operation) -> Self {
+        let mut remove = operation.remove.clone();
+        remove.push(PAGES_CSV.to_string());
         Work {
             dir,
             date_dir: date_dir.to_path_buf(),
-            remove: operation.remove.clone(),
+            remove,
             copy_out_to: operation.copy_out_to.clone(),
             operation: operation.operation,
         }
@@ -216,6 +219,14 @@ fn remove_done(data_dir: &Path) -> Result<(), StoreError> {
         }
     }
     Ok(())
+}
+
+fn remove_if_there(path: &Path) -> Result<(), StoreError> {
+    match fs::remove_file(path) {
+        Ok(()) => Ok(()),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(error) => Err(StoreError::io(path, error)),
+    }
 }
 
 fn remove_folder(dir: &Path) -> Result<(), StoreError> {

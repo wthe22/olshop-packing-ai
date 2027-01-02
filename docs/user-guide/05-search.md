@@ -4,7 +4,7 @@
 
 **Search** opens over the screen; **Close** returns. Searching changes nothing.
 
-- Build the filter with the same boxes as the sort rules. The first boxes are *Order ID contains* and
+- Build the filter with the same conditions as the sort rules, without their *Item conditions*. The first boxes are *Order ID contains* and
   *Tracking ID contains*, so a part of either ID is enough, e.g. *Tracking ID contains 00000012*; a box
   left empty does not narrow the search.
   The Order ID box has the cursor when Search opens, and **Enter** searches: scan an Order ID barcode and

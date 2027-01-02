@@ -5,20 +5,18 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use jiff::civil::Date;
-use packing_engine::schema::Schema;
-
 use crate::StoreError;
 use crate::archive::is_archived;
 use crate::day::{
-    CHECKED_FILES, CHECKSUM_TOML, DAY_TOML, DAY_TOML_SCHEMA, Damage, DateText, Day,
-    ORDER_CONTENTS_CSV, ORDER_CONTENTS_CSV_SCHEMA, PAGES_CSV, PAGES_CSV_SCHEMA, PROBLEMS_TOML,
-    PROBLEMS_TOML_SCHEMA, RECORD_FILES, SUMMARY_TOML, checksum_named, read_day, read_day_head,
-    seal_holds, unseal,
+    CHECKSUM_TOML, DAY_TOML, Damage, DateText, Day, LABEL_PAGES_CSV, LABEL_PAGES_CSV_SCHEMA,
+    ORDER_CONTENTS_CSV, ORDER_CONTENTS_CSV_SCHEMA, PROBLEMS_TOML, PROBLEMS_TOML_SCHEMA,
+    RECORD_FILES, SUMMARY_TOML, checksum_named, data_files, is_newer, read_day, read_day_head,
+    schema_of, seal_holds, unseal,
 };
 use crate::files::sha256_of_bytes;
 use crate::inputs::{InputProblem, check_inputs, live_inputs};
 use crate::outputs::{MissingOutput, missing_outputs};
+use jiff::civil::Date;
 
 /// `{data_dir}/{date}/`: the work of one date for every account.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -57,9 +55,9 @@ pub struct ChangedFile {
     pub missing: bool,
 }
 
-/// The files beside `day.toml`, as `DateFiles::seen` holds their SHA-256.
+/// The files beside `day.toml` as this copy writes them.
 pub const DATA_FILES: [&str; 5] = [
-    PAGES_CSV,
+    LABEL_PAGES_CSV,
     ORDER_CONTENTS_CSV,
     PROBLEMS_TOML,
     SUMMARY_TOML,
@@ -72,11 +70,13 @@ pub struct DateFiles {
     pub(crate) day: Day,
     /// The SHA-256 the last line of `day.toml` named when it was read; none: no `day.toml`.
     pub(crate) seal: Option<String>,
-    /// The SHA-256 of each of [`DATA_FILES`] as read; none: not there.
+    /// The files beside `day.toml`, by the names its format gives them.
+    pub(crate) names: [&'static str; 5],
+    /// The SHA-256 of each of `names` as read; none: not there.
     pub(crate) seen: [Option<String>; 5],
     damage: Option<Damage>,
     changed: Vec<ChangedFile>,
-    /// One of the files is of a newer minor version than this copy writes.
+    /// One of the files is of a newer minor version than this copy writes, or its sort rules are.
     pub(crate) newer: bool,
 }
 
@@ -88,13 +88,14 @@ impl DateFiles {
 
     /// Read the date's files; damage is kept, not returned, so the date can still be viewed. A file
     /// changed outside the program is read as it is, and named in [`DateFiles::changed`]; with
-    /// `pages.csv`, `order-contents.csv` or `problems.toml` missing the batches show without their
+    /// `label-pages.csv`, `order-contents.csv` or `problems.toml` missing the batches show without their
     /// pages.
     pub fn read(folder: &DateFolder) -> Result<Self, StoreError> {
         let mut files = DateFiles {
             folder: folder.clone(),
             day: Day::new(folder.date()),
             seal: None,
+            names: DATA_FILES,
             seen: Default::default(),
             damage: None,
             changed: Vec::new(),
@@ -106,28 +107,29 @@ impl DateFiles {
             return Ok(files);
         };
         files.seal = unseal(&day_text).map(|(_, hex)| hex.to_string());
+        files.names = data_files(&day_text);
         let mut read: Vec<Option<DataFile>> = Vec::new();
-        for name in DATA_FILES {
+        for name in files.names {
             read.push(read_data_file(&dir.join(name))?);
         }
         for (at, file) in read.iter().enumerate() {
             files.seen[at] = file.as_ref().map(|f| f.sha256.clone());
         }
-        files.changed = changed(&day_text, &read);
+        files.changed = changed(&day_text, &files.names, &read);
         let versions = [
-            (Some(day_text.as_str()), DAY_TOML_SCHEMA),
-            (text_of(&read[0]), PAGES_CSV_SCHEMA),
+            (text_of(&read[0]), LABEL_PAGES_CSV_SCHEMA),
             (text_of(&read[1]), ORDER_CONTENTS_CSV_SCHEMA),
             (text_of(&read[2]), PROBLEMS_TOML_SCHEMA),
         ];
-        files.newer = (versions.into_iter())
-            .any(|(text, ours)| text.and_then(schema_of).is_some_and(|v| ours.is_ahead(v)));
-        let not_text = (DATA_FILES.iter().zip(&read).take(3))
+        files.newer = is_newer(&day_text)
+            || (versions.into_iter())
+                .any(|(text, ours)| text.and_then(schema_of).is_some_and(|v| ours.is_ahead(v)));
+        let not_text = (files.names.into_iter().zip(&read).take(3))
             .find(|(_, file)| file.as_ref().is_some_and(|f| f.text.is_none()));
         let date = folder.date();
         let result = match (text_of(&read[0]), text_of(&read[1]), text_of(&read[2])) {
             _ if not_text.is_some() => Err(Damage {
-                file: not_text.map_or(PAGES_CSV, |(file, _)| file),
+                file: not_text.map_or(files.names[0], |(file, _)| file),
                 line: None,
                 reason: "it is not UTF-8 text; save it again as CSV UTF-8".into(),
             }),
@@ -171,13 +173,13 @@ impl DateFiles {
         self.seen[4].clone()
     }
 
-    /// Whether a change may be written: no damage, and none of `pages.csv`, `order-contents.csv`
+    /// Whether a change may be written: no damage, and none of `label-pages.csv`, `order-contents.csv`
     /// and `problems.toml` missing. A file changed outside the program, or `summary.toml` or
     /// `checksum.toml` missing, is only warned about: the change writes it again.
     pub fn writable(&self) -> bool {
         self.damage.is_none()
             && (self.changed.iter())
-                .all(|changed| !changed.missing || !CHECKED_FILES.contains(&changed.file))
+                .all(|changed| !changed.missing || !self.names[..3].contains(&changed.file))
     }
 
     /// Whether a file of the date on disk is no longer the one read: another copy of the app
@@ -194,7 +196,7 @@ impl DateFiles {
         if day != self.seal {
             return true;
         }
-        DATA_FILES.iter().zip(&self.seen).any(|(name, seen)| {
+        self.names.iter().zip(&self.seen).any(|(name, seen)| {
             match read_data_file(&dir.join(name)) {
                 Ok(file) => file.map(|f| f.sha256) != *seen,
                 Err(_) => true,
@@ -205,6 +207,7 @@ impl DateFiles {
     /// After a commit: the seal and SHA-256 of the files the change wrote.
     pub(crate) fn wrote(&mut self, texts: &[(&'static str, String); 6], next: Day) {
         let sha = |text: &String| sha256_of_bytes(text.as_bytes()).as_str().to_string();
+        self.names = DATA_FILES;
         for (at, name) in DATA_FILES.iter().enumerate() {
             self.seen[at] = (texts.iter())
                 .find(|(file, _)| file == name)
@@ -256,15 +259,6 @@ struct DataFile {
     text: Option<String>,
 }
 
-/// The version a file's text says it is of: a TOML file's `schema` key, or the last column of a CSV
-/// file's header.
-fn schema_of(text: &str) -> Option<Schema> {
-    let named = text.lines().take(10).find_map(|line| {
-        (line.strip_prefix("schema = ")).or_else(|| Some(line.rsplit_once(",schema:")?.1))
-    })?;
-    Schema::parse(named.trim().trim_matches('"'))
-}
-
 fn text_of(file: &Option<DataFile>) -> Option<&str> {
     file.as_ref().and_then(|f| f.text.as_deref())
 }
@@ -282,7 +276,7 @@ fn read_data_file(path: &Path) -> Result<Option<DataFile>, StoreError> {
 
 /// `day.toml` when its seal does not hold; each file beside it that is missing; each file
 /// `checksum.toml` names whose SHA-256 is not the one it names.
-fn changed(day: &str, read: &[Option<DataFile>]) -> Vec<ChangedFile> {
+fn changed(day: &str, names: &[&'static str; 5], read: &[Option<DataFile>]) -> Vec<ChangedFile> {
     let mut changed: Vec<ChangedFile> = Vec::new();
     if !seal_holds(day) {
         changed.push(ChangedFile {
@@ -293,7 +287,7 @@ fn changed(day: &str, read: &[Option<DataFile>]) -> Vec<ChangedFile> {
     let named = text_of(&read[4])
         .and_then(checksum_named)
         .unwrap_or_default();
-    for (name, file) in DATA_FILES.iter().zip(read) {
+    for (name, file) in names.iter().zip(read) {
         let differs = match (file, named.get(*name)) {
             (None, _) => true,
             (Some(file), Some(want)) => file.sha256 != *want,

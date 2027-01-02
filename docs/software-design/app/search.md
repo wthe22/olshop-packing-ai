@@ -52,6 +52,6 @@ there (missing when the date opened, deleted since, or deleted by Cleanup,
 [D-APP-55](../decisions/date-files.md)) writes it again first, then opens it. The Day screen offers it only
 when every input PDF the file is made from is in the folder ([Day](../ui/day.md)). It is made from only
 the stored inputs its own orders come from (another input of the batch may be gone) and the files, its pages
-in `pages.csv` order; `day.toml` does not change.
+in `label-pages.csv` order; `day.toml` does not change.
 
 The file is verified like the original (V2, V5 or V6), made in a working folder and switched in like any change ([save](../data/save.md#a-change)).

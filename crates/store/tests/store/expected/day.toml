@@ -1,4 +1,5 @@
-schema = "4.0"
+schema = "4.1"
+sort_rule_syntax = 2
 date = "2026-10-07"
 
 [input_pdfs.1]
@@ -13,7 +14,7 @@ order_by = ["content_orders desc", "order_content asc"]
 [[sort_rules.1.groups]]
 code = "A"
 name = "Sepatu"
-filter = 'name contains "sepatu"'
+filter = 'items.any(name.contains("sepatu"))'
 
 [[sort_rules.1.groups]]
 code = "Z"
@@ -35,4 +36,4 @@ is_printed = true
 code = "Z"
 file_name = "1-Z Lainnya x1.pdf"
 is_printed = false
-# sha256: 0c6955b28c257dcb29a039c6c1645f2690c73afa6103770913c657cb04cea239
+# sha256: ab06889beacc451b4c71433d822bbb5b5e163db9c80448a8c69c366160d831c3

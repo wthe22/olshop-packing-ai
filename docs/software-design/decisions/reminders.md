@@ -33,7 +33,7 @@ edit; what the app writes by itself stands apart from them.
    do not hold the read.
 3. After the save, each stands on the Day screen under the group PDF its label is in, with its page.
 4. Found means printed in a live batch. A reminder keeps `found_date` only; the batch, the group and the page
-   are read from that date's `pages.csv` when they are shown. An order not on that date any more (a revert,
+   are read from that date's `label-pages.csv` when they are shown. An order not on that date any more (a revert,
    an amend) is looked for again on the other dates, newest first, and is **Not found** when none has it.
 5. A reminder keeps `create_time`, shown as *Created*. It is for the date it was added on and the 7 after it:
    an order saved before or later is **Not found** and is not shown on the Sort and Day screens. The page says

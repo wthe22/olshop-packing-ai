@@ -49,7 +49,7 @@ a review. **Why a look was needed:**
 | [Try disabled](#try-disabled) | 0.10 | 0 | | New in beta.2; waits for the owner's look |
 | [Summary inputs](#summary-inputs) | 0.10 | 3 | job | New in beta.2; Written and why out (look 1), findings folded behind their count (look 2), the count under the name, no column (look 3); waits for the owner's look |
 | [The dates before](#the-dates-before) | 0.11 | 3 | job, hard data | Look 3: each found order's file and pages, and the batch waits for **Continue** when any is found, built in alpha.9, 2026-12-21; waits for the owner's look |
-| [Sort rules](#sort-rules) | 0.10 | 9 | looks, words, wish, job | Big screen: a panel as wide as its content in alpha.19; waits for the owner's look. The rework of what a filter says about an order's items: three ways proposed in chat 2026-12-31; looks 1 to 3 on the proposal, the same day: the text written with `.contains()` and `and`, an item's fields inside `items.all` or `items.any`, `sort_rule_syntax`; look 4: for v0.14, the screen reworked with it; the draft written, its questions answered (D-RULES-12); looks 5 and 6: `!=` on a text, the three names; nothing built; waits for v0.14 |
+| [Sort rules](#sort-rules) | 0.10 | 9 | looks, words, wish, job | Big screen: a panel as wide as its content in alpha.19; waits for the owner's look. The rework of what a filter says about an order's items: three ways proposed in chat 2026-12-31; looks 1 to 3 on the proposal, the same day: the text written with `.contains()` and `and`, an item's fields inside `items.all` or `items.any`, `sort_rule_syntax`; look 4: for v0.14, the screen reworked with it; the draft written, its questions answered (D-RULES-12); looks 5 and 6: `!=` on a text, the three names; look 9, 2027-01-02: built in v0.13, alpha.14, the boxes drawn again; waits for the owner's look at the pictures |
 | [Every screen on a big screen](#every-screen-on-a-big-screen) | 0.10 | 2 | looks | Look 2, 2026-12-25: equal margins and control heights, in alpha.8; waits for the owner's look |
 | [Check data](#check-data) | 0.10 | 1 | job, words | Changed in alpha.17, waits for the owner's look |
 | [Warnings after a read](#warnings-after-a-read) | 0.10 | 1 | looks, job | Replaced in 0.11 by [the read's problems and warnings](#the-reads-problems-and-warnings) |
@@ -2668,14 +2668,17 @@ widest boxes, centred, with **Save** under the rule. The ui-reviewer's pass: the
 after Boxes / Text at every size, while the label order's rows have theirs right after their switch; moved
 right after Boxes / Text, in one column from group to group, and the name box given room for 40 letters.
 
-**The rework: what a filter can say about an order's items** (proposed 2026-12-31, nothing built). The owner's
+**What holds now.** The filter language of [D-RULES-12](../software-design/decisions/rules.md) is the owner's, looks 1 to 8.
+The boxes that say it, their words and their layout are the agent's, built at look 9 and not seen by the owner yet.
+
+**The rework: what a filter can say about an order's items** (proposed 2026-12-31, built 2027-01-02). The owner's
 words: *"it isnt robust enough to filter some items. e.g. "orders that contains only XXX, as long as all items is
 XXX", then also per item case. propose ways to rework this. btw since i see balm, i am also interested to use balm
 like syntax for this, if possible"*.
 
 - The agent's reading, asked as Q1: *only*, every item of the order passes a condition; *per item*, several
   conditions hold on the same item. Today a comparison on an item field looks at the lines on its own and is true
-  when one line passes ([filter language](../software-design/rules-file/conditions.md#item-level-fields)), so
+  when one line passes ([filter language](../software-design/rules-file/conditions.md#the-items-of-an-order)), so
   neither can be said, and a rule stands in for both with `distinct_items = 1`.
 - Counted in the owner's data folder, 53 dates, 31,639 printed orders: 322 (1%) have two or more item lines, about
   6 a day. 173 of them hold only sepatu, in more than one variant, and every one was printed in the group with no
@@ -2728,7 +2731,7 @@ method of listing. bcs in the future there will be 2 types of sepatu (item), and
 - The owner's: `== ""` for a text with no value; two conditions on one item, on its name or on its variant, as
   each shop lists it; the boxes stay, the typed text changes (Q3 answered).
 - Answered: yes, as conditions inside one `items.all( … )` or `items.any( … )` are about the same item.
-- The draft for Review 2 is [sort-rule-filter-draft.md](../reviews/sort-rule-filter-draft.md), with the coming
+- The draft for Review 2 is written, `sort-rule-filter-draft.md` of the reviews, with the coming
   rule of two types and two colours as its hardest case. It asks Q1, counting left out, and Q2, the names
   `variant`, `sku` and `quantity` in a filter for `variation`, `seller_sku` and `line_quantity`.
 - The schema-reviewer's first walk, applied before the owner saw the draft: no `item.` in front of an item's field
@@ -2811,6 +2814,36 @@ future needs"* (*"speculating i mean"*).
   then or*; a single `=` and a `courier ==` that names no courier are among the mistakes. The rest (an empty
   text in `.contains`, spaces inside the quotes, a date that does not exist, which neighbours share one
   `items.any` at **Migrate**) is in the builder's notes, written anew as one page.
+
+Look 9 (2027-01-02), no picture shown yet: *"okay i think just implement this in current version"*, then *"btw there is a
+schema schange because a new case is found. so this needs to be adjusted"*.
+
+- Cause: wish. The rework goes into v0.13, alpha.14. The agent's reading of the second message, told to the owner to be
+  corrected: the new case is the label of two orders, whose `pages.csv` gained `other_order_ids` in between, so a filter's
+  `order_id` is every Order ID of the label, and the file gets its name `label-pages.csv` in this migration.
+- Built, the boxes, all of it the agent's: **+ Item conditions** adds a box that says *Every item*, *At least one item*, *No
+  item* or *Not every item*, and with two conditions *matches all of these* or *matches any of these*. Needs: *"orders that
+  contains only XXX"* and two conditions on the same item (look 1 on the proposal).
+- Replaced, the agent's own: the *not* tick on every row and box, now an entry of the lists (*does not contain*, *None of
+  these*, *is known*); **+ condition** and **+ group** under each box, now **+ Condition** and **+ Condition group** on the
+  box's own line; the red ✗ in the count column beside a mistake said in red under it; *Group* and **+ Add group**, now *Groups*
+  and **+ New group**, as **+ New rule** of the same screen.
+- The ui-reviewer, three rounds. The first two found the whole arrangement at fault: a staircase of frames with a × far from
+  its row, a *not* on every line, links at each box's foot of which nobody could tell the box. Drawn again twice. The third:
+  the arrangement holds. Applied from it: one width for each column of lists, each × of a box in one column, the boxes as wide
+  as their rows, a mistake as wide as the boxes, the cursor in the value of what is added, two shades in the dark look too.
+- Not taken from it, with why: the list *All of these* hidden while a box holds one part, because **+ Condition** would then
+  move away under the pointer at the second one; the line *Same as the rule: …* under each group, older than this rework.
+- The text-reviewer, three rounds. Applied: *Put the text in brackets, like …*, *Type a whole number without quotes, like …*,
+  a field's name in quotes in *"name" is a field of an item.*, the changelog's lines.
+- Search has the same rows and no **+ Item conditions**: it was to stay as it was (look 4). *Account equals* is a list of the
+  accounts, as *Courier equals* is of the couriers.
+- Left for the owner, in chat: whether a row on an item's field (*Product name contains sepatu*) stays on its own, meaning at
+  least one item, or stands only in a box of item conditions (Q3 of the draft; built as the first, the reviewers' pick is the
+  second); a typed filter broken into lines at each outer *and* and *or*; a **Duplicate** on a group; the fields listed under
+  *Examples*; the calendar of Search for *Ship by*; *Boxes* beside *Text* (*Form* or *Visual*); *Display name* beside *Product
+  name*; *Same as the rule: …* taken out; **Edit file as text**, which does not look like a button; **Save** orange while it is
+  off; the group's name kept in view while its boxes scroll.
 
 ## Every screen on a big screen
 

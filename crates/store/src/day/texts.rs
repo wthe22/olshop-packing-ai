@@ -1,4 +1,4 @@
-//! A [`Day`] as its six files' text: `day.toml` what the owner did, `pages.csv` a row for every
+//! A [`Day`] as its six files' text: `day.toml` what the owner did, `label-pages.csv` a row for every
 //! page, `order-contents.csv` the items, `problems.toml` what to take note of, `summary.toml` the
 //! counts and `checksum.toml` the SHA-256 of the three before it.
 
@@ -6,16 +6,17 @@ use std::collections::BTreeMap;
 
 use packing_engine::ids::PdfId;
 use packing_engine::record::{BatchSaved, LeftOutReason, OrderContent, PageReason, SavedFinding};
+use packing_engine::rules::SORT_RULE_SYNTAX;
 
 use super::day_toml::{DAY_TOML_SCHEMA, GroupPdf, InputToml, PrintBatch, Root, SortRuleToml};
+use super::label_pages_csv::{PageRow, RowValues};
 use super::numbered::Numbered;
-use super::pages_csv::{PageRow, RowValues};
 use super::problems_toml::{self, PROBLEMS_TOML_SCHEMA, PageProblems, Problem, VERIFIER_TYPES};
 use super::seal::sealed;
 use super::summary_toml::{self, BatchFacts, SUMMARY_TOML_SCHEMA, SummaryToml, content_id};
 use super::{
-    CHECKSUM_TOML, DAY_TOML, Day, ORDER_CONTENTS_CSV, PAGES_CSV, PROBLEMS_TOML, SUMMARY_TOML,
-    checksum_toml, contents_csv, pages_csv,
+    CHECKSUM_TOML, DAY_TOML, Day, LABEL_PAGES_CSV, ORDER_CONTENTS_CSV, PROBLEMS_TOML, SUMMARY_TOML,
+    checksum_toml, contents_csv, label_pages_csv,
 };
 use crate::files::sha256_of_bytes;
 
@@ -39,16 +40,16 @@ pub(crate) fn texts(day: &Day) -> [(&'static str, String); 6] {
         problems.of_batch(saved);
     }
     let summary = summary_of(day);
-    let pages = pages_csv::text_of(rows.values());
+    let pages = label_pages_csv::text_of(rows.values());
     let contents = contents_csv::text_of(&contents.named);
     let problems = problems_toml::text_of(&problems.root());
     let checksum = checksum_toml::text_of(&[
-        (PAGES_CSV, &pages),
+        (LABEL_PAGES_CSV, &pages),
         (ORDER_CONTENTS_CSV, &contents),
         (PROBLEMS_TOML, &problems),
     ]);
     [
-        (PAGES_CSV, pages),
+        (LABEL_PAGES_CSV, pages),
         (ORDER_CONTENTS_CSV, contents),
         (PROBLEMS_TOML, problems),
         (SUMMARY_TOML, summary_toml::text_of(&summary)),
@@ -109,6 +110,7 @@ fn day_toml(day: &Day) -> String {
     }
     let root = Root {
         schema: DAY_TOML_SCHEMA.to_string(),
+        sort_rule_syntax: Some(SORT_RULE_SYNTAX),
         date: day.date,
         input_pdfs: Numbered(
             (day.inputs.iter())

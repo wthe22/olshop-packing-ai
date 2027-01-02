@@ -65,7 +65,7 @@ pub fn batch(number: u8, outputs: Vec<OutputFile>) -> BatchSaved {
                 LabelGroupRule {
                     code: "A".into(),
                     name: "Sepatu".into(),
-                    filter: Some("name contains \"sepatu\"".into()),
+                    filter: Some("items.any(name.contains(\"sepatu\"))".into()),
                     label_order: None,
                 },
                 LabelGroupRule {

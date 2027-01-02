@@ -11,8 +11,8 @@ use packing_engine::record::{Datetime, LeftOutReason};
 use packing_engine::reminders::{Reminder, add_reminder};
 use packing_engine::workflows::APP_TOML;
 use packing_store::{
-    DataLock, DateFolder, OperationKind, PAGES_CSV, ReminderPlace, StoreError, change_app_toml,
-    finish_unfinished, look_for, places, read_app_toml, reopen_unfinished, settle,
+    DataLock, DateFolder, LABEL_PAGES_CSV, OperationKind, ReminderPlace, StoreError,
+    change_app_toml, finish_unfinished, look_for, places, read_app_toml, reopen_unfinished, settle,
 };
 use testkit::TempDir;
 
@@ -125,7 +125,7 @@ fn a_reverted_order_is_looked_for_on_the_other_dates_newest_first() {
     assert_eq!(look(&data), [sixth; 2], "upper and lower case alike");
 
     // The sixth's pages are damaged: the date is still named, and is passed over by a look.
-    fs::write(on(6).dir().join(PAGES_CSV), format!("{ONE},broken\n")).unwrap();
+    fs::write(on(6).dir().join(LABEL_PAGES_CSV), format!("{ONE},broken\n")).unwrap();
     assert!(matches!(
         &place(&data)[0],
         ReminderPlace::Found { order: None, .. }

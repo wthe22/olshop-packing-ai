@@ -74,15 +74,24 @@ order goes into the first group it matches; the last group has no filter and tak
   batch saved with it can still be amended. One rule always stays enabled.
 - **Rename** changes the name in place; saved batches keep the name they were saved with. **Delete**
   asks first; the last rule, and the only enabled rule, stay.
-- Each group has a **code** (1–3 letters or digits), a **name** and a filter made of boxes: a box is
-  **All of these** (*and*) or **Any of these** (*or*) and holds rows of *field · operator · value* and
-  boxes inside; **not** reverses a row or a box. **Courier · equals** lists the couriers by name;
+- Each group has a **code** (1–3 letters or digits), a **name** and a filter made of conditions. A condition is a field,
+  a comparison and a value: *Product name · contains · sepatu*. Each comparison has its opposite in the same list, such as
+  *does not contain*.
+- The list over the conditions says how many of them an order must match: **All of these**, **Any of these**, **None of
+  these** or **Not all of these**. **+ Condition** adds a condition, **+ Condition group** a box with a list of its own,
+  and **×** removes one.
+- **+ Item conditions** adds a box about the order's items. Its first list says which: **Every item**, **At least one
+  item**, **No item** or **Not every item**. The conditions in it are about the same item. So *Every item · Product name
+  contains sepatu* takes the orders that hold only sepatu, and *At least one item* with *Product name contains sepatu* and
+  *Variant contains hitam* those with a black sepatu in them. A condition on an item outside such a box, such as *Product
+  name contains sepatu*, takes an order when at least one item has it.
+- **Courier · equals** lists the couriers by name, **Account · equals** your accounts;
   **Courier · contains** takes typed text and matches the names (`J&T` takes J&T Express and J&T Cargo).
   The product name and the Seller SKU are compared without spaces, so `Standar | Penyangga` also takes
   the name an instant label printed as `Standar |Penyangga`.
 - **Courier · is unknown** takes the orders whose courier the app could not name, and **Tracking ID · is
-  unknown** those whose tracking ID could not be read (an instant-service label's is its pickup code); with **not**,
-  the others. *Is empty* does
+  unknown** those whose tracking ID could not be read (an instant-service label's is its pickup code); *is known* takes
+  the others. *Is empty* and *is not empty* do
   the same on the other text fields.
 - **Label order**, under the switch, is the order of the labels inside each group PDF, one field a row:
   **Sort by** the first, **Then by** each next one, each with its direction (*High to low* or *Low to high*,
@@ -106,15 +115,17 @@ order goes into the first group it matches; the last group has no filter and tak
   changes* beside it says there is something to save. Leaving them, by another tab, by **×** or by closing
   Packing, asks first whether to save them: **Save**, **Discard** or **Cancel**.
 
-Four example filters (more in [the rules file](../software-design/rules-file/conditions.md)):
+Some filters as text (more in [the rules file](../software-design/rules-file/conditions.md)):
 
 | You want | Filter |
 |---|---|
-| everything with "sepatu" in the product name | `name contains "sepatu"` |
+| only sepatu in the order | `items.all(name.contains("sepatu"))` |
+| a sepatu among its items | `items.any(name.contains("sepatu"))` |
+| only sepatu samping, in the variant hitam | `items.all(name.contains("sepatu") and name.contains("samping") and variant.contains("hitam"))` |
+| spion or knalpot, but no sepatu | `items.any(name.contains("spion") or name.contains("knalpot")) and not items.any(name.contains("sepatu"))` |
 | orders of 3 items or more | `total_quantity >= 3` |
-| everything sent by J&T Express | `courier equals "jnt"` |
-| everything sent by any J&T courier | `courier contains "J&T"` |
-| spion or knalpot, but not sepatu | `not name contains "sepatu" and (name contains "spion" or name contains "knalpot")` |
+| everything sent by J&T Express | `courier == "jnt-express"` |
+| everything sent by any J&T courier | `courier.contains("J&T")` |
 
 ## Shops
 

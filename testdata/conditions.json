@@ -88,12 +88,42 @@
         }
       ],
       "ship_by": "2026-10-07"
+    },
+    "o6": {
+      "order_id": "580000000000000006",
+      "tracking_id": "",
+      "courier": "",
+      "lines": [],
+      "ship_by": null
+    },
+    "o7": {
+      "order_id": "580000000000000007",
+      "other_order_ids": [
+        "580000000000000008"
+      ],
+      "tracking_id": "JY0000007777",
+      "courier": "jnt-express",
+      "lines": [
+        {
+          "quantity": 1,
+          "name": "Sepatu Samping",
+          "variation": "Hitam",
+          "seller_sku": ""
+        },
+        {
+          "quantity": 3,
+          "name": "Sepatu Berdiri",
+          "variation": "Pink",
+          "seller_sku": ""
+        }
+      ],
+      "ship_by": "2026-10-07"
     }
   },
   "cases": [
     {
-      "text": "name contains \"spion\"",
-      "canonical": "name contains \"spion\"",
+      "text": "items.any(name.contains(\"spion\"))",
+      "canonical": "items.any(name.contains(\"spion\"))",
       "values": {
         "o1": true,
         "o2": false,
@@ -102,8 +132,8 @@
       }
     },
     {
-      "text": "name equals \"spion beat | kaca spion motor\"",
-      "canonical": "name equals \"spion beat | kaca spion motor\"",
+      "text": "items.any(name == \"spion beat | kaca spion motor\")",
+      "canonical": "items.any(name == \"spion beat | kaca spion motor\")",
       "values": {
         "o1": true,
         "o2": false,
@@ -112,178 +142,158 @@
       }
     },
     {
-      "text": "name starts_with \"spion\"",
-      "canonical": "name starts_with \"spion\"",
+      "text": "items.any(name.starts_with(\"spion\"))",
+      "canonical": "items.any(name.starts_with(\"spion\"))",
       "values": {
         "o1": true,
-        "o2": false,
-        "o3": true,
-        "o4": true
-      }
-    },
-    {
-      "text": "name starts_with \"sepatu\"",
-      "canonical": "name starts_with \"sepatu\"",
-      "values": {
-        "o1": false,
-        "o2": true,
-        "o3": false,
-        "o4": false
-      }
-    },
-    {
-      "text": "name contains \"knalpot\"",
-      "canonical": "name contains \"knalpot\"",
-      "values": {
-        "o1": false,
-        "o2": true,
-        "o3": false,
-        "o4": false
-      }
-    },
-    {
-      "text": "display_name contains \"spion beat\"",
-      "canonical": "display_name contains \"spion beat\"",
-      "values": {
-        "o1": true,
-        "o2": false,
-        "o3": false,
-        "o4": true
-      }
-    },
-    {
-      "text": "display_name equals \"spion beat — honda\"",
-      "canonical": "display_name equals \"spion beat — honda\"",
-      "values": {
-        "o1": true,
-        "o2": false,
-        "o3": false,
-        "o4": true
-      }
-    },
-    {
-      "text": "display_name contains \"hitam\"",
-      "canonical": "display_name contains \"hitam\"",
-      "values": {
-        "o1": false,
-        "o2": true,
-        "o3": false,
-        "o4": false
-      }
-    },
-    {
-      "text": "display_name equals \"busi motor\"",
-      "canonical": "display_name equals \"busi motor\"",
-      "values": {
-        "o1": false,
-        "o2": false,
-        "o3": false,
-        "o4": true
-      }
-    },
-    {
-      "text": "variation equals \"honda\"",
-      "canonical": "variation equals \"honda\"",
-      "values": {
-        "o1": true,
-        "o2": false,
-        "o3": false,
-        "o4": true
-      }
-    },
-    {
-      "text": "variation equals \"\"",
-      "canonical": "variation equals \"\"",
-      "values": {
-        "o1": false,
-        "o2": true,
-        "o3": true,
-        "o4": true
-      }
-    },
-    {
-      "text": "variation contains \"hit\"",
-      "canonical": "variation contains \"hit\"",
-      "values": {
-        "o1": false,
-        "o2": true,
-        "o3": false,
-        "o4": false
-      }
-    },
-    {
-      "text": "seller_sku equals \"SELLER-SEPATU\"",
-      "canonical": "seller_sku equals \"SELLER-SEPATU\"",
-      "values": {
-        "o1": false,
-        "o2": true,
-        "o3": false,
-        "o4": false
-      }
-    },
-    {
-      "text": "seller_sku starts_with \"seller-\"",
-      "canonical": "seller_sku starts_with \"seller-\"",
-      "values": {
-        "o1": false,
-        "o2": true,
-        "o3": true,
-        "o4": false
-      }
-    },
-    {
-      "text": "courier starts_with \"J&T\"",
-      "canonical": "courier starts_with \"J&T\"",
-      "values": {
-        "o1": true,
-        "o2": true,
-        "o3": false,
-        "o4": false
-      }
-    },
-    {
-      "text": "courier equals \"jne\"",
-      "canonical": "courier equals \"jne\"",
-      "values": {
-        "o1": false,
         "o2": false,
         "o3": true,
-        "o4": false
+        "o4": true
       }
     },
     {
-      "text": "courier contains \"express\"",
-      "canonical": "courier contains \"express\"",
+      "text": "items.any(name.starts_with(\"sepatu\"))",
+      "canonical": "items.any(name.starts_with(\"sepatu\"))",
       "values": {
-        "o1": true,
+        "o1": false,
         "o2": true,
         "o3": false,
         "o4": false
       }
     },
     {
-      "text": "line_quantity = 2",
-      "canonical": "line_quantity = 2",
+      "text": "items.any(name.contains(\"knalpot\"))",
+      "canonical": "items.any(name.contains(\"knalpot\"))",
       "values": {
         "o1": false,
         "o2": true,
+        "o3": false,
+        "o4": false
+      }
+    },
+    {
+      "text": "items.any(display_name.contains(\"spion beat\"))",
+      "canonical": "items.any(display_name.contains(\"spion beat\"))",
+      "values": {
+        "o1": true,
+        "o2": false,
         "o3": false,
         "o4": true
       }
     },
     {
-      "text": "line_quantity = 1",
-      "canonical": "line_quantity = 1",
+      "text": "items.any(display_name == \"spion beat — honda\")",
+      "canonical": "items.any(display_name == \"spion beat — honda\")",
       "values": {
         "o1": true,
+        "o2": false,
+        "o3": false,
+        "o4": true
+      }
+    },
+    {
+      "text": "items.any(display_name.contains(\"hitam\"))",
+      "canonical": "items.any(display_name.contains(\"hitam\"))",
+      "values": {
+        "o1": false,
+        "o2": true,
+        "o3": false,
+        "o4": false
+      }
+    },
+    {
+      "text": "items.any(display_name == \"busi motor\")",
+      "canonical": "items.any(display_name == \"busi motor\")",
+      "values": {
+        "o1": false,
+        "o2": false,
+        "o3": false,
+        "o4": true
+      }
+    },
+    {
+      "text": "items.any(variant == \"honda\")",
+      "canonical": "items.any(variant == \"honda\")",
+      "values": {
+        "o1": true,
+        "o2": false,
+        "o3": false,
+        "o4": true
+      }
+    },
+    {
+      "text": "items.any(variant == \"\")",
+      "canonical": "items.any(variant == \"\")",
+      "values": {
+        "o1": false,
         "o2": true,
         "o3": true,
         "o4": true
       }
     },
     {
-      "text": "line_quantity > 1",
-      "canonical": "line_quantity > 1",
+      "text": "items.any(variant.contains(\"hit\"))",
+      "canonical": "items.any(variant.contains(\"hit\"))",
+      "values": {
+        "o1": false,
+        "o2": true,
+        "o3": false,
+        "o4": false
+      }
+    },
+    {
+      "text": "items.any(sku == \"SELLER-SEPATU\")",
+      "canonical": "items.any(sku == \"SELLER-SEPATU\")",
+      "values": {
+        "o1": false,
+        "o2": true,
+        "o3": false,
+        "o4": false
+      }
+    },
+    {
+      "text": "items.any(sku.starts_with(\"seller-\"))",
+      "canonical": "items.any(sku.starts_with(\"seller-\"))",
+      "values": {
+        "o1": false,
+        "o2": true,
+        "o3": true,
+        "o4": false
+      }
+    },
+    {
+      "text": "courier.starts_with(\"J&T\")",
+      "canonical": "courier.starts_with(\"J&T\")",
+      "values": {
+        "o1": true,
+        "o2": true,
+        "o3": false,
+        "o4": false
+      }
+    },
+    {
+      "text": "courier == \"jne\"",
+      "canonical": "courier == \"jne\"",
+      "values": {
+        "o1": false,
+        "o2": false,
+        "o3": true,
+        "o4": false
+      }
+    },
+    {
+      "text": "courier.contains(\"express\")",
+      "canonical": "courier.contains(\"express\")",
+      "values": {
+        "o1": true,
+        "o2": true,
+        "o3": false,
+        "o4": false
+      }
+    },
+    {
+      "text": "items.any(quantity == 2)",
+      "canonical": "items.any(quantity == 2)",
       "values": {
         "o1": false,
         "o2": true,
@@ -292,8 +302,8 @@
       }
     },
     {
-      "text": "line_quantity <= 1",
-      "canonical": "line_quantity <= 1",
+      "text": "items.any(quantity == 1)",
+      "canonical": "items.any(quantity == 1)",
       "values": {
         "o1": true,
         "o2": true,
@@ -302,8 +312,18 @@
       }
     },
     {
-      "text": "line_quantity != 2",
-      "canonical": "line_quantity != 2",
+      "text": "items.any(quantity > 1)",
+      "canonical": "items.any(quantity > 1)",
+      "values": {
+        "o1": false,
+        "o2": true,
+        "o3": false,
+        "o4": true
+      }
+    },
+    {
+      "text": "items.any(quantity <= 1)",
+      "canonical": "items.any(quantity <= 1)",
       "values": {
         "o1": true,
         "o2": true,
@@ -312,8 +332,18 @@
       }
     },
     {
-      "text": "total_quantity = 1",
-      "canonical": "total_quantity = 1",
+      "text": "items.any(quantity != 2)",
+      "canonical": "items.any(quantity != 2)",
+      "values": {
+        "o1": true,
+        "o2": true,
+        "o3": true,
+        "o4": true
+      }
+    },
+    {
+      "text": "total_quantity == 1",
+      "canonical": "total_quantity == 1",
       "values": {
         "o1": true,
         "o2": false,
@@ -322,8 +352,8 @@
       }
     },
     {
-      "text": "total_quantity = 3",
-      "canonical": "total_quantity = 3",
+      "text": "total_quantity == 3",
+      "canonical": "total_quantity == 3",
       "values": {
         "o1": false,
         "o2": true,
@@ -382,8 +412,8 @@
       }
     },
     {
-      "text": "distinct_items = 1",
-      "canonical": "distinct_items = 1",
+      "text": "distinct_items == 1",
+      "canonical": "distinct_items == 1",
       "values": {
         "o1": true,
         "o2": false,
@@ -402,68 +432,48 @@
       }
     },
     {
-      "text": "NAME CONTAINS \"SPION\"",
-      "canonical": "name contains \"SPION\"",
-      "values": {
-        "o1": true,
-        "o2": false,
-        "o3": true,
-        "o4": true
-      }
-    },
-    {
-      "text": "Total_Quantity >= 3",
-      "canonical": "total_quantity >= 3",
+      "text": "items.any(name == \"spion \\\"x\\\" khusus\")",
+      "canonical": "items.any(name == \"spion \\\"x\\\" khusus\")",
       "values": {
         "o1": false,
-        "o2": true,
-        "o3": false,
-        "o4": true
-      }
-    },
-    {
-      "text": "name CoNtAiNs \"SPION\"",
-      "canonical": "name contains \"SPION\"",
-      "values": {
-        "o1": true,
         "o2": false,
         "o3": true,
-        "o4": true
-      }
-    },
-    {
-      "text": "NoT name CONTAINS \"spion\"",
-      "canonical": "not name contains \"spion\"",
-      "values": {
-        "o1": false,
-        "o2": true,
-        "o3": false,
         "o4": false
       }
     },
     {
-      "text": "not name contains \"spion\"",
-      "canonical": "not name contains \"spion\"",
+      "text": "items.any(name.contains(\"\\\"\"))",
+      "canonical": "items.any(name.contains(\"\\\"\"))",
       "values": {
         "o1": false,
-        "o2": true,
-        "o3": false,
+        "o2": false,
+        "o3": true,
         "o4": false
       }
     },
     {
-      "text": "not name contains \"spion\" and name contains \"knalpot\" or total_quantity = 3",
-      "canonical": "not name contains \"spion\" and name contains \"knalpot\" or total_quantity = 3",
+      "text": "items.any(name == \"kunci \\\"t\\\" \\\\ motor\")",
+      "canonical": "items.any(name == \"kunci \\\"t\\\" \\\\ motor\")",
       "values": {
         "o1": false,
-        "o2": true,
-        "o3": false,
-        "o4": true
+        "o2": false,
+        "o3": true,
+        "o4": false
       }
     },
     {
-      "text": "name contains \"sepatu\" or name contains \"knalpot\" and total_quantity >= 3",
-      "canonical": "name contains \"sepatu\" or name contains \"knalpot\" and total_quantity >= 3",
+      "text": "items.any(name.contains(\"\\\\\"))",
+      "canonical": "items.any(name.contains(\"\\\\\"))",
+      "values": {
+        "o1": false,
+        "o2": false,
+        "o3": true,
+        "o4": false
+      }
+    },
+    {
+      "text": "items.any(name == \"cover knalpot beat | fi 2012-2015\")",
+      "canonical": "items.any(name == \"cover knalpot beat | fi 2012-2015\")",
       "values": {
         "o1": false,
         "o2": true,
@@ -472,98 +482,8 @@
       }
     },
     {
-      "text": "(name contains \"sepatu\" or name contains \"busi\") and total_quantity >= 3",
-      "canonical": "(name contains \"sepatu\" or name contains \"busi\") and total_quantity >= 3",
-      "values": {
-        "o1": false,
-        "o2": true,
-        "o3": false,
-        "o4": true
-      }
-    },
-    {
-      "text": "not not name contains \"spion\"",
-      "canonical": "not not name contains \"spion\"",
-      "values": {
-        "o1": true,
-        "o2": false,
-        "o3": true,
-        "o4": true
-      }
-    },
-    {
-      "text": "not (name contains \"sepatu\" or name contains \"busi\")",
-      "canonical": "not (name contains \"sepatu\" or name contains \"busi\")",
-      "values": {
-        "o1": true,
-        "o2": false,
-        "o3": true,
-        "o4": false
-      }
-    },
-    {
-      "text": "name contains \"busi\" or name contains \"sepatu\" and total_quantity > 2",
-      "canonical": "name contains \"busi\" or name contains \"sepatu\" and total_quantity > 2",
-      "values": {
-        "o1": false,
-        "o2": true,
-        "o3": false,
-        "o4": true
-      }
-    },
-    {
-      "text": "(not name contains \"spion\") or name contains \"sepatu\"",
-      "canonical": "not name contains \"spion\" or name contains \"sepatu\"",
-      "values": {
-        "o1": false,
-        "o2": true,
-        "o3": false,
-        "o4": false
-      }
-    },
-    {
-      "text": "not name contains \"spion\" or not total_quantity >= 3",
-      "canonical": "not name contains \"spion\" or not total_quantity >= 3",
-      "values": {
-        "o1": true,
-        "o2": true,
-        "o3": true,
-        "o4": false
-      }
-    },
-    {
-      "text": "(name contains \"spion\")",
-      "canonical": "name contains \"spion\"",
-      "values": {
-        "o1": true,
-        "o2": false,
-        "o3": true,
-        "o4": true
-      }
-    },
-    {
-      "text": "((name contains \"spion\"))",
-      "canonical": "name contains \"spion\"",
-      "values": {
-        "o1": true,
-        "o2": false,
-        "o3": true,
-        "o4": true
-      }
-    },
-    {
-      "text": "not(name contains \"spion\")",
-      "canonical": "not name contains \"spion\"",
-      "values": {
-        "o1": false,
-        "o2": true,
-        "o3": false,
-        "o4": false
-      }
-    },
-    {
-      "text": "name contains \"spion\" and line_quantity = 2",
-      "canonical": "name contains \"spion\" and line_quantity = 2",
+      "text": "items.any(name == \"busi motor | iridium\")",
+      "canonical": "items.any(name == \"busi motor | iridium\")",
       "values": {
         "o1": false,
         "o2": false,
@@ -572,98 +492,8 @@
       }
     },
     {
-      "text": "name contains \"spion\" and line_quantity = 1",
-      "canonical": "name contains \"spion\" and line_quantity = 1",
-      "values": {
-        "o1": true,
-        "o2": false,
-        "o3": true,
-        "o4": true
-      }
-    },
-    {
-      "text": "  name   contains\t\"spion\"  ",
-      "canonical": "name contains \"spion\"",
-      "values": {
-        "o1": true,
-        "o2": false,
-        "o3": true,
-        "o4": true
-      }
-    },
-    {
-      "text": "not name contains \"sepatu\"\nand (name contains \"spion\" or name contains \"knalpot\")",
-      "canonical": "not name contains \"sepatu\" and (name contains \"spion\" or name contains \"knalpot\")",
-      "values": {
-        "o1": true,
-        "o2": false,
-        "o3": true,
-        "o4": true
-      }
-    },
-    {
-      "text": "name contains \"spion\"\n  and\n  line_quantity = 1",
-      "canonical": "name contains \"spion\" and line_quantity = 1",
-      "values": {
-        "o1": true,
-        "o2": false,
-        "o3": true,
-        "o4": true
-      }
-    },
-    {
-      "text": "name equals \"spion \\\"x\\\" khusus\"",
-      "canonical": "name equals \"spion \\\"x\\\" khusus\"",
-      "values": {
-        "o1": false,
-        "o2": false,
-        "o3": true,
-        "o4": false
-      }
-    },
-    {
-      "text": "name contains \"\\\"\"",
-      "canonical": "name contains \"\\\"\"",
-      "values": {
-        "o1": false,
-        "o2": false,
-        "o3": true,
-        "o4": false
-      }
-    },
-    {
-      "text": "name equals \"kunci \\\"t\\\" \\\\ motor\"",
-      "canonical": "name equals \"kunci \\\"t\\\" \\\\ motor\"",
-      "values": {
-        "o1": false,
-        "o2": false,
-        "o3": true,
-        "o4": false
-      }
-    },
-    {
-      "text": "name contains \"\\\\\"",
-      "canonical": "name contains \"\\\\\"",
-      "values": {
-        "o1": false,
-        "o2": false,
-        "o3": true,
-        "o4": false
-      }
-    },
-    {
-      "text": "name equals \"cover knalpot beat | fi 2012-2015\"",
-      "canonical": "name equals \"cover knalpot beat | fi 2012-2015\"",
-      "values": {
-        "o1": false,
-        "o2": true,
-        "o3": false,
-        "o4": false
-      }
-    },
-    {
-      "text": "name equals \"busi motor | iridium\"",
-      "canonical": "name equals \"busi motor | iridium\"",
+      "text": "items.any(name.starts_with(\"busi\"))",
+      "canonical": "items.any(name.starts_with(\"busi\"))",
       "values": {
         "o1": false,
         "o2": false,
@@ -672,94 +502,8 @@
       }
     },
     {
-      "text": "name starts_with \"busi\"",
-      "canonical": "name starts_with \"busi\"",
-      "values": {
-        "o1": false,
-        "o2": false,
-        "o3": false,
-        "o4": true
-      }
-    },
-    {
-      "text": "",
-      "error": "line 1, column 1: Type a condition."
-    },
-    {
-      "text": "   ",
-      "error": "line 1, column 1: Type a condition."
-    },
-    {
-      "text": "\n\n  ",
-      "error": "line 1, column 1: Type a condition."
-    },
-    {
-      "text": "foo contains \"x\"",
-      "error": "line 1, column 1: There is no field \"foo\"."
-    },
-    {
-      "text": "name foo \"x\"",
-      "error": "line 1, column 6: After name, type one of these: contains, equals, starts_with, is_empty."
-    },
-    {
-      "text": "name = \"x\"",
-      "error": "line 1, column 6: After name, type one of these: contains, equals, starts_with, is_empty."
-    },
-    {
-      "text": "total_quantity contains \"x\"",
-      "error": "line 1, column 16: After total_quantity, type one of these: =, !=, <, <=, >, >=."
-    },
-    {
-      "text": "name contains 5",
-      "error": "line 1, column 15: Type the text in quotes after name contains."
-    },
-    {
-      "text": "total_quantity = \"x\"",
-      "error": "line 1, column 18: Type a whole number after total_quantity =."
-    },
-    {
-      "text": "total_quantity == 3",
-      "error": "line 1, column 17: Type a whole number after total_quantity =."
-    },
-    {
-      "text": "total_quantity > \"x\"",
-      "error": "line 1, column 18: Type a whole number after total_quantity >."
-    },
-    {
-      "text": "(name contains \"x\"",
-      "error": "line 1, column 19: A ) is missing."
-    },
-    {
-      "text": "name contains \"x\" extra",
-      "error": "line 1, column 19: There is extra text after a condition. To add another condition, type \"and\" or \"or\" first."
-    },
-    {
-      "text": "name contains \"x\" and",
-      "error": "line 1, column 22: Type a condition after \"and\"."
-    },
-    {
-      "text": "name contains \"abc",
-      "error": "line 1, column 15: A closing \" is missing."
-    },
-    {
-      "text": "name contains \"a\\q\"",
-      "error": "line 1, column 17: Inside quotes, type \\\\ for a \\ and \\\" for a \"."
-    },
-    {
-      "text": "batch = 1",
-      "error": "line 1, column 1: There is no field \"batch\"."
-    },
-    {
-      "text": "name contains \"x\"\nand name foo \"y\"",
-      "error": "line 2, column 10: After name, type one of these: contains, equals, starts_with, is_empty."
-    },
-    {
-      "text": "name contains \"x\"\nand total_quantity contains \"y\"",
-      "error": "line 2, column 20: After total_quantity, type one of these: =, !=, <, <=, >, >=."
-    },
-    {
-      "text": "tracking_id starts_with \"JY\"",
-      "canonical": "tracking_id starts_with \"JY\"",
+      "text": "tracking_id.starts_with(\"JY\")",
+      "canonical": "tracking_id.starts_with(\"JY\")",
       "values": {
         "o1": true,
         "o2": true,
@@ -768,8 +512,8 @@
       }
     },
     {
-      "text": "tracking_id contains \"5678\"",
-      "canonical": "tracking_id contains \"5678\"",
+      "text": "tracking_id.contains(\"5678\")",
+      "canonical": "tracking_id.contains(\"5678\")",
       "values": {
         "o1": false,
         "o2": true,
@@ -778,8 +522,8 @@
       }
     },
     {
-      "text": "tracking_id equals \"tkp0123456789\"",
-      "canonical": "tracking_id equals \"tkp0123456789\"",
+      "text": "tracking_id == \"tkp0123456789\"",
+      "canonical": "tracking_id == \"tkp0123456789\"",
       "values": {
         "o1": false,
         "o2": false,
@@ -803,66 +547,44 @@
       "values": {
         "o1": false,
         "o2": true,
-        "o3": false,
+        "o3": true,
         "o4": true
       }
     },
     {
-      "text": "ship_by = \"2026-10-07 14:00\"",
-      "error": "line 1, column 11: Type a date in quotes after ship_by =, for example \"2026-12-31\"."
-    },
-    {
-      "text": "not (ship_by < \"2026-10-07\" or tracking_id starts_with \"TK\") and total_quantity >= 1",
-      "canonical": "not (ship_by < \"2026-10-07\" or tracking_id starts_with \"TK\") and total_quantity >= 1",
-      "values": {
-        "o1": true,
-        "o2": false,
-        "o3": false,
-        "o4": true
-      }
-    },
-    {
-      "text": "ship_by = \"14:00\"",
-      "error": "line 1, column 11: Type a date in quotes after ship_by =, for example \"2026-12-31\"."
-    },
-    {
-      "text": "ship_by contains \"x\"",
-      "error": "line 1, column 9: After ship_by, type one of these: =, !=, <, <=, >, >=."
-    },
-    {
-      "text": "name contains \"Standar | Penyangga\"",
-      "canonical": "name contains \"Standar | Penyangga\"",
+      "text": "items.any(name.contains(\"Standar | Penyangga\"))",
+      "canonical": "items.any(name.contains(\"Standar | Penyangga\"))",
       "values": {
         "o1": false,
         "o5": true
       }
     },
     {
-      "text": "name contains \"samping motorstandar\"",
-      "canonical": "name contains \"samping motorstandar\"",
+      "text": "items.any(name.contains(\"samping motorstandar\"))",
+      "canonical": "items.any(name.contains(\"samping motorstandar\"))",
       "values": {
         "o1": false,
         "o5": true
       }
     },
     {
-      "text": "name equals \"sepatu standar samping motor standar | penyangga\"",
-      "canonical": "name equals \"sepatu standar samping motor standar | penyangga\"",
+      "text": "items.any(name == \"sepatu standar samping motor standar | penyangga\")",
+      "canonical": "items.any(name == \"sepatu standar samping motor standar | penyangga\")",
       "values": {
         "o5": true
       }
     },
     {
-      "text": "seller_sku equals \"SEPATU - HITAM\"",
-      "canonical": "seller_sku equals \"SEPATU - HITAM\"",
+      "text": "items.any(sku == \"SEPATU - HITAM\")",
+      "canonical": "items.any(sku == \"SEPATU - HITAM\")",
       "values": {
         "o1": false,
         "o5": true
       }
     },
     {
-      "text": "name contains \"spionbeat\"",
-      "canonical": "name contains \"spionbeat\"",
+      "text": "items.any(name.contains(\"spionbeat\"))",
+      "canonical": "items.any(name.contains(\"spionbeat\"))",
       "values": {
         "o1": true,
         "o2": false,
@@ -870,43 +592,588 @@
       }
     },
     {
-      "text": "variation equals \"hitampolos\"",
-      "canonical": "variation equals \"hitampolos\"",
+      "text": "items.any(variant == \"hitampolos\")",
+      "canonical": "items.any(variant == \"hitampolos\")",
       "values": {
         "o5": false
       }
     },
     {
-      "text": "variation equals \"hitam polos\"",
-      "canonical": "variation equals \"hitam polos\"",
+      "text": "items.any(variant == \"hitam polos\")",
+      "canonical": "items.any(variant == \"hitam polos\")",
       "values": {
         "o5": true
       }
     },
     {
-      "text": "ship_by < \"2026-13-01\"",
-      "error": "line 1, column 11: Type a date in quotes after ship_by <, for example \"2026-12-31\"."
-    },
-    {
-      "text": "ship_by = \"2026-02-30\"",
-      "error": "line 1, column 11: Type a date in quotes after ship_by =, for example \"2026-12-31\"."
-    },
-    {
-      "text": "ship_by = 2026",
-      "error": "line 1, column 11: Type a date in quotes after ship_by =, for example \"2026-12-31\"."
-    },
-    {
-      "text": "ship_by = \"20261007\"",
-      "error": "line 1, column 11: Type a date in quotes after ship_by =, for example \"2026-12-31\"."
-    },
-    {
-      "text": "ship_by = \"2026-10-07\"",
-      "canonical": "ship_by = \"2026-10-07\"",
+      "text": "ship_by == \"2026-10-07\"",
+      "canonical": "ship_by == \"2026-10-07\"",
       "values": {
         "o1": true,
         "o2": false,
         "o3": false
       }
+    },
+    {
+      "text": "items.all(name.contains(\"sepatu\"))",
+      "canonical": "items.all(name.contains(\"sepatu\"))",
+      "values": {
+        "o1": false,
+        "o2": false,
+        "o5": true,
+        "o6": false,
+        "o7": true
+      }
+    },
+    {
+      "text": "items.any(name.contains(\"sepatu\"))",
+      "canonical": "items.any(name.contains(\"sepatu\"))",
+      "values": {
+        "o1": false,
+        "o2": true,
+        "o5": true,
+        "o6": false,
+        "o7": true
+      }
+    },
+    {
+      "text": "items.any(name.contains(\"samping\") and variant.contains(\"hitam\"))",
+      "canonical": "items.any(name.contains(\"samping\") and variant.contains(\"hitam\"))",
+      "values": {
+        "o2": false,
+        "o5": true,
+        "o7": true
+      }
+    },
+    {
+      "text": "items.any(name.contains(\"samping\") and variant.contains(\"pink\"))",
+      "canonical": "items.any(name.contains(\"samping\") and variant.contains(\"pink\"))",
+      "values": {
+        "o5": false,
+        "o7": false
+      }
+    },
+    {
+      "text": "items.any(name.contains(\"samping\")) and items.any(variant.contains(\"pink\"))",
+      "canonical": "items.any(name.contains(\"samping\")) and items.any(variant.contains(\"pink\"))",
+      "values": {
+        "o5": false,
+        "o7": true
+      }
+    },
+    {
+      "text": "items.all(name.contains(\"sepatu\") and (variant == \"\" or variant.contains(\"hitam\")))",
+      "canonical": "items.all(name.contains(\"sepatu\") and (variant == \"\" or variant.contains(\"hitam\")))",
+      "values": {
+        "o2": false,
+        "o5": true,
+        "o7": false
+      }
+    },
+    {
+      "text": "items.all(variant != \"hitam\")",
+      "canonical": "items.all(variant != \"hitam\")",
+      "values": {
+        "o1": true,
+        "o2": false,
+        "o5": true,
+        "o6": false,
+        "o7": false
+      }
+    },
+    {
+      "text": "items.any(variant != \"hitam\")",
+      "canonical": "items.any(variant != \"hitam\")",
+      "values": {
+        "o1": true,
+        "o2": true,
+        "o6": false,
+        "o7": true
+      }
+    },
+    {
+      "text": "not items.any(variant == \"hitam\")",
+      "canonical": "not items.any(variant == \"hitam\")",
+      "values": {
+        "o1": true,
+        "o2": false,
+        "o6": true,
+        "o7": false
+      }
+    },
+    {
+      "text": "items.all(not quantity > 1)",
+      "canonical": "items.all(not quantity > 1)",
+      "values": {
+        "o1": true,
+        "o2": false,
+        "o3": true,
+        "o6": false,
+        "o7": false
+      }
+    },
+    {
+      "text": "items.any(quantity == 3 and name.contains(\"berdiri\"))",
+      "canonical": "items.any(quantity == 3 and name.contains(\"berdiri\"))",
+      "values": {
+        "o7": true,
+        "o2": false
+      }
+    },
+    {
+      "text": "items.all(name.contains(\"\"))",
+      "canonical": "items.all(name.contains(\"\"))",
+      "values": {
+        "o1": true,
+        "o6": false
+      }
+    },
+    {
+      "text": "courier == \"\"",
+      "canonical": "courier == \"\"",
+      "values": {
+        "o1": false,
+        "o6": true
+      }
+    },
+    {
+      "text": "courier != \"\"",
+      "canonical": "courier != \"\"",
+      "values": {
+        "o1": true,
+        "o6": false
+      }
+    },
+    {
+      "text": "courier != \"jne\"",
+      "canonical": "courier != \"jne\"",
+      "values": {
+        "o1": true,
+        "o3": false,
+        "o6": true
+      }
+    },
+    {
+      "text": "courier.contains(\"\")",
+      "canonical": "courier.contains(\"\")",
+      "values": {
+        "o1": true,
+        "o6": true
+      }
+    },
+    {
+      "text": "tracking_id == \"\"",
+      "canonical": "tracking_id == \"\"",
+      "values": {
+        "o1": false,
+        "o6": true
+      }
+    },
+    {
+      "text": "tracking_id.starts_with(\"\")",
+      "canonical": "tracking_id.starts_with(\"\")",
+      "values": {
+        "o1": true,
+        "o6": true
+      }
+    },
+    {
+      "text": "tracking_id == \" \"",
+      "canonical": "tracking_id == \" \"",
+      "values": {
+        "o1": false,
+        "o6": false
+      }
+    },
+    {
+      "text": "not ship_by == \"2026-10-07\"",
+      "canonical": "not ship_by == \"2026-10-07\"",
+      "values": {
+        "o1": false,
+        "o3": true,
+        "o6": true
+      }
+    },
+    {
+      "text": "ship_by >= \"2026-10-07\"",
+      "canonical": "ship_by >= \"2026-10-07\"",
+      "values": {
+        "o1": true,
+        "o2": false,
+        "o6": false
+      }
+    },
+    {
+      "text": "total_quantity == 0 and distinct_items == 0",
+      "canonical": "total_quantity == 0 and distinct_items == 0",
+      "values": {
+        "o1": false,
+        "o6": true
+      }
+    },
+    {
+      "text": "order_id == \"580000000000000008\"",
+      "canonical": "order_id == \"580000000000000008\"",
+      "values": {
+        "o1": false,
+        "o7": true
+      }
+    },
+    {
+      "text": "order_id == \"580000000000000007\"",
+      "canonical": "order_id == \"580000000000000007\"",
+      "values": {
+        "o1": false,
+        "o7": true
+      }
+    },
+    {
+      "text": "order_id != \"580000000000000008\"",
+      "canonical": "order_id != \"580000000000000008\"",
+      "values": {
+        "o1": true,
+        "o7": false
+      }
+    },
+    {
+      "text": "order_id.contains(\"0008\")",
+      "canonical": "order_id.contains(\"0008\")",
+      "values": {
+        "o1": false,
+        "o7": true
+      }
+    },
+    {
+      "text": "order_id.starts_with(\"58\")",
+      "canonical": "order_id.starts_with(\"58\")",
+      "values": {
+        "o1": true,
+        "o7": true
+      }
+    },
+    {
+      "text": "not courier.contains(\"J&T\") and total_quantity >= 3 or shop == \"x\"",
+      "canonical": "not courier.contains(\"J&T\") and total_quantity >= 3 or shop == \"x\"",
+      "values": {
+        "o1": false,
+        "o2": false,
+        "o4": true
+      }
+    },
+    {
+      "text": "distinct_items == 1 or courier == \"jne\" and total_quantity > 5",
+      "canonical": "distinct_items == 1 or courier == \"jne\" and total_quantity > 5",
+      "values": {
+        "o1": true,
+        "o3": false
+      }
+    },
+    {
+      "text": "(distinct_items == 1 or courier == \"jne\") and total_quantity > 1",
+      "canonical": "(distinct_items == 1 or courier == \"jne\") and total_quantity > 1",
+      "values": {
+        "o1": false,
+        "o3": true
+      }
+    },
+    {
+      "text": "not not courier == \"jne\"",
+      "canonical": "not not courier == \"jne\"",
+      "values": {
+        "o1": false,
+        "o3": true
+      }
+    },
+    {
+      "text": "not (courier == \"jne\" or distinct_items == 1)",
+      "canonical": "not (courier == \"jne\" or distinct_items == 1)",
+      "values": {
+        "o1": false,
+        "o2": true,
+        "o3": false
+      }
+    },
+    {
+      "text": "((courier == \"jne\"))",
+      "canonical": "courier == \"jne\"",
+      "values": {
+        "o1": false,
+        "o3": true
+      }
+    },
+    {
+      "text": "not(courier==\"jne\")and(total_quantity<3)",
+      "canonical": "not courier == \"jne\" and total_quantity < 3",
+      "values": {
+        "o1": true,
+        "o2": false,
+        "o3": false
+      }
+    },
+    {
+      "text": "ITEMS.Any(NAME.Contains(\"SPION\"))",
+      "canonical": "items.any(name.contains(\"SPION\"))",
+      "values": {
+        "o1": true,
+        "o2": false
+      }
+    },
+    {
+      "text": "Total_Quantity >= 03 AND NOT courier == \"x\"",
+      "canonical": "total_quantity >= 3 and not courier == \"x\"",
+      "values": {
+        "o1": false,
+        "o2": true
+      }
+    },
+    {
+      "text": " items . all (\n  name\t. contains ( \"sepatu\" )\n  and variant\n  != \"\" )\n",
+      "canonical": "items.all(name.contains(\"sepatu\") and variant != \"\")",
+      "values": {
+        "o2": false,
+        "o5": true,
+        "o7": true
+      }
+    },
+    {
+      "text": "items.any(name.contains(\"\\\\\") and name.contains(\"\\\"t\\\"\"))",
+      "canonical": "items.any(name.contains(\"\\\\\") and name.contains(\"\\\"t\\\"\"))",
+      "values": {
+        "o1": false,
+        "o3": true
+      }
+    },
+    {
+      "text": "",
+      "error": "line 1, column 1: Type a condition."
+    },
+    {
+      "text": " \n ",
+      "error": "line 1, column 1: Type a condition."
+    },
+    {
+      "text": "courier == \"x\" and",
+      "error": "line 1, column 19: Type a condition after \"and\"."
+    },
+    {
+      "text": "courier == \"x\" OR )",
+      "error": "line 1, column 19: Type a condition after \"OR\"."
+    },
+    {
+      "text": "not",
+      "error": "line 1, column 4: Type a condition after \"not\"."
+    },
+    {
+      "text": "()",
+      "error": "line 1, column 2: Type a condition after \"(\"."
+    },
+    {
+      "text": "items.all()",
+      "error": "line 1, column 11: Type a condition after \"(\"."
+    },
+    {
+      "text": "colour == \"red\"",
+      "error": "line 1, column 1: There is no field \"colour\"."
+    },
+    {
+      "text": "items.any(variation == \"x\")",
+      "error": "line 1, column 11: There is no field \"variation\"."
+    },
+    {
+      "text": "\"jnt\" == courier",
+      "error": "line 1, column 1: A condition starts with a field, for example courier."
+    },
+    {
+      "text": "1 == total_quantity",
+      "error": "line 1, column 1: A condition starts with a field, for example courier."
+    },
+    {
+      "text": "== \"x\"",
+      "error": "line 1, column 1: A condition starts with a field, for example courier."
+    },
+    {
+      "text": ".contains(\"x\")",
+      "error": "line 1, column 1: A condition starts with a field, for example courier."
+    },
+    {
+      "text": ")",
+      "error": "line 1, column 1: A condition starts with a field, for example courier."
+    },
+    {
+      "text": "items.any(\"x\")",
+      "error": "line 1, column 11: A condition starts with a field, for example name."
+    },
+    {
+      "text": "name.contains(\"x\")",
+      "error": "line 1, column 1: \"name\" is a field of an item. Type it inside items.all( … ) or items.any( … )."
+    },
+    {
+      "text": "items.any(name == \"x\") and quantity == 2",
+      "error": "line 1, column 28: \"quantity\" is a field of an item. Type it inside items.all( … ) or items.any( … )."
+    },
+    {
+      "text": "items.any(Courier == \"x\")",
+      "error": "line 1, column 11: \"courier\" is a field of the order. Type it outside items.all( … ) and items.any( … )."
+    },
+    {
+      "text": "items.all(items.any(name == \"x\"))",
+      "error": "line 1, column 11: items.all( … ) and items.any( … ) cannot be inside each other."
+    },
+    {
+      "text": "items",
+      "error": "line 1, column 6: After items, type .all( … ) or .any( … )."
+    },
+    {
+      "text": "items == \"x\"",
+      "error": "line 1, column 7: After items, type .all( … ) or .any( … )."
+    },
+    {
+      "text": "items.contains(\"x\")",
+      "error": "line 1, column 7: After items, type .all( … ) or .any( … )."
+    },
+    {
+      "text": "items.all name == \"x\"",
+      "error": "line 1, column 11: After items, type .all( … ) or .any( … )."
+    },
+    {
+      "text": "courier contains \"x\"",
+      "error": "line 1, column 9: After courier, type one of these: ==, !=, .contains(\"…\"), .starts_with(\"…\")."
+    },
+    {
+      "text": "items.any(name equals \"x\")",
+      "error": "line 1, column 16: After name, type one of these: ==, !=, .contains(\"…\"), .starts_with(\"…\")."
+    },
+    {
+      "text": "courier is_empty",
+      "error": "line 1, column 9: After courier, type one of these: ==, !=, .contains(\"…\"), .starts_with(\"…\")."
+    },
+    {
+      "text": "courier = \"x\"",
+      "error": "line 1, column 9: After courier, type one of these: ==, !=, .contains(\"…\"), .starts_with(\"…\")."
+    },
+    {
+      "text": "courier < \"x\"",
+      "error": "line 1, column 9: After courier, type one of these: ==, !=, .contains(\"…\"), .starts_with(\"…\")."
+    },
+    {
+      "text": "courier.ends_with(\"x\")",
+      "error": "line 1, column 9: After courier, type one of these: ==, !=, .contains(\"…\"), .starts_with(\"…\")."
+    },
+    {
+      "text": "courier.==\"x\"",
+      "error": "line 1, column 9: After courier, type one of these: ==, !=, .contains(\"…\"), .starts_with(\"…\")."
+    },
+    {
+      "text": "courier",
+      "error": "line 1, column 8: After courier, type one of these: ==, !=, .contains(\"…\"), .starts_with(\"…\")."
+    },
+    {
+      "text": "total_quantity = 1",
+      "error": "line 1, column 16: After total_quantity, type one of these: ==, !=, <, <=, >, >=."
+    },
+    {
+      "text": "total_quantity.contains(\"1\")",
+      "error": "line 1, column 15: After total_quantity, type one of these: ==, !=, <, <=, >, >=."
+    },
+    {
+      "text": "ship_by == \"2026-10-07\"\nand distinct_items is 2",
+      "error": "line 2, column 20: After distinct_items, type one of these: ==, !=, <, <=, >, >=."
+    },
+    {
+      "text": "ship_by.contains(\"2026\")",
+      "error": "line 1, column 8: After ship_by, type one of these: ==, !=, <, <=, >, >=."
+    },
+    {
+      "text": "courier.contains \"x\"",
+      "error": "line 1, column 18: Put the text in brackets, like courier.contains(\"…\")"
+    },
+    {
+      "text": "courier == jnt",
+      "error": "line 1, column 12: Type the text in quotes, like courier == \"…\""
+    },
+    {
+      "text": "items.any(name.contains(5))",
+      "error": "line 1, column 25: Type the text in quotes, like name.contains(\"…\")"
+    },
+    {
+      "text": "total_quantity == \"1\"",
+      "error": "line 1, column 19: Type a whole number without quotes, like total_quantity == 1"
+    },
+    {
+      "text": "total_quantity == -1",
+      "error": "line 1, column 19: Type a whole number without quotes, like total_quantity == 1"
+    },
+    {
+      "text": "total_quantity == 1.5",
+      "error": "line 1, column 19: Type a whole number without quotes, like total_quantity == 1"
+    },
+    {
+      "text": "total_quantity == x",
+      "error": "line 1, column 19: Type a whole number without quotes, like total_quantity == 1"
+    },
+    {
+      "text": "total_quantity == 99999999999999999999",
+      "error": "line 1, column 19: Type a whole number without quotes, like total_quantity == 1"
+    },
+    {
+      "text": "total_quantity == = 1",
+      "error": "line 1, column 19: Type a whole number without quotes, like total_quantity == 1"
+    },
+    {
+      "text": "ship_by < \"2026-02-30\"",
+      "error": "line 1, column 11: Type a date in quotes, like ship_by < \"2026-12-31\""
+    },
+    {
+      "text": "ship_by < \"2026-10-07 14:00\"",
+      "error": "line 1, column 11: Type a date in quotes, like ship_by < \"2026-12-31\""
+    },
+    {
+      "text": "ship_by < \"14:00\"",
+      "error": "line 1, column 11: Type a date in quotes, like ship_by < \"2026-12-31\""
+    },
+    {
+      "text": "ship_by < \"20261007\"",
+      "error": "line 1, column 11: Type a date in quotes, like ship_by < \"2026-12-31\""
+    },
+    {
+      "text": "ship_by < 2026",
+      "error": "line 1, column 11: Type a date in quotes, like ship_by < \"2026-12-31\""
+    },
+    {
+      "text": "ship_by < \"\"",
+      "error": "line 1, column 11: Type a date in quotes, like ship_by < \"2026-12-31\""
+    },
+    {
+      "text": "(courier == \"x\"",
+      "error": "line 1, column 16: A ) is missing."
+    },
+    {
+      "text": "courier.contains(\"x\"",
+      "error": "line 1, column 21: A ) is missing."
+    },
+    {
+      "text": "items.any(name == \"x\"",
+      "error": "line 1, column 22: A ) is missing."
+    },
+    {
+      "text": "courier == \"abc",
+      "error": "line 1, column 12: A closing \" is missing."
+    },
+    {
+      "text": "courier == \"a\\q\"",
+      "error": "line 1, column 14: Inside quotes, type \\\\ for a \\ and \\\" for a \"."
+    },
+    {
+      "text": "courier == \"x\" extra",
+      "error": "line 1, column 16: There is extra text after a condition. To add another condition, type \"and\" or \"or\" first."
+    },
+    {
+      "text": "total_quantity > 1 < 3",
+      "error": "line 1, column 20: There is extra text after a condition. To add another condition, type \"and\" or \"or\" first."
+    },
+    {
+      "text": "courier == \"x\"\n)",
+      "error": "line 2, column 1: There is extra text after a condition. To add another condition, type \"and\" or \"or\" first."
     }
   ]
 }

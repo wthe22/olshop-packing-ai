@@ -1,7 +1,7 @@
 <script lang="ts">
   // A file of the date changed outside the program, read as it is, or missing: named, with **Read
   // only**, titled with what it does. Once the owner answered *Read only*, one line says so and no
-  // button is left. `pages.csv`, `order-contents.csv` or `problems.toml` missing: one line says
+  // button is left. `label-pages.csv`, `order-contents.csv` or `problems.toml` missing: one line says
   // nothing of the date is saved until it is back, and no button is offered.
   import { texts } from "../texts";
   import type { FilesChoice, FilesNote } from "./api/day";

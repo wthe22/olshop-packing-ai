@@ -28,7 +28,7 @@ pub(crate) struct Input {
     pub page_count: u16,
 }
 
-/// A copy printed: its rows of `pages.csv`, part 1 first.
+/// A copy printed: its rows of `label-pages.csv`, part 1 first.
 #[derive(Clone, Debug)]
 pub(crate) struct Order {
     /// The main one of a label for two orders.
@@ -42,7 +42,7 @@ pub(crate) struct Order {
     pub page_start: u16,
     pub page_end: u16,
     pub group: String,
-    /// The page of the group PDF each of its pages is on, as `pages.csv` says; 0 when it says none.
+    /// The page of the group PDF each of its pages is on, as `label-pages.csv` says; 0 when it says none.
     pub output_pages: Vec<u16>,
     pub shop: Option<String>,
 }
@@ -77,7 +77,7 @@ pub(crate) struct Item {
     pub quantity: u16,
 }
 
-/// A copy not printed: a row of `pages.csv` with an Order ID and no group.
+/// A copy not printed: a row of `label-pages.csv` with an Order ID and no group.
 #[derive(Clone, Debug)]
 pub(crate) struct LeftOut {
     pub order_id: String,

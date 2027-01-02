@@ -9,7 +9,7 @@ use packing_engine::workflows::{
 };
 
 /// A config without the key, with a comment and a rule of the owner's.
-const PLAIN: &str = "# Mine.\nschema = \"2.0\"\n\n# The daily rule.\n[[sort_rules]]\nname = \"harian\"\norder_by = []\n\n[[sort_rules.groups]]\ncode = \"Z\"\nname = \"Lainnya\"\n";
+const PLAIN: &str = "# Mine.\nschema = \"3.0\"\nsort_rule_syntax = 2\n\n# The daily rule.\n[[sort_rules]]\nname = \"harian\"\norder_by = []\n\n[[sort_rules.groups]]\ncode = \"Z\"\nname = \"Lainnya\"\n";
 
 fn list(texts: &[&str]) -> Vec<String> {
     texts.iter().map(|text| text.to_string()).collect()
@@ -29,9 +29,9 @@ fn a_config_without_the_key_and_the_bundled_one_cut_at_a_pipe_with_its_spaces() 
 
 #[test]
 fn a_blank_separator_is_an_error_at_its_place() {
-    let text = "schema = \"2.0\"\nitem_name_separators = [\" | \", \" \"]\n";
+    let text = "schema = \"3.0\"\nsort_rule_syntax = 2\nitem_name_separators = [\" | \", \" \"]\n";
     let error = load_workflows(BUNDLED_PARSER, text).unwrap_err();
-    assert_eq!((error.line, error.col), (2, 32));
+    assert_eq!((error.line, error.col), (3, 32));
     assert!(error.message.contains("only spaces"), "{}", error.message);
 }
 
@@ -39,8 +39,8 @@ fn a_blank_separator_is_an_error_at_its_place() {
 fn separators_are_written_under_the_schema_and_the_rest_of_the_file_stays() {
     let (written, rules) = write_separators(BUNDLED_PARSER, PLAIN, list(&[" | ", " / "])).unwrap();
     let want = PLAIN.replace(
-        "schema = \"2.0\"\n",
-        "schema = \"2.0\"\nitem_name_separators = [\" | \", \" / \"]\n",
+        "schema = \"3.0\"\nsort_rule_syntax = 2\n",
+        "schema = \"3.0\"\nsort_rule_syntax = 2\nitem_name_separators = [\" | \", \" / \"]\n",
     );
     assert_eq!(written, want);
     assert_eq!(rules.item_name_separators.texts(), [" | ", " / "]);

@@ -91,7 +91,8 @@ fix the files by hand if you know the technical side, or restore the data folder
 A date saved by an older version of Packing can be in an older format. When Packing starts, or a data folder
 is chosen, and finds such dates, the card *Some dates are in an older format* says how many and asks you to
 migrate them. Older versions of Packing may not open or change them afterwards. **Details** shows what
-changes (*The shop names of each input PDF are added*) and the dates. Nothing is written before your answer, and
+changes (*In each date, the sort rules are written in the new format too, and pages.csv is renamed to label-pages.csv*)
+and the dates. Nothing is written before your answer, and
 no date opens. **Migrate** brings the dates up to date one after another and shows *Migrating dates: 12 of
 300*; their PDFs stay as they are. A date that cannot be migrated (a file of it was changed outside the app,
 say) stays as it was, and **Details** names its reason; **Migrate** tries again. **Open in Read-only** opens every
@@ -100,7 +101,9 @@ date as it is and changes nothing. Packing never migrates on its own.
 The parse rules (`parser.toml`) of Packing v0.10.0-alpha.15 and older are asked about in the same card:
 *The parse rules are in an older format*, or with dates *Some files are in an older format*. **Migrate** keeps
 the old file beside it as `parser 1.0.toml` and writes the new one, each courier's logos, tracking ID and
-keywords in a label profile named *Default*. **Open in Read-only** reads them as the new form without writing.
+keywords in a label profile named *Default*. The sort rules (`config.toml`) of Packing v0.13.0-alpha.13 and older are asked
+about there too: the old file is kept as `config 2.0.toml` (or `config 1.0.toml`), and your orders still go to the same
+groups. **Open in Read-only** reads both as the new form without writing.
 
 Data of version 0.7 and of 0.8.0-beta.4 and older (a date's `input` and `output` folders, `journal.jsonl`) is
 not read by this version.

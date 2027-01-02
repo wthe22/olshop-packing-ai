@@ -1,4 +1,4 @@
-//! `day.toml` 4.0: what the owner did. The inputs, the sort rules as used, the live batches with
+//! `day.toml` 4.1: what the owner did. The inputs, the sort rules as used, the live batches with
 //! their group PDFs and marks: enough to make the date again from its inputs, with no value typed
 //! and no choice made. Its last line is its seal.
 
@@ -10,13 +10,18 @@ use packing_engine::schema::Schema;
 use serde::{Deserialize, Serialize};
 
 use super::numbered::Numbered;
+use super::sort_rules::{order_by, own_order_by};
 
 /// 4.0: a date is six files; `day.toml` holds what the owner did, the rest is in the others.
-pub const DAY_TOML_SCHEMA: Schema = Schema::new(4, 0);
+/// 4.1: `sort_rule_syntax`; the pages are in `label-pages.csv`, which was `pages.csv`.
+pub const DAY_TOML_SCHEMA: Schema = Schema::new(4, 1);
 
 #[derive(Serialize, Deserialize)]
 pub(super) struct Root {
     pub schema: String,
+    /// The syntax the filters and label orders of `sort_rules` are written in; 4.0 has none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sort_rule_syntax: Option<i64>,
     pub date: Date,
     #[serde(default, skip_serializing_if = "Numbered::is_empty")]
     pub input_pdfs: Numbered<InputToml>,
@@ -36,6 +41,7 @@ pub(super) struct InputToml {
 #[derive(Clone, Serialize, Deserialize)]
 pub(super) struct SortRuleToml {
     pub name: String,
+    #[serde(deserialize_with = "order_by")]
     pub order_by: LabelOrder,
     pub groups: Vec<GroupToml>,
 }
@@ -46,7 +52,11 @@ pub(super) struct GroupToml {
     pub name: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub filter: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "own_order_by",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub order_by: Option<LabelOrder>,
 }
 
@@ -71,7 +81,7 @@ pub(super) struct GroupPdf {
 }
 
 impl From<&LabelSortRule> for SortRuleToml {
-    /// A rule saved with no order of its own takes the legacy order: 4.0 always names one.
+    /// A rule saved with no order of its own takes the legacy order: `day.toml` always names one.
     fn from(rule: &LabelSortRule) -> Self {
         SortRuleToml {
             name: rule.name.clone(),

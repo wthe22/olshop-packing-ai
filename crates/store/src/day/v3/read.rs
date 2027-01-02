@@ -7,14 +7,17 @@ use std::collections::{BTreeMap, BTreeSet};
 use jiff::civil::Date;
 use packing_engine::ids::{BatchId, OrderId, PdfId};
 use packing_engine::label_order::LabelOrder;
-use packing_engine::record::{BatchSaved, InputPdf, OutputFile, SavedOrder};
+use packing_engine::record::{
+    BatchSaved, InputPdf, LabelGroupRule, LabelSortRule, OutputFile, SavedOrder,
+};
 use packing_engine::schema::{Schema, SchemaFit};
 
 use super::super::read::{Damage, toml_damage};
 use super::super::seal::body_of;
+use super::super::sort_rules::filter_now;
 use super::super::{DAY_TOML, Day, LiveBatch, ORDER_CONTENTS_TOML, ORDERS_CSV};
 use super::contents_toml;
-use super::day_toml::{DAY_TOML_SCHEMA, LabelBatch, Root};
+use super::day_toml::{DAY_TOML_SCHEMA, LabelBatch, Root, SortRule};
 use super::orders_csv::{Row, rows};
 
 /// The date as its 3.x files hold it. A rule saved with no label order takes the legacy order.
@@ -114,6 +117,23 @@ fn read_day_toml(date: Date, text: &str) -> Result<Root, Damage> {
     Ok(root)
 }
 
+/// A rule as this copy holds it, in the words of today and with a label order.
+fn rule_now(rule: &SortRule) -> LabelSortRule {
+    let order = (rule.label_order.clone()).unwrap_or_else(LabelOrder::legacy);
+    LabelSortRule {
+        name: rule.name.clone(),
+        label_order: Some(order),
+        label_groups: (rule.label_groups.iter())
+            .map(|group| LabelGroupRule {
+                code: group.code.clone(),
+                name: group.name.clone(),
+                filter: group.filter.as_deref().map(filter_now),
+                label_order: group.label_order.clone(),
+            })
+            .collect(),
+    }
+}
+
 /// The batch as its `[[label_batches]]` entry and its rows of `orders.csv` hold it, with the
 /// `OrderContentID` of each of its contents.
 fn batch_saved(
@@ -124,14 +144,14 @@ fn batch_saved(
     contents: &contents_toml::Root,
 ) -> Result<(BatchSaved, Vec<u16>), String> {
     let id = batch.id;
-    let mut sort_rule =
-        (root.label_sort_rules.get(batch.sort_rule_id).cloned()).ok_or_else(|| {
+    let sort_rule = (root.label_sort_rules.get(batch.sort_rule_id))
+        .map(rule_now)
+        .ok_or_else(|| {
             format!(
                 "batch {id} uses sort rule {}, which is not in this file",
                 batch.sort_rule_id
             )
         })?;
-    sort_rule.label_order.get_or_insert_with(LabelOrder::legacy);
     let batch_inputs = (batch.input_pdfs.iter())
         .map(|pdf| {
             (inputs.get(pdf).cloned()).ok_or_else(|| {

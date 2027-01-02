@@ -3,7 +3,7 @@ use std::fs;
 use jiff::civil::date;
 use packing_engine::ids::BatchId;
 use packing_engine::record::OutputFile;
-use packing_store::{DateFolder, PAGES_CSV, PROBLEMS_TOML, SUMMARY_TOML};
+use packing_store::{DateFolder, LABEL_PAGES_CSV, PROBLEMS_TOML, SUMMARY_TOML};
 use serde_json::{Value, json};
 use testkit::TempDir;
 
@@ -51,9 +51,9 @@ fn printed(state: &AppState) -> Result<(), String> {
     .map(drop)
 }
 
-/// `pages.csv` with Toko Alfa renamed in every cell, as a spreadsheet would save it.
+/// `label-pages.csv` with Toko Alfa renamed in every cell, as a spreadsheet would save it.
 fn rename_shop(folder: &DateFolder) {
-    let csv = folder.dir().join(PAGES_CSV);
+    let csv = folder.dir().join(LABEL_PAGES_CSV);
     let text = fs::read_to_string(&csv).unwrap();
     assert!(text.contains("Toko Alfa"));
     fs::write(
@@ -73,7 +73,7 @@ fn a_changed_file_is_named_read_as_it_is_and_written_again_by_the_next_write() {
     rename_shop(&folder);
     assert_eq!(
         shown(&state),
-        json!({ "files": [{ "file": PAGES_CSV, "missing": false }], "read_only": false, "writable": true })
+        json!({ "files": [{ "file": LABEL_PAGES_CSV, "missing": false }], "read_only": false, "writable": true })
     );
     printed(&state).unwrap();
     assert_eq!(
@@ -81,7 +81,7 @@ fn a_changed_file_is_named_read_as_it_is_and_written_again_by_the_next_write() {
         json!([]),
         "written again: as day.toml says"
     );
-    let text = fs::read_to_string(folder.dir().join(PAGES_CSV)).unwrap();
+    let text = fs::read_to_string(folder.dir().join(LABEL_PAGES_CSV)).unwrap();
     assert!(text.contains("Toko Beta") && !text.contains('\r'), "{text}");
 }
 
@@ -115,11 +115,11 @@ fn a_missing_summary_toml_is_named_and_read_only_refuses_every_write() {
 #[test]
 fn a_change_that_disagrees_with_day_toml_is_damage_and_takes_no_write() {
     let (_program, state, folder) = saved_folder("app-files-disagree");
-    let csv = folder.dir().join(PAGES_CSV);
+    let csv = folder.dir().join(LABEL_PAGES_CSV);
     let text = fs::read_to_string(&csv).unwrap();
     let last = text.lines().last().unwrap().to_string();
     fs::write(&csv, format!("{text}{last}\n")).unwrap();
     assert!(printed(&state).is_err(), "a damaged date takes no write");
     let damage = serde_json::to_value(overview(&state, DAY).unwrap()).unwrap()["damage"].clone();
-    assert!(damage.to_string().contains(PAGES_CSV), "{damage}");
+    assert!(damage.to_string().contains(LABEL_PAGES_CSV), "{damage}");
 }

@@ -31,9 +31,9 @@ fn restore_on_damaged(tag: &str, damage: impl Fn(&Path)) -> Findings {
 #[test]
 fn a_date_whose_files_do_not_read_names_the_file_and_why() {
     let gone = restore_on_damaged("restore-no-pages", |dir| {
-        fs::remove_file(dir.join("pages.csv")).unwrap()
+        fs::remove_file(dir.join("label-pages.csv")).unwrap()
     });
-    assert!(has(&gone, "pages.csv is missing"), "{gone:?}");
+    assert!(has(&gone, "label-pages.csv is missing"), "{gone:?}");
     let contents = restore_on_damaged("restore-no-contents", |dir| {
         fs::remove_file(dir.join("order-contents.csv")).unwrap()
     });

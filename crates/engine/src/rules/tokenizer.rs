@@ -1,5 +1,5 @@
-//! The tokenizer of a condition text: words, quoted strings, operators and parentheses, each
-//! with its line and column for the error messages.
+//! The tokenizer of a condition text: words, quoted strings, operators, dots and
+//! parentheses, each with its line and column for the error messages.
 
 use super::error::FilterError;
 
@@ -8,6 +8,7 @@ pub(super) enum TokenKind {
     Word,
     Str,
     Op,
+    Dot,
     LParen,
     RParen,
     Eof,
@@ -93,7 +94,7 @@ fn scan_string(chars: &[char], cursor: &mut Cursor) -> Result<Token, FilterError
     })
 }
 
-/// An operator: `=`, `<`, `>`, `!` or the two-character forms `<=`, `>=` and `!=`.
+/// An operator: `=`, `<`, `>`, `!`, or one of them with a `=` after it.
 fn scan_operator(chars: &[char], cursor: &mut Cursor) -> Token {
     let ch = chars[cursor.i];
     let nxt = if cursor.i + 1 < chars.len() {
@@ -101,7 +102,7 @@ fn scan_operator(chars: &[char], cursor: &mut Cursor) -> Token {
     } else {
         '\0'
     };
-    let (text, width) = if nxt == '=' && ch != '=' {
+    let (text, width) = if nxt == '=' {
         (format!("{ch}="), 2)
     } else {
         (ch.to_string(), 1)
@@ -131,12 +132,13 @@ pub(super) fn tokenize(text: &str) -> Result<Vec<Token>, FilterError> {
             cursor.advance(&chars, 1);
             continue;
         }
-        if ch == '(' || ch == ')' {
-            let kind = if ch == '(' {
-                TokenKind::LParen
-            } else {
-                TokenKind::RParen
-            };
+        let mark = match ch {
+            '(' => Some(TokenKind::LParen),
+            ')' => Some(TokenKind::RParen),
+            '.' => Some(TokenKind::Dot),
+            _ => None,
+        };
+        if let Some(kind) = mark {
             tokens.push(Token {
                 kind,
                 text: ch.to_string(),
@@ -178,4 +180,6 @@ pub(super) fn tokenize(text: &str) -> Result<Vec<Token>, FilterError> {
 }
 
 /// Characters that end an identifier or a bare word.
-const IDENT_STOP: &[char] = &[' ', '\t', '\r', '\n', '(', ')', '"', '=', '<', '>', '!'];
+const IDENT_STOP: &[char] = &[
+    ' ', '\t', '\r', '\n', '(', ')', '"', '=', '<', '>', '!', '.',
+];

@@ -18,7 +18,7 @@ function entry(overrides = {}) {
     filter: null,
     origin: null,
     mode: "boxes",
-    tree: { root: { kind: "group", groupKind: "all", not: false, children: [] } },
+    tree: { root: { kind: "group", groupKind: "all", not: false, items: null, children: [] } },
     text: "",
     error: "",
     boxesError: "",
@@ -36,7 +36,7 @@ const row = (not, field, operator, value) => ({
 });
 
 test("the boxes become the file's filter text, and a refusal stays on the row", async () => {
-  const calls = useBackend({ tree_to_filter: () => 'name contains "sepatu"' });
+  const calls = useBackend({ tree_to_filter: () => 'items.any(name.contains("sepatu"))' });
   const boxes = entry({
     filter: "an older condition",
     error: "an older error",
@@ -46,13 +46,14 @@ test("the boxes become the file's filter text, and a refusal stays on the row", 
         kind: "group",
         groupKind: "all",
         not: false,
+        items: null,
         children: [row(false, "name", "contains", "sepatu")],
       },
     },
   });
 
   assert.equal(await boxesToFilter(boxes), true, "the boxes parsed");
-  assert.equal(boxes.filter, 'name contains "sepatu"', "the file's text is what Rust printed");
+  assert.equal(boxes.filter, 'items.any(name.contains("sepatu"))', "the file's text is what Rust printed");
   assert.equal(boxes.boxesError, "", "the boxes editor's error is cleared");
   assert.equal(boxes.count, null, "the caller recounts");
   // The typed text goes to Rust as the field's own type: a name is text.
@@ -64,6 +65,7 @@ test("the boxes become the file's filter text, and a refusal stays on the row", 
         root: {
           kind: "all",
           not: false,
+          items: null,
           children: [
             { Row: { not: false, field: "name", operator: "contains", value: { text: "sepatu" } } },
           ],
@@ -91,6 +93,7 @@ test("the typed text becomes boxes, and a text Rust refuses keeps the row in tex
       root: {
         kind: "all",
         not: false,
+        items: null,
         children: [{ Row: { not: true, field: "total_quantity", operator: ">=", value: { number: 2 } } }],
       },
     }),
@@ -106,7 +109,7 @@ test("the typed text becomes boxes, and a text Rust refuses keeps the row in tex
   assert.equal(text.mode, "boxes", "the row shows the boxes now");
   assert.equal(text.filter, text.text, "the two views agree");
   assert.equal(text.boxesError, "");
-  assert.deepEqual(text.tree.root.children[0], row(true, "total_quantity", ">=", "2"));
+  assert.deepEqual(text.tree.root.children[0], row(false, "total_quantity", "<", "2"));
   assert.equal(text.tree.root.groupKind, "all");
   assert.deepEqual(calls[0], {
     command: "filter_to_tree",
@@ -119,7 +122,7 @@ test("the typed text becomes boxes, and a text Rust refuses keeps the row in tex
       throw "line 1, column 5: unknown field \"size\"";
     },
   });
-  const bad = entry({ mode: "text", text: 'size equals "L"' });
+  const bad = entry({ mode: "text", text: 'size == "L"' });
   assert.equal(await textToTree(bad), false, "the bad text is refused");
   assert.equal(bad.mode, "text", "the row is still the text editor");
   assert.equal(bad.boxesError, 'line 1, column 5: unknown field "size"');
@@ -135,17 +138,19 @@ test("each field's own value type travels both ways, nested groups included", as
         kind: "group",
         groupKind: "any",
         not: true,
+        items: null,
         children: [
           {
             kind: "group",
             groupKind: "all",
             not: false,
+            items: null,
             children: [row(false, "name", "contains", "sepatu")],
           },
-          row(false, "line_quantity", ">=", "2"),
-          row(false, "distinct_items", "=", ""),
-          row(false, "ship_by", "equals", "2026-10-07T10:00:00+07:00"),
-          row(false, "paid_time", "equals", "2026-10-07"),
+          row(false, "quantity", ">=", "2"),
+          row(false, "distinct_items", "==", ""),
+          row(false, "ship_by", "==", "2026-10-07T10:00:00+07:00"),
+          row(false, "paid_time", "==", "2026-10-07"),
         ],
       },
     },
@@ -158,27 +163,29 @@ test("each field's own value type travels both ways, nested groups included", as
     root: {
       kind: "any",
       not: true,
+      items: null,
       children: [
         {
           Group: {
             kind: "all",
             not: false,
+            items: null,
             children: [
               { Row: { not: false, field: "name", operator: "contains", value: { text: "sepatu" } } },
             ],
           },
         },
-        { Row: { not: false, field: "line_quantity", operator: ">=", value: { number: 2 } } },
-        { Row: { not: false, field: "distinct_items", operator: "=", value: { number: 0 } } },
+        { Row: { not: false, field: "quantity", operator: ">=", value: { number: 2 } } },
+        { Row: { not: false, field: "distinct_items", operator: "==", value: { number: 0 } } },
         {
           Row: {
             not: false,
             field: "ship_by",
-            operator: "equals",
+            operator: "==",
             value: { time: "2026-10-07T10:00:00+07:00" },
           },
         },
-        { Row: { not: false, field: "paid_time", operator: "equals", value: { text: "2026-10-07" } } },
+        { Row: { not: false, field: "paid_time", operator: "==", value: { text: "2026-10-07" } } },
       ],
     },
   });
@@ -189,22 +196,24 @@ test("each field's own value type travels both ways, nested groups included", as
       root: {
         kind: "any",
         not: true,
+        items: null,
         children: [
           {
             Group: {
               kind: "all",
               not: false,
+              items: null,
               children: [
                 { Row: { not: false, field: "name", operator: "contains", value: { text: "sepatu" } } },
               ],
             },
           },
-          { Row: { not: false, field: "line_quantity", operator: ">=", value: { number: 2 } } },
+          { Row: { not: false, field: "quantity", operator: ">=", value: { number: 2 } } },
           {
             Row: {
               not: true,
               field: "ship_by",
-              operator: "equals",
+              operator: "==",
               value: { time: "2026-10-07T10:00:00+07:00" },
             },
           },
@@ -221,10 +230,11 @@ test("each field's own value type travels both ways, nested groups included", as
       kind: "group",
       groupKind: "all",
       not: false,
+      items: null,
       children: [row(false, "name", "contains", "sepatu")],
     },
-    row(false, "line_quantity", ">=", "2"),
-    row(true, "ship_by", "equals", "2026-10-07T10:00:00+07:00"),
+    row(false, "quantity", ">=", "2"),
+    row(false, "ship_by", "!=", "2026-10-07T10:00:00+07:00"),
   ]);
 });
 
@@ -236,9 +246,9 @@ test("a late answer about boxes changed since is dropped", async () => {
   const older = boxesToFilter(typed);
   typed.tree.root.children = [row(false, "name", "contains", "sepatu")];
   const newer = boxesToFilter(typed);
-  answers[1]('name contains "sepatu"');
+  answers[1]('items.any(name.contains("sepatu"))');
   assert.equal(await newer, true);
-  answers[0]('name contains "se"');
+  answers[0]('items.any(name.contains("se"))');
   assert.equal(await older, false);
-  assert.equal(typed.filter, 'name contains "sepatu"');
+  assert.equal(typed.filter, 'items.any(name.contains("sepatu"))');
 });

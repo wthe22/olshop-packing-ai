@@ -9,12 +9,12 @@ traces to the pages it was read from.
 
 | File | Holds |
 |---|---|
-| `day.toml` 4.0 | What the owner did: the inputs, the sort rules as used, the batches and their group PDFs, the printed ticks and *Sent*. No value typed |
-| `pages.csv` 1.1 | A row for every page of every input: where it was printed, and what it reads as, a value typed or picked included |
+| `day.toml` 4.1 | What the owner did: the inputs, the sort rules as used, the batches and their group PDFs, the printed ticks and *Sent*. No value typed |
+| `label-pages.csv` 1.1 | A row for every page of every input: where it was printed, and what it reads as, a value typed or picked included |
 | `order-contents.csv` 1.0 | The items of each order content; orders packed alike share one ([D-LABEL-15](../decisions/label.md)) |
 | `problems.toml` 1.0 | What to take note of, by page: problems, warnings, why a page was left out; the verifier's findings on a batch saved anyway; the owner's answers, for reference only |
 | `summary.toml` 1.1 | Every count of each batch, kept for speed: counted from the files above |
-| `checksum.toml` 1.0 | The SHA-256 of `pages.csv`, `order-contents.csv` and `problems.toml` as last written |
+| `checksum.toml` 1.0 | The SHA-256 of `label-pages.csv`, `order-contents.csv` and `problems.toml` as last written |
 
 - **Written** by a change, through its working folder ([save](save.md#a-change)): each file that differs
   from the date's, a missing one included, and `day.toml` always, last; its rename is the switch. A mark
@@ -24,13 +24,13 @@ traces to the pages it was read from.
   does not hold, or a `day.toml` with no seal (written by hand), is read as it is and named as changed
   outside the program ([D-APP-68](../decisions/date-files.md)); the next change writes it again.
   `summary.toml` has no hash: every change counts it again.
-- **Missing**: `pages.csv`, `order-contents.csv` or `problems.toml` missing is named on the Day screen, and
+- **Missing**: `label-pages.csv`, `order-contents.csv` or `problems.toml` missing is named on the Day screen, and
   every change of the date is refused until it is back, Check data's **Fix** included: nothing can make
   again where a page was printed. `summary.toml` or `checksum.toml` missing is a warning; the next change
   writes it again.
 - **CSV**: the field names are the headers; an absent value is an empty cell; a text with a comma or a quote
   is quoted. The last column's header is `schema:1.0` and its cells are empty: a reader finds a column by its
-  header and passes over that one; a new column goes before it ([D-APP-35](../decisions/versions.md)). `pages.csv`
+  header and passes over that one; a new column goes before it ([D-APP-35](../decisions/versions.md)). `label-pages.csv`
   says `schema:1.1`: a file of 1.0 has no `other_order_ids`, and reads as one with none.
 - **TOML**: a list with nothing in it is left out. The types are those of
   [data](README.md#types-versions-and-names).
@@ -45,7 +45,8 @@ What the owner did, as it is now: not a journal. A batch amended holds its newes
 gone.
 
 ```toml
-schema = "4.0"
+schema = "4.1"
+sort_rule_syntax = 2
 date = "2026-10-07"
 
 [input_pdfs.1]
@@ -65,7 +66,7 @@ order_by = ["ship_by asc", "name asc"]
 [[sort_rules.1.groups]]
 code = "A"
 name = "Sepatu"
-filter = 'name contains "sepatu"'
+filter = 'items.all(name.contains("sepatu"))'
 
 [[sort_rules.1.groups]]
 code = "Z"
@@ -103,7 +104,8 @@ is_printed = false
 
 ```
 Root {
-  schema: String                          // "4.0"
+  schema: String                          // "4.1"
+  sort_rule_syntax: u32                   // 2: how each filter and order_by below is written (rules-file/conditions.md)
   date: Date                              // equals the folder's name
   input_pdfs: Map<PdfID, InputPdf>        // the inputs stored in the date folder; an undo takes out its own (D-APP-56)
   sort_rules: Map<RuleID, SortRule>       // each rule a live batch used, as it was (rules-file/config.md)
@@ -114,7 +116,7 @@ InputPdf {
   file_name: String               // the name it had when it was chosen
   sha256: Sha256                  // the file is {batch} Input {pdf} {first 12}.pdf; any other text than a
                                   // SHA-256 is read, and its input warned about as changed (D-APP-68)
-  page_count: u16                 // pages.csv has a row for each
+  page_count: u16                 // label-pages.csv has a row for each
 }
 
 SortRule {
@@ -140,7 +142,7 @@ PrintBatch {
   group_pdfs: List<GroupPdf>      // one per group with a page printed, in the rule's order
 }
 
-GroupPdf {                        // its pages are the rows of pages.csv with its batch and code
+GroupPdf {                        // its pages are the rows of label-pages.csv with its batch and code
   code: String                    // GroupRule.code, or ? for the rest (groups.md)
   file_name: Path                 // {batch}-{code} {name} x{count}.pdf, or a name given for this batch
   press_print_time: Option<Datetime>  // when Print last opened its preview (Sent); none: not since, or taken back
@@ -151,7 +153,15 @@ GroupPdf {                        // its pages are the rows of pages.csv with it
 `PdfID` and `RuleID` take the next number above the highest held. A sort rule no live batch names is left
 out at the next write.
 
-## `pages.csv`
+- **`sort_rule_syntax`** stands on the second line, so the start reads it with the schema. Without it the date is damaged;
+  above 2 the date was saved by a newer version of the app and opens for viewing only
+  ([filter language](../rules-file/conditions.md#versions-of-the-language)).
+- **A date of 4.0** (v0.11.0-alpha.4 to v0.13.0-alpha.13) has no such line, its sort rules are written in syntax 1, and its
+  pages are in `pages.csv`. It is read in the words of today wherever it is read, and the start's **Migrate**, or the next
+  change of the date, writes it as 4.1, with `label-pages.csv` in place of `pages.csv`
+  ([start](../ui/start.md#older-dates)).
+
+## `label-pages.csv`
 
 A row for every page of every input, sorted by input and page; a page is never skipped, and a gap is
 damage. A page holds one label at most: the owner's exports are A6, one label a page. A label is of one order; a rare
@@ -226,7 +236,7 @@ OrderContentItem {
 }
 ```
 
-Two orders with the same items share one content. Every content a `pages.csv` row names has rows here, and
+Two orders with the same items share one content. Every content a `label-pages.csv` row names has rows here, and
 every content here is named by one: an undo takes out the contents only its batch named. A batch saved
 again (an amend, or a Fix) keeps the ID its earlier save gave each same content; a new content takes the
 highest `content_id` in the file + 1, so an ID an undo freed may be given again, and nothing still names it.
@@ -299,13 +309,13 @@ Problem {
 | `qty_total_differs` | a warning: the row's `total_quantity` against the sum of its content's items | none |
 | `missing`, `doubled`, `order_id_twice`, `no_input`, `split_over_files`, `other_order_of_pages` | the verifier's, on a batch saved anyway or noted by a Fix ([verification](../app/verification.md#the-findings-as-stored)) | none |
 
-Worked out when shown, not stored: *files hold the same orders* (from `pages.csv`), *from a shop with no
+Worked out when shown, not stored: *files hold the same orders* (from `label-pages.csv`), *from a shop with no
 account* (the shop against `config.toml`'s accounts) and *changed outside the program* (from
 `checksum.toml`, and an input against its SHA-256). *Values entered by hand* is shown before the save only.
 
 ## `summary.toml`
 
-Every count of each batch, counted from `pages.csv`, `problems.toml` and `order-contents.csv`, with a
+Every count of each batch, counted from `label-pages.csv`, `problems.toml` and `order-contents.csv`, with a
 group's name from `day.toml`: kept for speed, written again by every change that changes it, and counted
 again by the verifier. The panel's count of a date's labels and the Stats page's figures are read from
 it, Stats with each order content's items from `order-contents.csv` by its `content_id`; without it,
@@ -386,7 +396,7 @@ InputSummary {                    // the ledger's brackets on the Day screen
 PageCount { type: ProblemType, page_count: u16 }
 
 ShopSummary {
-  shop: String                    // as pages.csv holds it; empty: no sender
+  shop: String                    // as label-pages.csv holds it; empty: no sender
   order_count: u16
   label_count: u16
   earliest_ship_by_date: Option<Date>
@@ -418,7 +428,7 @@ ItemPick { name: String, variant: String, quantity: u16, sku: Option<String> }
 
 ## `checksum.toml`
 
-The SHA-256 of `pages.csv`, `order-contents.csv` and `problems.toml`, as the app last wrote them.
+The SHA-256 of `label-pages.csv`, `order-contents.csv` and `problems.toml`, as the app last wrote them.
 `summary.toml` is counted from them, so it has none; `day.toml` keeps its own seal.
 
 ```toml
@@ -426,14 +436,14 @@ schema = "1.0"
 
 [sha256]
 "order-contents.csv" = "e019…"
-"pages.csv" = "c4e1…"
+"label-pages.csv" = "c4e1…"
 "problems.toml" = "77ab…"
 ```
 
 ```
 Root {
   schema: String                  // "1.0"
-  sha256: Map<Path, Sha256>       // by file name: pages.csv, order-contents.csv, problems.toml
+  sha256: Map<Path, Sha256>       // by file name: label-pages.csv, order-contents.csv, problems.toml
 }
 ```
 

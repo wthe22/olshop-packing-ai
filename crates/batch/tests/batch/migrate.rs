@@ -6,7 +6,7 @@ use std::path::Path;
 
 use jiff::civil::Date;
 use packing_batch::{CheckRequest, migrate_date};
-use packing_store::{DAY_TOML, ORDER_CONTENTS_TOML, ORDERS_CSV, PAGES_CSV, read_older};
+use packing_store::{DAY_TOML, LABEL_PAGES_CSV, ORDER_CONTENTS_TOML, ORDERS_CSV, read_older};
 
 use super::*;
 
@@ -48,7 +48,7 @@ fn a_date_whose_inputs_are_gone_is_migrated_from_its_files_alone() {
     assert!(opened.writable() && opened.changed().is_empty());
     assert_eq!(opened.day(), &before, "every value its files saved");
     assert!(!folder.dir().join(ORDERS_CSV).exists());
-    assert!(folder.dir().join(PAGES_CSV).exists());
+    assert!(folder.dir().join(LABEL_PAGES_CSV).exists());
 }
 
 #[test]
@@ -73,5 +73,8 @@ fn a_date_whose_input_is_another_file_is_left_with_its_name_and_nothing_changes(
             v3(name)
         );
     }
-    assert!(!folder.dir().join(PAGES_CSV).exists(), "nothing written");
+    assert!(
+        !folder.dir().join(LABEL_PAGES_CSV).exists(),
+        "nothing written"
+    );
 }

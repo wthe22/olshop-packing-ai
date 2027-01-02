@@ -53,7 +53,7 @@ For "a filter was wrong, do the last batch again":
 1. Its inputs are read again from the date folder, in `day.toml`'s order, with the sort rule of the same name as
    it is now in `config.toml`, or the batch's snapshot when no rule has that name
    ([D-RULES-2](../decisions/rules.md)). The guard (step 7) leaves the batch's own orders out of the
-   saved set; each repeat's kept copy is preselected from `pages.csv`.
+   saved set; each repeat's kept copy is preselected from `label-pages.csv`.
 2. **Back** shows the amend's file list: the owner may add files from anywhere and take files off; a file
    taken off leaves its orders unsaved, for a later batch ([D-APP-19](../decisions/app-features.md)).
 3. **Save batch** runs steps 11–15 with `amends: true` and the same number. Its inputs are numbered as if
@@ -90,7 +90,7 @@ offers no Fix.
 1. **Read again.** For each live batch, oldest first: its stored inputs in `day.toml`'s order, with today's
    `parser.toml` and the batch's own sort rule from `day.toml`, read as a new batch reads them, nothing
    typed or chosen. The 7 dates before are not looked at.
-2. **Check: what differs.** The result against `pages.csv` and `order-contents.csv`, each saved copy paired
+2. **Check: what differs.** The result against `label-pages.csv` and `order-contents.csv`, each saved copy paired
    with its label by the page it starts on ([D-APP-61](../decisions/date-files.md)): a value that reads
    otherwise (*Order ID: X → Y*, *Tracking ID: JY0000005678 → (empty)*), a page that reads as another order
    or as none now. Nothing is written.
@@ -111,7 +111,7 @@ offers no Fix.
    batch in `problems.toml`. Files written that do not read stop it, and nothing is written.
 5. **What stops it**, named, with nothing written: an input missing; an input of another page count than
    `day.toml`'s (*labels_1.pdf has 18 pages, but had 20 when it was saved, so its labels cannot be
-   read.*); `pages.csv`, `order-contents.csv` or `problems.toml` missing. A group PDF deleted by Cleanup is not needed. An input
+   read.*); `label-pages.csv`, `order-contents.csv` or `problems.toml` missing. A group PDF deleted by Cleanup is not needed. An input
    whose bytes are not its SHA-256 is read as it is ([D-APP-68](../decisions/date-files.md)).
 
 A date of `day.toml` 3.x is not read: Check names it (*Data in an older format*, *Saved in format

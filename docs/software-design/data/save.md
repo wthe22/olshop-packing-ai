@@ -152,11 +152,11 @@ Opening a date writes nothing. It is read in this order:
 1. **Hashes**: `day.toml` whose seal does not hold, a file whose SHA-256 is not the one `checksum.toml`
    holds, or one of the five beside `day.toml` missing, is named on the [Day screen](../ui/day.md)
    ([D-APP-68](../decisions/date-files.md)). A changed file, or `summary.toml` or `checksum.toml` missing,
-   is only warned about: it is read as it is, and the next change writes it again. `pages.csv`,
+   is only warned about: it is read as it is, and the next change writes it again. `label-pages.csv`,
    `order-contents.csv` or `problems.toml` missing refuses every change of the date until it is back
    ([D-APP-71](../decisions/date-files.md#d-app-71--a-date-is-six-files-fix-puts-values-right-and-never-what-was-printed)).
 2. **Read** the files. A file that does not read (one that is not UTF-8 text included), a `date` that is not
-   the folder's, a `day.toml` of 3.x (until it is migrated), a gap in `pages.csv`, a problem type this copy does
+   the folder's, a `day.toml` of 3.x (until it is migrated), a gap in `label-pages.csv`, a problem type this copy does
    not know, or a content, input or group PDF that one file names and another lacks is **damage**: the date
    stops with a plain message naming the file and line ([Messages](../ui/messages.md)); it can be viewed,
    nothing is written to it. It is never a crash, and the app never repairs it. A `day.toml` missing beside
@@ -173,6 +173,6 @@ commit.
 
 ## Size
 
-`pages.csv` takes about 120 bytes a page: a date of three batches and 600 orders is about 75 KB. The start
+`label-pages.csv` takes about 120 bytes a page: a date of three batches and 600 orders is about 75 KB. The start
 reads only the `day.toml` and `summary.toml` of this month's dates and the open date's month's, the others
 when needed; a search reads the files of the dates it covers ([search](../app/search.md#reading-the-dates)).

@@ -93,14 +93,14 @@ test("a tampered date is checked first, and its page asks to discard", async () 
       read_only: () => null,
       leave_read_only: () => info([left]),
       panel_dates: () => ({ dates: [{ date: "2026-11-23", folder: "C:/Data/2026-11-23" }] }),
-      check_date: () => ({ kind: "changed", files: ["pages.csv"], problems: [], old_format: null }),
+      check_date: () => ({ kind: "changed", files: ["label-pages.csv"], problems: [], old_format: null }),
       cancel_check: () => null,
       discard_unfinished: () => [],
     }),
   );
   render(Page);
   await press("Check Data");
-  await screen.findByText(/^Changed outside the app: pages\.csv\./);
+  await screen.findByText(/^Changed outside the app: label-pages\.csv\./);
   assert.equal(count(calls, "discard_unfinished"), 0);
   assert.equal(screen.queryByText(/Open this date/), null, "the page asks itself");
   assert.ok(screen.getByText(/was interrupted, and data was changed outside the app\.$/));

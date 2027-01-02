@@ -23,10 +23,11 @@ name and, where it needs one, a line under it) and its control at the right, the
 │ │ Changelog                                                            [View Changelog] │ │
 │ VERSION SUPPORT                                                                           │
 │ │ FILE                      VERSION                         MIGRATES FROM               │ │
-│ │ day.toml                  4.0 (v0.11.0 or later)          3.0 (v0.8.0)                │ │
+│ │ day.toml                  4.1 (v0.11.0 or later)          3.0 (v0.8.0)                │ │
 │ │                                                           3.1 (v0.9.0)                │ │
 │ │                                                           3.2 (v0.10.0)               │ │
-│ │ pages.csv                 1.1 (v0.11.0 or later)          None                        │ │
+│ │                                                           4.0 (v0.11.0 – v0.12.0)     │ │
+│ │ label-pages.csv           1.1 (v0.13.0 or later)          None                        │ │
 │ │ …, a row each stored file                                                             │ │
 └───────────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -59,18 +60,18 @@ not there says *Cannot open `<folder>`: it was not found.*
 
 ## Version support
 
-The stored files, a row each in the program's order (`day.toml`, `pages.csv`, `order-contents.csv`,
+The stored files, a row each in the program's order (`day.toml`, `label-pages.csv`, `order-contents.csv`,
 `problems.toml`, `summary.toml`, `checksum.toml`, `parser.toml`, `config.toml`, `app.toml`, `packing-app.toml`), under the column heads *File*, *Version* and *Migrates from*
 ([D-UI-32](../decisions/ui-screens.md)):
 
-- **Version**: the schema this copy writes, `4.0`, and after it, muted, *(v0.11.0 or later)*: the version that
+- **Version**: the schema this copy writes, `4.1`, and after it, muted, *(v0.11.0 or later)*: the version that
   raised the file's major number last, so the oldest Packing whose saved file this copy reads. It comes from
   the record in the note of `app/CHANGELOG.md`, which the tests hold to the code
   ([D-APP-49](../decisions/versions.md)); the schema from the program.
 - **Migrates from**: the older schemas of the file this copy can migrate, oldest first, as the program says:
-  `day.toml` *3.0*, *3.1* and *3.2*, which **Migrate** at the start writes again as `4.0` with the date's
-  other five files ([D-APP-51](../decisions/versions.md)); `parser.toml` and `config.toml` *1.0*, written
-  as `2.0`. After
+  `day.toml` *3.0*, *3.1*, *3.2* and *4.0*, which **Migrate** at the start writes again as `4.1` with the date's
+  other five files ([D-APP-51](../decisions/versions.md)); `parser.toml` *1.0*, written as `2.0`; `config.toml` *1.0* and
+  *2.0*, written as `3.0`. After
   each, muted, the Packing versions that saved it: *(v0.8.0)*, or a range in a test build, *(v0.8.0 –
   v0.9.0-alpha.6)*. It runs from the version that raised it (the record's line of its Y, of its X for
   `X.0`) to the build or release before the next Y's raise; the record has a line for each Y of
