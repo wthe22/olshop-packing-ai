@@ -13,6 +13,6 @@ the label downloads, check the plan, save and print. Plain words, not for a deve
 | [05-search.md](05-search.md) | Finding a saved order and printing its label again; the totals of several dates (Stats) | a label is lost or damaged, an order is to be looked up, or a week or a month is to be counted |
 | [06-reminders.md](06-reminders.md) | Orders to look out for, with notes, shown when their label is read and saved | an order needs attention before its label is printed |
 
-This guide matches the screens of the current app (version 0.13.0-alpha.12). The pictures in [`images/`](images/) are
+This guide matches the screens of the current app (version 0.13.0-alpha.13). The pictures in [`images/`](images/) are
 the real program on the made-up `testdata/` labels, so no real order data appears; `node
 tools/guide-pictures.mjs` takes them again after `bash tools/make-portable.sh`.

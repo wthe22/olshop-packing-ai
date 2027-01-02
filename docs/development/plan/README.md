@@ -12,8 +12,9 @@ The status block holds the handoffs since the last release, newest first. A rele
   alpha.12's texts.** Built at the owner's *"yes"* to *"Should I build alpha.13 now"*. What to try: a PDF with a label of two orders read and
   saved, then either Order ID typed in **Search** and **Reprint**; **Summary** and **Day summary** of that date, with their
   *Combined* column; once for the dates saved before, **Check data** › **Check all**, then **Fix**; **Amend** with the batch's own PDFs
-  added again; and a day's work. A date changed in v0.12 afterwards loses its second Order IDs, and **Fix** puts them back. Where
-  to answer: in chat. The open questions of alpha.12's list still wait for the owner
+  added again; and a day's work. A date changed in v0.12 afterwards loses its second Order IDs, and **Fix** puts them back. **Fix** does not reach
+  one rare label: v0.12 left the second page of a label of two orders out when that page prints the other order's ID, so the label now reads
+  with one page more and stays as saved, and Check data says nothing of it (none of the owner's four labels of two orders is such a one). Where to answer: in chat. The open questions of alpha.12's list still wait for the owner
   ([UI log](../ui-log.md#every-screens-texts)).
 - **Handoff of 2026-12-31 — the rules for words, after Reprint's looks 12 to 18.** Every text of a changed screen
   is reviewed, those in no picture too; a control and its tooltip never name what they sit on; a control the
